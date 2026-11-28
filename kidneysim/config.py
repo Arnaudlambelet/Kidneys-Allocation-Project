@@ -36,6 +36,6 @@ def load_config(path=None, base="configs/base.yaml"):
         values = yaml.safe_load(f)
     if path:
         with open(path) as f:
-            values.update(yaml.safe_load(f))
+            values.update(yaml.safe_load(f))    #updates the base value when metionned in path
     values["patient_types"] = [PatientType(**t) for t in values["patient_types"]]
     return Params(**values)

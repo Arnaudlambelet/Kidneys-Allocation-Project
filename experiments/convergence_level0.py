@@ -119,7 +119,10 @@ def main():
             runs = [measure(p, seed) for seed in range(SEEDS)]
             for q in runs[0]:
                 v = np.array([r[q] for r in runs])
-                results[name, q, lam] = (np.nanmean(v), 1.96 * np.nanstd(v) / np.sqrt(SEEDS))
+                if np.isnan(v).all():      # e.g. T_risky when nobody accepts risky kidneys
+                    results[name, q, lam] = (np.nan, np.nan)
+                else:
+                    results[name, q, lam] = (np.nanmean(v), 1.96 * np.nanstd(v) / np.sqrt(SEEDS))
             print(f"  {name:<10} {lam:>5} patients/year  done in {time.time() - t0:.0f}s")
 
     header = ["Scenario", "Quantity", "Theory"] + [f"{lam} / year" for lam in SCALES]

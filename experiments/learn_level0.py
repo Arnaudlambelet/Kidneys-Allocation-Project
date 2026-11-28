@@ -20,8 +20,9 @@ from kidneysim.training import train
 
 
 def summary(p, batch):
-    """Mean wait before a safe / risky kidney and share of risky kidneys discarded."""
-    safe, risky, disc = [], [], []
+    """Mean wait before a safe / risky kidney, share of risky kidneys that expired,
+    and share of all kidneys not transplanted (expired or exhausted)."""
+    safe, risky, disc, disc_all = [], [], [], []
     for inst, raw in batch:
         k = raw["kidneys"]
         late = inst.k_arrival > p.warmup
@@ -31,7 +32,8 @@ def summary(p, batch):
         safe.append(w[~r].mean())
         risky.append(w[r].mean() if r.any() else np.nan)
         disc.append((k["outcome"][late & inst.k_risky] == EXPIRED).mean())
-    return np.mean(safe), np.nanmean(risky) if not np.isnan(risky).all() else np.nan, np.mean(disc)
+        disc_all.append((k["outcome"][late] != KIDNEY_TRANSPLANTED).mean())
+    return np.mean(safe), np.nanmean(risky) if not np.isnan(risky).all() else np.nan, np.mean(disc), np.mean(disc_all)
 
 
 def show_threshold(x):
@@ -52,12 +54,13 @@ def run(start):
     mech, policies = make_mechanism(p), make_policies(p)
     print(f"\n=== start: {start} every risky kidney ({SCALE} patients/year) ===")
     print(f"{'round':>5}  {'healthy accepts risky':<24}{'unhealthy accepts risky':<26}"
-          f"{'T_safe':>7}{'T_risky':>9}{'discarded':>11}")
+          f"{'T_safe':>7}{'T_risky':>9}{'discarded':>11}{'lost (all)':>12}")
 
     def on_round(r, batch, pols):
-        ts, tr, d = summary(p, batch)
+        ts, tr, d, d_all = summary(p, batch)
         print(f"{r + 1:>5}  {show_threshold(pols[0].threshold()):<24}"
-              f"{show_threshold(pols[1].threshold()):<26}{ts:>7.2f}{tr:>9.2f}{100 * d:>10.1f}%")
+              f"{show_threshold(pols[1].threshold()):<26}{ts:>7.2f}{tr:>9.2f}"
+              f"{100 * d:>10.1f}%{100 * d_all:>11.1f}%")
 
     train(p, mech, policies, rounds=30, per_round=2, on_round=on_round)
 
@@ -67,8 +70,9 @@ def run(start):
         inst = make_instance(p, s)
         batch.append((inst, simulate(p, inst, mech, policies, np.random.default_rng(s),
                                      record_offers=False)))
-    ts, tr, d = summary(p, batch)
-    print(f"final (frozen, 3 new worlds): T_safe {ts:.2f}, T_risky {tr:.2f}, discarded {100 * d:.1f}%")
+    ts, tr, d, d_all = summary(p, batch)
+    print(f"final (frozen, 3 new worlds): T_safe {ts:.2f}, T_risky {tr:.2f}, "
+          f"discarded {100 * d:.1f}%, lost (all kidneys) {100 * d_all:.1f}%")
     print("AJQ eq.1: healthy never, unhealthy accept;  T_safe 1.49, T_risky 0.45, discarded 0%")
     print("AJQ eq.2: nobody accepts;                    T_safe 3.31, all risky discarded")
 
