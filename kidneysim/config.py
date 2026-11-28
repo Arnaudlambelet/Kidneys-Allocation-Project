@@ -9,6 +9,7 @@ class PatientType:
     share: float   # fraction of arriving patients
     delta: float   # departure rate per year (death or too sick)
     nu: float      # value of a risky kidney (a safe one is worth 1)
+    policy: str = None   # optional: overrides the default policy for this type
 
 
 @dataclass
