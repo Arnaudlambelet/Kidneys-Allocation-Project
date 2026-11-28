@@ -1,0 +1,5 @@
+# Level 0: Example 1 of Ashlagi, Jagadeesan & Qian (2025), p. 14.
+# s = r = 0.4 kidneys per patient, epsilon = 0.46 -> 0.46 * 500 = 230 rounds.
+patient_types:
+  - {name: healthy,   share: 0.5, delta: 0.15, nu: 0.4}
+  - {name: unhealthy, share: 0.5, delta: 0.50, nu: 0.6}

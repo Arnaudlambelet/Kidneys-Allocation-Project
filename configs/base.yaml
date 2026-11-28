@@ -1,0 +1,21 @@
+# Default values. A level file only lists what it changes.
+# Time is in years.
+
+seed: 0
+horizon: 30            # years simulated
+warmup: 10             # first years are simulated but not measured
+
+lambda_p: 500          # patients arriving per year
+lambda_s: 200          # safe kidneys arriving per year
+lambda_r: 200          # risky kidneys arriving per year
+
+expiry_rounds: 230     # a kidney is discarded after this many rounds of offers
+eta: 0.0               # quality lost per round: kappa(d) = exp(-eta * d)
+cit_base: 10.0         # cold ischemia hours before the first offer (t0)
+cit_per_round: 0.5     # extra hours per round of offers (c)
+
+mechanism: fcfs        # which file in mechanisms/
+policy: accept_all     # which rule the patients use
+
+patient_types:
+  - {name: default, share: 1.0, delta: 0.1, nu: 0.5}
