@@ -1,0 +1,8 @@
+# Level 0, AJQ equilibrium 1 (uncongested): unhealthy accept risky kidneys, healthy only safe ones.
+# Theory (large scale): T_risky = 0.446, T_safe = 1.488, no risky kidney discarded.
+horizon: 50
+warmup: 25
+policy: safe_only
+patient_types:
+  - {name: healthy,   share: 0.5, delta: 0.15, nu: 0.4}
+  - {name: unhealthy, share: 0.5, delta: 0.50, nu: 0.6, policy: accept_all}
