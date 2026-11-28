@@ -1,1 +1,39 @@
-"""Rounds loop: simulate, update policies, repeat until stable. Step 6."""
+"""Rounds loop: simulate with frozen policies, update them, repeat until stable."""
+import numpy as np
+from .setting import make_instance
+from .engine import simulate
+
+
+def train(params, mechanism, policies, rounds=30, per_round=2, seed=1000,
+          patience=3, min_rounds=8, on_round=None):
+    """Learn between rounds. Stops when no policy changed its decision rule for
+    `patience` rounds in a row (and at least `min_rounds` ran), or after `rounds` rounds.
+    on_round(r, batch, policies) is called after each round (for printing).
+    Returns the state() of every policy after each round."""
+    history, stable = [], 0
+    for r in range(rounds):
+        for pol in policies:
+            pol.set_mode("train")
+        batch = []
+        for i in range(per_round):
+            s = seed + r * per_round + i          # a new world every time
+            inst = make_instance(params, s)
+            raw = simulate(params, inst, mechanism, policies,
+                           np.random.default_rng(s), record_offers=False)
+            batch.append((inst, raw))
+
+        before = [pol.state() for pol in policies]
+        for pol in policies:
+            pol.update(batch)
+        # each policy says itself whether it changed, so fixed and learned types can be mixed
+        changed = any(pol.changed(old) for pol, old in zip(policies, before))
+        history.append([pol.state() for pol in policies])
+        if on_round:
+            on_round(r, batch, policies)
+
+        stable = 0 if changed else stable + 1
+        if stable >= patience and r + 1 >= min_rounds:
+            break
+    for pol in policies:
+        pol.set_mode("eval")
+    return history

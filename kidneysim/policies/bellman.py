@@ -1,1 +1,1 @@
-"""Bellman best response (benchmark). Step 6."""
+"""Bellman best response (benchmark). Step 8."""

@@ -1,10 +1,10 @@
 """The three output tables (patients, kidneys, offers) and their invariants."""
 import numpy as np
 import pandas as pd
-from .engine import WAITING, TRANSPLANTED, EXITED
+from .engine import WAITING, TRANSPLANTED, EXITED, KIDNEY_TRANSPLANTED, EXPIRED, EXHAUSTED
 
 PATIENT_OUTCOME = {WAITING: "censored", TRANSPLANTED: "transplanted", EXITED: "exited"}
-KIDNEY_OUTCOME = {0: "transplanted", 1: "expired", 2: "exhausted"}
+KIDNEY_OUTCOME = {KIDNEY_TRANSPLANTED: "transplanted", EXPIRED: "expired", EXHAUSTED: "exhausted"}
 
 
 def make_tables(raw, inst, params):

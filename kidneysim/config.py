@@ -1,5 +1,6 @@
 """Read the simulation parameters from YAML files."""
 from dataclasses import dataclass
+from typing import Optional
 import yaml
 
 
@@ -9,7 +10,7 @@ class PatientType:
     share: float   # fraction of arriving patients
     delta: float   # departure rate per year (death or too sick)
     nu: float      # value of a risky kidney (a safe one is worth 1)
-    policy: str = None   # optional: overrides the default policy for this type
+    policy: Optional[str] = None   # optional: overrides the default policy for this type
 
 
 @dataclass

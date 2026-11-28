@@ -15,9 +15,9 @@ class Fixed(Policy):
         return {"accept_risky": self.accept_risky}
 
 
-def accept_all():
+def accept_all(type_index, params):
     return Fixed(accept_risky=True)
 
 
-def safe_only():
+def safe_only(type_index, params):
     return Fixed(accept_risky=False)

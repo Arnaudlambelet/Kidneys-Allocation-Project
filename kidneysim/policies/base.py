@@ -6,8 +6,12 @@ class Policy:
         """Bool array, True = accept, one entry per row of obs. Stores nothing."""
         raise NotImplementedError
 
-    def update(self, outputs):
-        """Learn from the outputs of a round (nothing for fixed rules)."""
+    def update(self, batch):
+        """Learn from a round: batch = list of (instance, raw outputs). Nothing for fixed rules."""
+
+    def changed(self, old_state):
+        """Did the decision rule change since `old_state` (a previous state())? Used to stop training."""
+        return False
 
     def set_mode(self, mode):
         """'train' may explore, 'eval' does not."""
