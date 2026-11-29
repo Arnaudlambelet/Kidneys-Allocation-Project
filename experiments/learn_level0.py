@@ -13,27 +13,23 @@ import numpy as np
 sys.path.insert(0, ".")
 from kidneysim.config import load_config
 from kidneysim.setting import make_instance
-from kidneysim.engine import simulate, KIDNEY_TRANSPLANTED, EXPIRED
+from kidneysim.engine import simulate
 from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
 from kidneysim.training import train
+from kidneysim.output import make_tables
+from kidneysim.metrics import summarize, aggregate
 
 
 def summary(p, batch):
-    """Mean wait before a safe / risky kidney, share of risky kidneys that expired,
-    and share of all kidneys not transplanted (expired or exhausted)."""
-    safe, risky, disc, disc_all = [], [], [], []
-    for inst, raw in batch:
-        k = raw["kidneys"]
-        late = inst.k_arrival > p.warmup
-        used = late & (k["outcome"] == KIDNEY_TRANSPLANTED)
-        w = inst.k_arrival[used] - inst.p_arrival[k["recipient"][used]]
-        r = inst.k_risky[used]
-        safe.append(w[~r].mean())
-        risky.append(w[r].mean() if r.any() else np.nan)
-        disc.append((k["outcome"][late & inst.k_risky] == EXPIRED).mean())
-        disc_all.append((k["outcome"][late] != KIDNEY_TRANSPLANTED).mean())
-    return np.mean(safe), np.nanmean(risky) if not np.isnan(risky).all() else np.nan, np.mean(disc), np.mean(disc_all)
+    """Mean over the worlds of a batch of every measure in kidneysim/metrics.py."""
+    return aggregate([summarize(make_tables(raw, inst, p), p) for inst, raw in batch])["mean"]
+
+
+def line(m):
+    """T_safe, T_risky, risky discarded, all discarded, as printed every round."""
+    return (f"{m['wait_safe']:>7.2f}{m['wait_risky']:>9.2f}"
+            f"{100 * m['discard_risky']:>16.1f}%{100 * m['discard_all']:>14.1f}%")
 
 
 def show_threshold(x):
@@ -54,13 +50,11 @@ def run(start):
     mech, policies = make_mechanism(p), make_policies(p)
     print(f"\n=== start: {start} every risky kidney ({SCALE} patients/year) ===")
     print(f"{'round':>5}  {'healthy accepts risky':<24}{'unhealthy accepts risky':<26}"
-          f"{'T_safe':>7}{'T_risky':>9}{'discarded':>11}{'lost (all)':>12}")
+          f"{'T_safe':>7}{'T_risky':>9}{'risky discarded':>17}{'all discarded':>15}")
 
     def on_round(r, batch, pols):
-        ts, tr, d, d_all = summary(p, batch)
         print(f"{r + 1:>5}  {show_threshold(pols[0].threshold()):<24}"
-              f"{show_threshold(pols[1].threshold()):<26}{ts:>7.2f}{tr:>9.2f}"
-              f"{100 * d:>10.1f}%{100 * d_all:>11.1f}%")
+              f"{show_threshold(pols[1].threshold()):<26}{line(summary(p, batch))}")
 
     train(p, mech, policies, rounds=30, per_round=2, on_round=on_round)
 
@@ -70,11 +64,11 @@ def run(start):
         inst = make_instance(p, s)
         batch.append((inst, simulate(p, inst, mech, policies, np.random.default_rng(s),
                                      record_offers=False)))
-    ts, tr, d, d_all = summary(p, batch)
-    print(f"final (frozen, 3 new worlds): T_safe {ts:.2f}, T_risky {tr:.2f}, "
-          f"discarded {100 * d:.1f}%, lost (all kidneys) {100 * d_all:.1f}%")
-    print("AJQ eq.1: healthy never, unhealthy accept;  T_safe 1.49, T_risky 0.45, discarded 0%")
-    print("AJQ eq.2: nobody accepts;                    T_safe 3.31, all risky discarded")
+    m = summary(p, batch)
+    print(f"final (frozen, 3 new worlds): T_safe {m['wait_safe']:.2f}, T_risky {m['wait_risky']:.2f}, "
+          f"risky discarded {100 * m['discard_risky']:.1f}%, all discarded {100 * m['discard_all']:.1f}%")
+    print("AJQ eq.1: healthy never, unhealthy accept;  T_safe 1.49, T_risky 0.45, risky discarded 0%")
+    print("AJQ eq.2: nobody accepts;                    T_safe 3.31, risky discarded 100%")
 
 
 if __name__ == "__main__":
