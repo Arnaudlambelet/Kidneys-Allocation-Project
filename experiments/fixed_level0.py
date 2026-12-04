@@ -1,11 +1,13 @@
-"""Level 0: does the simulator converge to the theory as the scale grows?
+"""Level 0 with fixed strategies: does the simulator converge to the theory as the scale grows?
+(Patients do not learn here; for learning patients see learn_level0.py.)
 
-    python experiments/convergence_level0.py           # full run, ~8 min
-    python experiments/convergence_level0.py --quick   # 2 scales x 3 seeds, ~1 min
+    python experiments/fixed_level0.py           # full run, ~8 min
+    python experiments/fixed_level0.py --quick   # 2 scales x 3 seeds, ~1 min
 
-Prints one table comparing simulation and theory, and saves it to results/:
-  convergence_level0.md    the same table, ready to paste in the report
-  convergence_level0.csv   every value, for further analysis
+Prints one table comparing simulation (mean ± half-width of the 95% CI over seeds)
+and theory, and saves it to results/:
+  fixed_level0.md    the same table, ready to paste in the report
+  fixed_level0.csv   every value, for further analysis
 
 Three fixed-strategy scenarios on AJQ Example 1 (two types, FCFS):
   accept_all : everyone accepts everything
@@ -91,10 +93,12 @@ ROWS = [
 ]
 
 
-def fmt(q, x):
+def fmt(q, x, ci=None):
+    """A value (and its 95% CI half-width if given), in % for discard shares."""
     if q.startswith("discard"):
-        return f"{100 * x:.1f}%".replace(".0%", "%")
-    return f"{x:.3f}"
+        text = f"{100 * x:.1f}%".replace(".0%", "%")
+        return text if ci is None else f"{text} ± {100 * ci:.1f}"
+    return f"{x:.3f}" if ci is None else f"{x:.3f} ± {ci:.3f}"
 
 
 def main():
@@ -117,7 +121,8 @@ def main():
     for group, label, items in ROWS:
         cells = [group, label, " / ".join(fmt(q, th[n][q]) for n, q in items)]
         for lam in SCALES:
-            cells.append(" / ".join(fmt(q, results[n, lam].loc[q, "mean"]) for n, q in items))
+            cells.append(" / ".join(fmt(q, results[n, lam].loc[q, "mean"], results[n, lam].loc[q, "ci95"])
+                                    for n, q in items))
         table.append(cells)
     for (n, lam), agg in results.items():          # every measure, with theory where we have one
         for q, row in agg.iterrows():
@@ -128,7 +133,8 @@ def main():
     line = lambda r: "  ".join(c.ljust(w) if i < 2 else c.rjust(w)
                                for i, (c, w) in enumerate(zip(r, widths)))
     rule = "-" * len(line(header))
-    print(f"\nLevel 0 (AJQ Example 1, FCFS): simulation vs theory, mean over {SEEDS} seeds\n")
+    print(f"\nLevel 0 (AJQ Example 1, FCFS, fixed strategies): simulation vs theory, "
+          f"mean ± 95% CI over {SEEDS} seeds\n")
     print(line(header))
     for r in table:
         if r[0]:
@@ -137,12 +143,12 @@ def main():
     print(rule)
 
     Path("results").mkdir(exist_ok=True)
-    pd.DataFrame(csv_rows).to_csv("results/convergence_level0.csv", index=False)
-    with open("results/convergence_level0.md", "w") as f:
+    pd.DataFrame(csv_rows).to_csv("results/fixed_level0.csv", index=False)
+    with open("results/fixed_level0.md", "w") as f:
         f.write("| " + " | ".join(header) + " |\n|" + "---|" * len(header) + "\n")
         for r in table:
             f.write("| " + " | ".join(r) + " |\n")
-    print("\nsaved results/convergence_level0.md and results/convergence_level0.csv")
+    print("\nsaved results/fixed_level0.md and results/fixed_level0.csv")
 
 
 if __name__ == "__main__":
