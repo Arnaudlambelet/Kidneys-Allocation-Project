@@ -1,4 +1,5 @@
 """Read the simulation parameters from YAML files."""
+import copy
 from dataclasses import dataclass
 from typing import Optional
 import yaml
@@ -39,3 +40,16 @@ def load_config(path=None, base="configs/base.yaml"):
             values.update(yaml.safe_load(f))    #updates the base value when metionned in path
     values["patient_types"] = [PatientType(**t) for t in values["patient_types"]]
     return Params(**values)
+
+
+def rescale(params, lambda_p):
+    """Copy of params with lambda_p patients/year and the same model in AJQ units:
+    s = lambda_s / lambda_p, r = lambda_r / lambda_p, epsilon = expiry_rounds / lambda_p
+    and eta * lambda_p (quality lost per mass of patients) are kept."""
+    new = copy.deepcopy(params)
+    f = lambda_p / params.lambda_p
+    new.lambda_p = lambda_p
+    new.lambda_s, new.lambda_r = params.lambda_s * f, params.lambda_r * f
+    new.expiry_rounds = round(params.expiry_rounds * f)
+    new.eta = params.eta / f
+    return new

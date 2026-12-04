@@ -2,6 +2,8 @@
 import numpy as np
 from .setting import make_instance
 from .engine import simulate
+from .output import make_tables
+from .metrics import summarize
 
 
 def train(params, mechanism, policies, rounds=30, per_round=2, seed=1000,
@@ -37,3 +39,17 @@ def train(params, mechanism, policies, rounds=30, per_round=2, seed=1000,
     for pol in policies:
         pol.set_mode("eval")
     return history
+
+
+def evaluate(params, mechanism, policies, seeds):
+    """Simulate each seed with frozen policies (eval mode); one metrics summary per seed.
+    Use seeds not used in training, and the same seeds for everything you compare."""
+    for pol in policies:
+        pol.set_mode("eval")
+    summaries = []
+    for s in seeds:
+        inst = make_instance(params, s)
+        raw = simulate(params, inst, mechanism, policies, np.random.default_rng(s),
+                       record_offers=False)
+        summaries.append(summarize(make_tables(raw, inst, params), params))
+    return summaries
