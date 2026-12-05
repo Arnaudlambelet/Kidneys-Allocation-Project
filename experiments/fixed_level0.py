@@ -22,7 +22,7 @@ import pandas as pd
 from scipy.optimize import brentq
 
 sys.path.insert(0, ".")
-from kidneysim.config import load_config
+from kidneysim.config import load_config, rescale
 from kidneysim.setting import make_instance
 from kidneysim.engine import simulate
 from kidneysim.mechanisms import make_mechanism
@@ -106,11 +106,9 @@ def main():
     results = {}   # (scenario, scale) -> aggregate() table: mean, ci95, n per measure
     for name in ["accept_all", "eq1", "eq2"]:
         for lam in SCALES:
-            p = load_config("configs/level0.yaml")
+            p = rescale(load_config("configs/level0.yaml"), lam)
             set_scenario(p, name)
             p.horizon, p.warmup = HORIZON, WARMUP
-            p.lambda_p, p.lambda_s, p.lambda_r = lam, 0.4 * lam, 0.4 * lam
-            p.expiry_rounds = round(0.46 * lam)
             t0 = time.time()
             runs = [measure(p, seed) for seed in range(SEEDS)]
             results[name, lam] = aggregate(runs)

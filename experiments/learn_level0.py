@@ -11,7 +11,7 @@ import argparse
 import sys
 import numpy as np
 sys.path.insert(0, ".")
-from kidneysim.config import load_config
+from kidneysim.config import load_config, rescale
 from kidneysim.setting import make_instance
 from kidneysim.engine import simulate
 from kidneysim.mechanisms import make_mechanism
@@ -42,10 +42,8 @@ SCALE = parser.parse_args().scale
 
 
 def run(start):
-    p = load_config("configs/level0.yaml")
+    p = rescale(load_config("configs/level0.yaml"), SCALE)
     p.horizon, p.warmup = 40, 20
-    p.lambda_p, p.lambda_s, p.lambda_r = SCALE, 0.4 * SCALE, 0.4 * SCALE
-    p.expiry_rounds = round(0.46 * SCALE)
     p.policy = "learned" if start == "accept" else "learned_selective"
     mech, policies = make_mechanism(p), make_policies(p)
     print(f"\n=== start: {start} every risky kidney ({SCALE} patients/year) ===")

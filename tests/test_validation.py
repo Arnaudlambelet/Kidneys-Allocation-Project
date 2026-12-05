@@ -2,7 +2,7 @@
 The full table is in experiments/fixed_level0.py."""
 import numpy as np
 import pytest
-from kidneysim.config import load_config
+from kidneysim.config import load_config, rescale
 from kidneysim.setting import make_instance
 from kidneysim.engine import simulate
 from kidneysim.mechanisms import make_mechanism
@@ -16,10 +16,7 @@ SEEDS = [0, 1]
 
 def scaled(path=None):
     """Load a config at validation scale (s = r = 0.4, epsilon = 0.46)."""
-    p = load_config(path)
-    p.lambda_p, p.lambda_s, p.lambda_r = SCALE, 0.4 * SCALE, 0.4 * SCALE
-    p.expiry_rounds = round(0.46 * SCALE)
-    return p
+    return rescale(load_config(path), SCALE)
 
 
 def waits(p):

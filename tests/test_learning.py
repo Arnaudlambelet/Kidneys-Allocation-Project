@@ -1,7 +1,7 @@
 """LearnedThreshold and the rounds loop (step 6)."""
 from types import SimpleNamespace
 import numpy as np
-from kidneysim.config import load_config
+from kidneysim.config import load_config, rescale
 from kidneysim.engine import WAITING, TRANSPLANTED, EXITED
 from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
@@ -65,9 +65,8 @@ def test_changed_reports_new_decisions_only():
 
 def small_level0(policy):
     """Level 0 at 200 patients/year: fast, and still reaches AJQ equilibrium 1."""
-    p = load_config("configs/level0.yaml")
+    p = rescale(load_config("configs/level0.yaml"), 200)   # s = r = 0.4, eps = 0.46 -> 92 rounds
     p.horizon, p.warmup = 30, 15
-    p.lambda_p, p.lambda_s, p.lambda_r, p.expiry_rounds = 200, 80, 80, 92   # s = r = 0.4, eps = 0.46
     p.policy = policy
     return p
 
