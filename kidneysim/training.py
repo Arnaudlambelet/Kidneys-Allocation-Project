@@ -7,11 +7,14 @@ from .metrics import summarize
 
 
 def train(params, mechanism, policies, rounds=30, per_round=2, seed=1000,
-          patience=3, min_rounds=8, on_round=None):
+          patience=3, min_rounds=8, on_round=None, record_offers=False):
     """Learn between rounds. Stops when no policy changed its decision rule for
     `patience` rounds in a row (and at least `min_rounds` ran), or after `rounds` rounds.
     on_round(r, batch, policies) is called after each round (for printing).
+    The offers log is recorded if record_offers or if a policy has needs_offers = True
+    (it is large: about 2 million rows per world at 500 patients/year).
     Returns the state() of every policy after each round."""
+    record_offers = record_offers or any(pol.needs_offers for pol in policies)
     history, stable = [], 0
     for r in range(rounds):
         for pol in policies:
@@ -21,7 +24,7 @@ def train(params, mechanism, policies, rounds=30, per_round=2, seed=1000,
             s = seed + r * per_round + i          # a new world every time
             inst = make_instance(params, s)
             raw = simulate(params, inst, mechanism, policies,
-                           np.random.default_rng(s), record_offers=False)
+                           np.random.default_rng(s), record_offers=record_offers)
             batch.append((inst, raw))
 
         before = [pol.state() for pol in policies]

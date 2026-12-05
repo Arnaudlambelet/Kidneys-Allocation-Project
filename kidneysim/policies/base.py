@@ -2,6 +2,8 @@
 
 
 class Policy:
+    needs_offers = False   # True if update() reads the offers log (train() then records it)
+
     def decide(self, obs, rng):
         """Bool array, True = accept, one entry per row of obs. Stores nothing."""
         raise NotImplementedError
