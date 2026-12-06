@@ -1,0 +1,41 @@
+# Sweep + surrogate at level 0 (AJQ Example 1 types, FCFS, learning patients).
+# experiments/run_sweep.py runs the simulator on n_configs settings of the inputs;
+# experiments/run_surrogate.py learns "inputs -> outcomes" from them and searches the best setting.
+
+base_config: configs/level0.yaml
+output: results/sweep_level0.csv
+scale: 500            # patients per year (500: about 15 s per configuration)
+horizon: 40
+warmup: 20            # at least 3 / delta_min = 20 years
+policy: learned       # patients start by accepting everything, then learn
+train_rounds: 30
+per_round: 2
+eval_seeds: 3         # frozen policies are evaluated on these many new worlds
+n_configs: 200
+sampling_seed: 0      # which configurations are drawn (Latin hypercube)
+
+inputs:               # name: [low, high], in AJQ units (per patient)
+  eps: [0.05, 1.5]    # mass of declines before a kidney expires (Example 1: 0.46)
+  s: [0.2, 0.6]       # safe kidneys per patient (Example 1: 0.4)
+  r: [0.1, 0.8]       # risky kidneys per patient (Example 1: 0.4)
+
+# Surrogate
+test_share: 0.2       # held out, never used to choose a model
+folds: 5
+degrees: [1, 2, 3, 4, 5, 6]       # polynomial ridge
+gammas: [0.1, 0.3, 1.0, 3.0, 10.0]   # kernel ridge (RBF width on standardized inputs)
+lambdas: [1.0e-6, 1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0]
+targets: [welfare_all, welfare_healthy, welfare_unhealthy, discard, T_safe]
+decisions: [accepts_risky_healthy, accepts_risky_unhealthy, congested]
+
+# Search for the best setting
+# design = what a policy maker can choose; context = what is given (kidney supply)
+design: [eps]
+context: {s: 0.4, r: 0.4}
+objective: welfare_all          # what "best" means (maximized)
+pareto: [welfare_healthy, welfare_unhealthy]   # trade-off shown between these (maximized)
+n_candidates: 2000
+n_verify: 3                     # best predicted settings re-run in the real simulator
+reference: {eps: 0.46}          # the paper's setting, also re-run, to compare with
+plateau_tol: 0.003              # best = smallest eps within this of the maximum (no gain beyond)
+map: [eps, r]                   # axes of the regime map

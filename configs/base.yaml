@@ -1,28 +1,24 @@
 # Default values. A level file only lists what it changes.
-# Time is in years. Origin of each value:
-#   [AJQ]         Ashlagi, Jagadeesan & Qian (2025), Example 1 (p. 14)
-#   [ours]        our modelling choice
-#   [placeholder] to be replaced (ask Ignacia, or level 1+ calibration)
+# Time is in years.
 
-seed: 0                # [ours]
-horizon: 50            # [ours] years simulated
-warmup: 25             # [ours] first years simulated but not measured (the list starts empty;
-                       #        >= about 3 / delta_min)
+seed: 0
+horizon: 30            # years simulated
+warmup: 10             # first years are simulated but not measured
 
-lambda_p: 500          # [ours] patients arriving per year (sets the scale; AJQ is the large-scale limit)
-lambda_s: 200          # [AJQ] safe kidneys per year:  s = lambda_s / lambda_p = 0.4
-lambda_r: 200          # [AJQ] risky kidneys per year: r = lambda_r / lambda_p = 0.4
+lambda_p: 500          # patients arriving per year
+lambda_s: 200          # safe kidneys arriving per year
+lambda_r: 200          # risky kidneys arriving per year
 
-expiry_rounds: 230     # [AJQ] a kidney is discarded after this many rounds of offers:
-                       #       epsilon = 0.46 (mass of patients) x lambda_p = 230
-eta: 0.0               # [AJQ] quality lost per round, kappa(d) = exp(-eta * d); AJQ have none.
-                       #       [placeholder] for level 1 (Ignacia's deterioration model)
-cit_base: 10.0         # [placeholder] cold ischemia hours before the first offer (t0)
-cit_per_round: 0.5     # [placeholder] extra hours per round of offers (c)
+expiry_rounds: 230     # a kidney is discarded after this many rounds of offers
+eta: 0.0               # quality lost per round: kappa(d) = exp(-eta * d)
+cit_base: 10.0         # cold ischemia hours before the first offer (t0)
+cit_per_round: 0.5     # extra hours per round of offers (c)
 
-mechanism: fcfs        # [AJQ] baseline mechanism (which file in mechanisms/)
-policy: accept_all     # [ours] default rule of the patients (overridden by level files)
+mechanism: fcfs        # which file in mechanisms/
+batch_size: 1          # patients offered a kidney at once (batch, oracle, predictor)
+screen_threshold: 0.5  # predictor: offered first if P(accept) >= this
+decision_noise: 0.0    # sd of a random utility shock in learned patients' decisions (0 = none)
+policy: accept_all     # which rule the patients use
 
-patient_types:         # [placeholder] one generic type, for the one-type tests;
-                       # level0.yaml replaces it with AJQ's two types
+patient_types:
   - {name: default, share: 1.0, delta: 0.1, nu: 0.5}

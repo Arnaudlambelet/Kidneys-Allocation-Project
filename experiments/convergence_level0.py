@@ -22,11 +22,9 @@ from scipy.optimize import brentq
 sys.path.insert(0, ".")
 from kidneysim.config import load_config
 from kidneysim.setting import make_instance
-from kidneysim.engine import simulate
+from kidneysim.engine import simulate, KIDNEY_TRANSPLANTED, EXPIRED, TRANSPLANTED
 from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
-from kidneysim.output import make_tables
-from kidneysim.metrics import summarize, aggregate
 
 QUICK = "--quick" in sys.argv
 SCALES = [500, 2000] if QUICK else [500, 2000, 8000]   # patients per year
@@ -50,17 +48,13 @@ def theory(p):
     # eq1: risky kidneys feed the unhealthy, safe kidneys feed the healthy
     T_r = np.log(u.share / r) / u.delta
     T_s = np.log(h.share / s) / h.delta
-
-    # keys are measure names from kidneysim/metrics.py
-    def values(T_safe, T_risky, discard, T_healthy, T_unhealthy):
-        return {"wait_safe": T_safe, "wait_risky": T_risky, "discard_risky": discard,
-                "share_transplanted_healthy": np.exp(-h.delta * T_healthy),
-                "share_transplanted_unhealthy": np.exp(-u.delta * T_unhealthy)}
-
     return {
-        "accept_all": values(T_all, T_all, 0.0, T_all, T_all),
-        "eq1": values(T_s, T_r, 0.0, T_s, T_r),
-        "eq2": values(T_safe_only, np.nan, 1.0, T_safe_only, T_safe_only),
+        "accept_all": {"T_safe": T_all, "T_risky": T_all, "discard": 0.0,
+                       "tr_healthy": np.exp(-h.delta * T_all), "tr_unhealthy": np.exp(-u.delta * T_all)},
+        "eq1": {"T_safe": T_s, "T_risky": T_r, "discard": 0.0,
+                "tr_healthy": np.exp(-h.delta * T_s), "tr_unhealthy": np.exp(-u.delta * T_r)},
+        "eq2": {"T_safe": T_safe_only, "T_risky": np.nan, "discard": 1.0,
+                "tr_healthy": np.exp(-h.delta * T_safe_only), "tr_unhealthy": np.exp(-u.delta * T_safe_only)},
     }
 
 
@@ -70,36 +64,50 @@ def set_scenario(p, name):
 
 
 def measure(p, seed):
-    """Every measure of one run (see kidneysim/metrics.py)."""
     inst = make_instance(p, seed)
     raw = simulate(p, inst, make_mechanism(p), make_policies(p),
                    np.random.default_rng(seed), record_offers=False)
-    return summarize(make_tables(raw, inst, p), p)
+    k, pat = raw["kidneys"], raw["patients"]
+    late = inst.k_arrival > p.warmup
+    used = late & (k["outcome"] == KIDNEY_TRANSPLANTED)
+    wait = np.full(len(k["outcome"]), np.nan)
+    wait[used] = inst.k_arrival[used] - inst.p_arrival[k["recipient"][used]]
+    # patients whose fate is settled long before the end
+    settled = (inst.p_arrival > p.warmup) & (inst.p_arrival < p.horizon - 10)
+    tr = pat["status"] == TRANSPLANTED
+    out = {
+        "T_safe": np.nanmean(wait[~inst.k_risky]),
+        "T_risky": np.nanmean(wait[inst.k_risky]) if (used & inst.k_risky).any() else np.nan,
+        "discard": (k["outcome"][late & inst.k_risky] == EXPIRED).mean(),
+    }
+    for j, name in enumerate(["healthy", "unhealthy"]):
+        out[f"tr_{name}"] = tr[settled & (inst.p_type == j)].mean()
+    return out
 
 
 # what we show, in order: (scenario label, quantity label, [(scenario, quantity), ...])
 ROWS = [
-    ("Everyone accepts everything", "wait (years)", [("accept_all", "wait_safe")]),
-    ("", "share transplanted, healthy", [("accept_all", "share_transplanted_healthy")]),
-    ("", "share transplanted, unhealthy", [("accept_all", "share_transplanted_unhealthy")]),
-    ("AJQ equilibrium 1", "T_safe", [("eq1", "wait_safe")]),
-    ("", "T_risky", [("eq1", "wait_risky")]),
-    ("", "risky kidneys discarded", [("eq1", "discard_risky")]),
-    ("AJQ equilibrium 2", "T_safe", [("eq2", "wait_safe")]),
-    ("", "risky kidneys discarded", [("eq2", "discard_risky")]),
-    ("", "share transplanted (healthy / unhealthy)", [("eq2", "share_transplanted_healthy"), ("eq2", "share_transplanted_unhealthy")]),
+    ("Everyone accepts everything", "wait (years)", [("accept_all", "T_safe")]),
+    ("", "share transplanted, healthy", [("accept_all", "tr_healthy")]),
+    ("", "share transplanted, unhealthy", [("accept_all", "tr_unhealthy")]),
+    ("AJQ equilibrium 1", "T_safe", [("eq1", "T_safe")]),
+    ("", "T_risky", [("eq1", "T_risky")]),
+    ("", "risky kidneys discarded", [("eq1", "discard")]),
+    ("AJQ equilibrium 2", "T_safe", [("eq2", "T_safe")]),
+    ("", "risky kidneys discarded", [("eq2", "discard")]),
+    ("", "share transplanted (healthy / unhealthy)", [("eq2", "tr_healthy"), ("eq2", "tr_unhealthy")]),
 ]
 
 
 def fmt(q, x):
-    if q.startswith("discard"):
+    if q == "discard":
         return f"{100 * x:.1f}%".replace(".0%", "%")
     return f"{x:.3f}"
 
 
 def main():
     th = theory(load_config("configs/level0.yaml"))
-    results = {}   # (scenario, scale) -> aggregate() table: mean, ci95, n per measure
+    results = {}   # (scenario, quantity, scale) -> (mean, ci)
     for name in ["accept_all", "eq1", "eq2"]:
         for lam in SCALES:
             p = load_config("configs/level0.yaml")
@@ -109,7 +117,9 @@ def main():
             p.expiry_rounds = round(0.46 * lam)
             t0 = time.time()
             runs = [measure(p, seed) for seed in range(SEEDS)]
-            results[name, lam] = aggregate(runs)
+            for q in runs[0]:
+                v = np.array([r[q] for r in runs])
+                results[name, q, lam] = (np.nanmean(v), 1.96 * np.nanstd(v) / np.sqrt(SEEDS))
             print(f"  {name:<10} {lam:>5} patients/year  done in {time.time() - t0:.0f}s")
 
     header = ["Scenario", "Quantity", "Theory"] + [f"{lam} / year" for lam in SCALES]
@@ -117,12 +127,11 @@ def main():
     for group, label, items in ROWS:
         cells = [group, label, " / ".join(fmt(q, th[n][q]) for n, q in items)]
         for lam in SCALES:
-            cells.append(" / ".join(fmt(q, results[n, lam].loc[q, "mean"]) for n, q in items))
+            cells.append(" / ".join(fmt(q, results[n, q, lam][0]) for n, q in items))
         table.append(cells)
-    for (n, lam), agg in results.items():          # every measure, with theory where we have one
-        for q, row in agg.iterrows():
-            csv_rows.append({"scenario": n, "quantity": q, "scale": lam, "mean": row["mean"],
-                             "ci95": row["ci95"], "theory": th[n].get(q, np.nan)})
+    for (n, q, lam), (mean, ci) in results.items():
+        csv_rows.append({"scenario": n, "quantity": q, "scale": lam,
+                         "mean": mean, "ci95": ci, "theory": th[n][q]})
 
     widths = [max(len(r[i]) for r in [header] + table) for i in range(len(header))]
     line = lambda r: "  ".join(c.ljust(w) if i < 2 else c.rjust(w)

@@ -11,20 +11,25 @@ def train(params, mechanism, policies, rounds=30, per_round=2, seed=1000,
     on_round(r, batch, policies) is called after each round (for printing).
     Returns the state() of every policy after each round."""
     history, stable = [], 0
+    # Bellman and Q-learning learn from the offers table; the others do not need it (memory)
+    offers = (any(getattr(pol, "needs_offers", False) for pol in policies)
+              or getattr(mechanism, "needs_offers", False))
     for r in range(rounds):
         for pol in policies:
             pol.set_mode("train")
+        mechanism.set_mode("train")
         batch = []
         for i in range(per_round):
             s = seed + r * per_round + i          # a new world every time
             inst = make_instance(params, s)
             raw = simulate(params, inst, mechanism, policies,
-                           np.random.default_rng(s), record_offers=False)
+                           np.random.default_rng(s), record_offers=offers)
             batch.append((inst, raw))
 
         before = [pol.state() for pol in policies]
         for pol in policies:
             pol.update(batch)
+        mechanism.update(batch)          # a learning mechanism adapts to the new decisions
         # each policy says itself whether it changed, so fixed and learned types can be mixed
         changed = any(pol.changed(old) for pol, old in zip(policies, before))
         history.append([pol.state() for pol in policies])
@@ -36,4 +41,5 @@ def train(params, mechanism, policies, rounds=30, per_round=2, seed=1000,
             break
     for pol in policies:
         pol.set_mode("eval")
+    mechanism.set_mode("eval")
     return history

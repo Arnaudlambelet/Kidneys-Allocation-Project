@@ -37,7 +37,7 @@ def test_value_of_waiting_on_hand_made_batch():
     assert np.allclose(pol.V[t > 0.55], 0.0)
     # decisions: risky refused while V = 0.5 > nu = 0.4, accepted once V = 0; safe always accepted
     obs = {"risky": np.array([True, True, False]), "nu": np.full(3, 0.4),
-           "wait": np.array([0.2, 0.7, 0.2])}
+           "wait": np.array([0.2, 0.7, 0.2]), "d": np.zeros(3, int)}   # d: declines so far (engine field)
     assert list(pol.decide(obs, np.random.default_rng(0))) == [False, True, True]
 
 

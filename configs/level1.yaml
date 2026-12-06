@@ -1,0 +1,10 @@
+# Level 1: AJQ Example 1 types + deterioration (Segura's model, kappa(tau) = exp(-eta tau) 1{tau <= eps}).
+# eta here is PER ROUND of declines: eta_per_round = eta_paper / lambda_p.
+# eta_paper = 1.0 (quality x 0.37 after a mass 1 of declines) -> 1.0 / 500 = 0.002.
+# Placeholder value: ask Ignacia for a realistic eta (open question 1 in CLAUDE.md).
+# Voluntary waiting needs eta_paper > delta (Segura, Sec. 6): here 1.0 > 0.15 and 1.0 > 0.5.
+eta: 0.002
+policy: learned
+patient_types:
+  - {name: healthy,   share: 0.5, delta: 0.15, nu: 0.4}
+  - {name: unhealthy, share: 0.5, delta: 0.50, nu: 0.6}

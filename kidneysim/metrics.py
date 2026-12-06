@@ -1,123 +1,94 @@
-"""Every result measure, in one place.
+"""What a run produced, measured after the warm-up. Used by the sweep (surrogate).
 
-summarize(tables, params)        one run -> flat dict {measure name: number}
-aggregate(summaries)             several seeds -> mean and 95% CI of each measure
-compare(summaries_a, summaries_b) paired difference B - A on the same seeds, with 95% CI
-
-Conventions:
-- Only what happens after the warm-up is measured, because the list starts empty.
-- Waiting times are measured per transplanted kidney arriving after the warm-up
-  (kidney arrival - recipient arrival), not per patient: a per-patient average is
-  biased by censoring, because late arrivals cannot have long waits.
-- Discarded = not transplanted, i.e. expired (epsilon rounds of declines) or exhausted
-  (no eligible patient left). Both counts are also given separately.
-- Share transplanted and welfare (mean utility) only count patients whose fate is
-  settled: arrived after the warm-up and at least `settle` years before the horizon
-  (default 10). A settled patient still waiting at the horizon (rare by construction)
-  counts as not transplanted, with utility 0; n_censored_settled_<type> shows how many.
-- Rounds until acceptance and CIT are over transplanted kidneys.
-- A mean over an empty set is NaN (no warning), e.g. the wait for a risky kidney when
-  nobody accepts one.
-
-Measure names (<o> = safe / risky, <t> = patient type name):
-  wait_<o>, wait_<t>_<o>                         years
-  n_discarded, n_expired, n_exhausted            counts
-  discard_<o>, discard_all                       shares of kidneys
-  rounds_<o>_{mean,median,q10,q90}, cit_<o>_{...}  over transplanted kidneys
-  n_patients_<t>, n_transplanted_<t>, n_exited_<t>, n_censored_<t>   after the warm-up
-  share_transplanted_<t>, welfare_<t>, n_settled_<t>, n_censored_settled_<t>
+Conventions (see CLAUDE.md, section 4.7):
+  - waits are measured per transplanted kidney arriving after the warm-up
+    (kidney arrival - recipient arrival), not per patient, to avoid censoring bias;
+  - welfare and shares are measured on "settled" patients: arrived after the warm-up
+    and at least `margin` years before the horizon. The few still waiting at the end
+    are left out (their final utility is unknown).
 """
 import numpy as np
-import pandas as pd
-from scipy import stats
-
-ORGANS = ["safe", "risky"]
-QUANTILES = {"median": 0.5, "q10": 0.1, "q90": 0.9}
+from .engine import WAITING, TRANSPLANTED, KIDNEY_TRANSPLANTED, EXPIRED
 
 
-def mean_or_nan(x):
-    """Mean of x, or NaN if x is empty (np.mean would warn)."""
-    x = np.asarray(x, float)
-    return x.mean() if len(x) else np.nan
+def settled_patients(inst, raw, params, margin=10.0):
+    """Patients whose fate is known: arrived in (warm-up, horizon - margin), not censored."""
+    late = (inst.p_arrival > params.warmup) & (inst.p_arrival < params.horizon - margin)
+    return late & (raw["patients"]["status"] != WAITING)
 
 
-def add_distribution(out, prefix, x):
-    """Mean, median and 10% / 90% quantiles of x, NaN if x is empty."""
-    x = np.asarray(x, float)
-    out[f"{prefix}_mean"] = mean_or_nan(x)
-    for name, q in QUANTILES.items():
-        out[f"{prefix}_{name}"] = np.quantile(x, q) if len(x) else np.nan
+def waits(inst, raw, params):
+    """Mean wait before a safe and before a risky kidney (NaN if none was transplanted)."""
+    k = raw["kidneys"]
+    used = (inst.k_arrival > params.warmup) & (k["outcome"] == KIDNEY_TRANSPLANTED)
+    w = inst.k_arrival[used] - inst.p_arrival[k["recipient"][used]]
+    risky = inst.k_risky[used]
+    t_safe = w[~risky].mean() if (~risky).any() else np.nan
+    t_risky = w[risky].mean() if risky.any() else np.nan
+    return t_safe, t_risky
 
 
-def summarize(tables, params, settle=10.0):
-    """All measures of one run, from the tables of output.make_tables()."""
-    pat, kid = tables["patients"], tables["kidneys"]
-    types = [t.name for t in params.patient_types]
-    out = {}
-
-    # kidneys arriving after the warm-up
-    kid = kid[kid.arrival > params.warmup]
-    used = kid[kid.outcome == "transplanted"]
-    recipient = pat.set_index("patient_id").loc[used.recipient_id]
-    wait = used.arrival.values - recipient.arrival.values
-    organ, rec_type = used.organ_type.values, recipient.patient_type.values
-    for o in ORGANS:
-        out[f"wait_{o}"] = mean_or_nan(wait[organ == o])
-        for t in types:
-            out[f"wait_{t}_{o}"] = mean_or_nan(wait[(organ == o) & (rec_type == t)])
-
-    lost = (kid.outcome != "transplanted").values
-    out["n_discarded"] = int(lost.sum())
-    out["n_expired"] = int((kid.outcome == "expired").sum())
-    out["n_exhausted"] = int((kid.outcome == "exhausted").sum())
-    for o in ORGANS:
-        out[f"discard_{o}"] = mean_or_nan(lost[kid.organ_type.values == o])
-    out["discard_all"] = mean_or_nan(lost)
-
-    for o in ORGANS:
-        add_distribution(out, f"rounds_{o}", used.rounds.values[organ == o])
-        add_distribution(out, f"cit_{o}", used.cit_hours.values[organ == o])
-
-    # patients arriving after the warm-up; shares and welfare on settled ones only
-    late = pat[pat.arrival > params.warmup]
-    settled = late[late.arrival < params.horizon - settle]
-    for t in types:
-        mine = late[late.patient_type == t]
-        for outcome in ["transplanted", "exited", "censored"]:
-            out[f"n_{outcome}_{t}"] = int((mine.outcome == outcome).sum())
-        out[f"n_patients_{t}"] = len(mine)
-        s = settled[settled.patient_type == t]
-        out[f"n_settled_{t}"] = len(s)
-        out[f"n_censored_settled_{t}"] = int((s.outcome == "censored").sum())
-        out[f"share_transplanted_{t}"] = mean_or_nan(s.outcome == "transplanted")
-        out[f"welfare_{t}"] = mean_or_nan(s.utility)
-    return out
+def discard_rate(inst, raw, params, risky=True):
+    """Share of risky (or safe) kidneys arriving after the warm-up that were NOT transplanted:
+    expired (eps rounds of declines) or exhausted (every patient on the list declined it
+    before eps was reached). Counting only "expired" misses the second case, which is
+    common when eps is large or the list is short."""
+    mine = (inst.k_arrival > params.warmup) & (inst.k_risky == risky)
+    return (raw["kidneys"]["outcome"][mine] != KIDNEY_TRANSPLANTED).mean() if mine.any() else np.nan
 
 
-def mean_ci(values):
-    """(mean, half-width of the 95% CI, n) of the non-NaN values.
-    Student t, because we usually have only a few seeds. CI is NaN if n < 2."""
-    v = np.asarray(values, float)
-    v = v[~np.isnan(v)]
-    n = len(v)
-    if n == 0:
-        return np.nan, np.nan, 0
-    if n == 1:
-        return v[0], np.nan, 1
-    half = stats.t.ppf(0.975, n - 1) * v.std(ddof=1) / np.sqrt(n)
-    return v.mean(), half, n
+def expired_rate(inst, raw, params, risky=True):
+    """Share that reached the eps limit (the old, narrower definition of a discard)."""
+    mine = (inst.k_arrival > params.warmup) & (inst.k_risky == risky)
+    return (raw["kidneys"]["outcome"][mine] == EXPIRED).mean() if mine.any() else np.nan
 
 
-def aggregate(summaries):
-    """Mean and 95% CI over seeds: a DataFrame, one row per measure (mean, ci95, n)."""
-    rows = {key: mean_ci([s[key] for s in summaries]) for key in summaries[0]}
-    return pd.DataFrame.from_dict(rows, orient="index", columns=["mean", "ci95", "n"])
+def welfare(inst, raw, params, type_index=None):
+    """Mean final utility of settled patients (of one type, or of everyone)."""
+    mine = settled_patients(inst, raw, params)
+    if type_index is not None:
+        mine &= inst.p_type == type_index
+    return raw["patients"]["utility"][mine].mean()
 
 
-def compare(summaries_a, summaries_b):
-    """Paired difference B - A (e.g. mechanism B against baseline A), seed by seed.
-    Both lists must come from the same seeds, in the same order. Same layout as aggregate()."""
-    assert len(summaries_a) == len(summaries_b), "need the same seeds for A and B"
-    rows = {key: mean_ci([b[key] - a[key] for a, b in zip(summaries_a, summaries_b)])
-            for key in summaries_a[0]}
-    return pd.DataFrame.from_dict(rows, orient="index", columns=["mean", "ci95", "n"])
+def share_transplanted(inst, raw, params, type_index):
+    """Share of settled patients of this type who received a kidney."""
+    mine = settled_patients(inst, raw, params) & (inst.p_type == type_index)
+    return (raw["patients"]["status"][mine] == TRANSPLANTED).mean()
+
+
+def accepted_kidneys(inst, raw, params, type_index=None, risky=None):
+    """Transplanted kidneys arriving after the warm-up (optionally: to one type, of one organ type)."""
+    k = raw["kidneys"]
+    used = (inst.k_arrival > params.warmup) & (k["outcome"] == KIDNEY_TRANSPLANTED)
+    if risky is not None:
+        used &= inst.k_risky == risky
+    if type_index is not None:
+        # recipient is -1 for kidneys not transplanted; those are already excluded by `used`
+        used &= inst.p_type[np.maximum(k["recipient"], 0)] == type_index
+    return used
+
+
+def rounds_to_accept(inst, raw, params, type_index=None, risky=None):
+    """Mean number of declines (d) before a kidney was accepted (NaN if none)."""
+    used = accepted_kidneys(inst, raw, params, type_index, risky)
+    return raw["kidneys"]["rounds"][used].mean() if used.any() else np.nan
+
+
+def mean_kappa(inst, raw, params, type_index=None, risky=None):
+    """Mean quality multiplier kappa(d) of the transplanted kidneys (1 = fresh)."""
+    used = accepted_kidneys(inst, raw, params, type_index, risky)
+    return raw["kidneys"]["kappa"][used].mean() if used.any() else np.nan
+
+
+def mean_cit(inst, raw, params):
+    """Mean cold ischemia time (hours) of the transplanted kidneys."""
+    used = accepted_kidneys(inst, raw, params)
+    return raw["kidneys"]["cit"][used].mean() if used.any() else np.nan
+
+
+def mean_wait(inst, raw, params):
+    """Mean wait before a transplant, over every kidney transplanted after the warm-up."""
+    used = accepted_kidneys(inst, raw, params)
+    rec = raw["kidneys"]["recipient"][used]
+    return float(np.mean(inst.k_arrival[used] - inst.p_arrival[rec])) if used.any() else np.nan

@@ -1,0 +1,46 @@
+# Sweep + surrogate for the Swiss batch mechanism (level 1, learning patients).
+# eps and eta are biology (given), so they are NOT design choices here:
+#   eps = 0.46 (fixed, from level1.yaml: 230 rounds; placeholder until Ignacia gives the real limit),
+#   eta = context, swept over [0, 4] because its true value is still uncertain.
+# The design choice is k = how many patients are offered each kidney at the same time
+# (k = 1 is FCFS, the US system). A round takes the same time whatever k, so a larger k
+# reaches more patients before the kidney deteriorates.
+
+base_config: configs/level1.yaml
+mechanism: batch
+output: results/sweep_batch.csv
+scale: 500
+horizon: 40
+warmup: 20
+policy: learned
+train_rounds: 30
+per_round: 2
+eval_seeds: 3
+n_configs: 120
+sampling_seed: 2
+
+inputs:
+  k: [1, 20]          # patients offered each kidney per round (rounded to a whole number)
+  eta: [0.0, 4.0]     # deterioration per unit mass of rounds (paper units)
+
+# Surrogate
+transforms: {k: log}  # the model sees log k: rounds fall like 1/k, so the effect is smooth in log k
+test_share: 0.2
+folds: 5
+degrees: [1, 2, 3, 4, 5, 6]
+gammas: [0.1, 0.3, 1.0, 3.0, 10.0]
+lambdas: [1.0e-6, 1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0]
+targets: [welfare_all, welfare_healthy, welfare_unhealthy, discard, kappa_risky, cit_hours]
+decisions: [accepts_risky_unhealthy, congested]
+
+# Search: k is chosen by the designer; eta is biology
+design: [k]
+context: {eta: 1.0}             # placeholder until Ignacia gives a realistic value
+objective: welfare_all
+pareto: [welfare_healthy, welfare_unhealthy]
+plateau_tol: 0.003              # best = smallest k within this of the maximum (bigger k costs logistics)
+n_candidates: 2000
+n_verify: 3
+reference: {k: 1}               # FCFS, the US system
+map: [k, eta]
+gain_map: true                  # predicted gain vs k = 1, for each eta

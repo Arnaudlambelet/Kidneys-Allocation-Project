@@ -26,6 +26,9 @@ class Params:
     cit_base: float
     cit_per_round: float
     mechanism: str
+    batch_size: int          # patients offered a kidney per round (batch mechanism)
+    screen_threshold: float  # predictor: offered first if P(accept) >= this
+    decision_noise: float    # sd of the utility shock in learned patients' decisions
     policy: str
     patient_types: list
 
@@ -36,6 +39,6 @@ def load_config(path=None, base="configs/base.yaml"):
         values = yaml.safe_load(f)
     if path:
         with open(path) as f:
-            values.update(yaml.safe_load(f))    #updates the base value when metionned in path
+            values.update(yaml.safe_load(f))
     values["patient_types"] = [PatientType(**t) for t in values["patient_types"]]
     return Params(**values)

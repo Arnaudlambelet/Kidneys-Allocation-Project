@@ -4,11 +4,9 @@ import numpy as np
 import pytest
 from kidneysim.config import load_config
 from kidneysim.setting import make_instance
-from kidneysim.engine import simulate
+from kidneysim.engine import simulate, KIDNEY_TRANSPLANTED, EXPIRED
 from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
-from kidneysim.output import make_tables
-from kidneysim.metrics import summarize, aggregate
 
 SCALE = 2000      # patients per year
 SEEDS = [0, 1]
@@ -24,15 +22,20 @@ def scaled(path=None):
 
 def waits(p):
     """Mean wait before a safe / risky kidney, and share of risky kidneys discarded,
-    averaged over SEEDS (see kidneysim/metrics.py for the conventions)."""
-    runs = []
+    averaged over SEEDS (kidneys arriving after the warm-up only)."""
+    safe, risky, discard = [], [], []
     for seed in SEEDS:
         inst = make_instance(p, seed)
         raw = simulate(p, inst, make_mechanism(p), make_policies(p),
                        np.random.default_rng(seed), record_offers=False)
-        runs.append(summarize(make_tables(raw, inst, p), p))
-    m = aggregate(runs)["mean"]
-    return m["wait_safe"], m["wait_risky"], m["discard_risky"]
+        k = raw["kidneys"]
+        late = inst.k_arrival > p.warmup
+        used = late & (k["outcome"] == KIDNEY_TRANSPLANTED)
+        w = inst.k_arrival[used] - inst.p_arrival[k["recipient"][used]]
+        safe.append(w[~inst.k_risky[used]].mean())
+        risky.append(w[inst.k_risky[used]].mean() if inst.k_risky[used].any() else np.nan)
+        discard.append((k["outcome"][late & inst.k_risky] == EXPIRED).mean())
+    return np.mean(safe), np.mean(risky), np.mean(discard)
 
 
 def show(test, label, simulated, theory):
