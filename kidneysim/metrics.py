@@ -23,9 +23,13 @@ Measure names (<o> = safe / risky, <t> = patient type name):
   wait_<o>, wait_<t>_<o>                         years
   n_discarded, n_expired, n_exhausted            counts
   discard_<o>, discard_all                       shares of kidneys
+  risky_to_<t>                                   share of risky kidneys transplanted to type t
   rounds_<o>_{mean,median,q10,q90}, cit_<o>_{...}  over transplanted kidneys
+  rounds_<t>_<o>, kappa_<o>, cit_all               means over transplanted kidneys
+                                                 (declines before acceptance, quality, CIT)
   n_patients_<t>, n_transplanted_<t>, n_exited_<t>, n_censored_<t>   after the warm-up
   share_transplanted_<t>, welfare_<t>, n_settled_<t>, n_censored_settled_<t>
+  welfare_all                                    settled patients of every type
 """
 import numpy as np
 import pandas as pd
@@ -73,10 +77,19 @@ def summarize(tables, params, settle=10.0):
     for o in ORGANS:
         out[f"discard_{o}"] = mean_or_nan(lost[kid.organ_type.values == o])
     out["discard_all"] = mean_or_nan(lost)
+    # what each type actually does with risky kidneys (outcome, whatever the policy is)
+    n_risky = (kid.organ_type == "risky").sum()
+    for t in types:
+        n = ((organ == "risky") & (rec_type == t)).sum()
+        out[f"risky_to_{t}"] = n / n_risky if n_risky else np.nan
 
     for o in ORGANS:
         add_distribution(out, f"rounds_{o}", used.rounds.values[organ == o])
         add_distribution(out, f"cit_{o}", used.cit_hours.values[organ == o])
+        out[f"kappa_{o}"] = mean_or_nan(used.kappa.values[organ == o])
+        for t in types:
+            out[f"rounds_{t}_{o}"] = mean_or_nan(used.rounds.values[(organ == o) & (rec_type == t)])
+    out["cit_all"] = mean_or_nan(used.cit_hours.values)
 
     # patients arriving after the warm-up; shares and welfare on settled ones only
     late = pat[pat.arrival > params.warmup]
@@ -91,6 +104,7 @@ def summarize(tables, params, settle=10.0):
         out[f"n_censored_settled_{t}"] = int((s.outcome == "censored").sum())
         out[f"share_transplanted_{t}"] = mean_or_nan(s.outcome == "transplanted")
         out[f"welfare_{t}"] = mean_or_nan(s.utility)
+    out["welfare_all"] = mean_or_nan(settled.utility)
     return out
 
 

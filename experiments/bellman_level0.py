@@ -27,7 +27,7 @@ from kidneysim.diagnostics import (environment_batch, deviation_test, model_gain
 ENV_SEEDS = [2000, 2001, 2002, 2003]   # estimate the environment
 EVAL_SEEDS = [0, 1, 2, 3, 4]           # measure gains (paired)
 
-# large-scale theory (CLAUDE.md 5.1): value of a new patient, e^{-delta T} x (value received)
+# large-scale theory (AJQ Example 1): value of a new patient, e^{-delta T} x (value received)
 THEORY = {"accept everything": {"healthy": 0.899 * 0.7, "unhealthy": 0.701 * 0.8},
           "AJQ equilibrium 1": {"healthy": 0.800, "unhealthy": 0.480},
           "AJQ equilibrium 2": {"healthy": 0.609, "unhealthy": 0.191}}

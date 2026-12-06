@@ -143,3 +143,20 @@ def test_compare_is_paired():
     assert diff.loc["x", "ci95"] == pytest.approx(4.303 * 1 / np.sqrt(3), rel=1e-3)
     with pytest.raises(AssertionError):
         compare(a, b[:2])
+
+
+def test_measures_used_by_the_sweep():
+    """welfare_all, rounds per patient type, kappa, cit_all, risky_to_<type> (added for the sweep)."""
+    tables, p = hand_made()
+    tables["kidneys"]["kappa"] = [1.0, 0.9, 0.8, 0.7, 1.0, 1.0, 1.0]
+    m = summarize(tables, p)
+    assert m["welfare_all"] == pytest.approx((1 + 0.4 + 0.6 + 0 + 0) / 5)   # settled p1..p5
+    assert m["rounds_healthy_safe"] == pytest.approx(1)     # k0 (0) and k1 (2)
+    assert m["rounds_healthy_risky"] == pytest.approx(4)    # k2
+    assert m["rounds_unhealthy_risky"] == pytest.approx(1)  # k3
+    assert np.isnan(m["rounds_unhealthy_safe"])
+    assert m["kappa_safe"] == pytest.approx(0.95)           # k0, k1
+    assert m["kappa_risky"] == pytest.approx(0.75)          # k2, k3 (k4, k5 not transplanted)
+    assert m["cit_all"] == pytest.approx((10 + 11 + 12 + 10.5) / 4)
+    assert m["risky_to_healthy"] == pytest.approx(1 / 4)    # k2 out of k2..k5
+    assert m["risky_to_unhealthy"] == pytest.approx(1 / 4)  # k3

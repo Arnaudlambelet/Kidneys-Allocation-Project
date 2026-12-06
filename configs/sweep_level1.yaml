@@ -1,0 +1,40 @@
+# Sweep + surrogate at level 1: deterioration (Segura's model), FCFS, learning patients.
+# s = r = 0.4 are fixed (AJQ Example 1). Inputs: eps (when a kidney expires) and
+# eta (quality lost per unit mass of declines: kappa = exp(-eta * tau)).
+
+base_config: configs/level1.yaml
+output: results/sweep_level1.csv
+scale: 500
+horizon: 40
+warmup: 20
+policy: learned
+train_rounds: 30
+per_round: 2
+eval_seeds: 3
+n_configs: 120
+sampling_seed: 1
+
+inputs:
+  eps: [0.05, 2.0]    # mass of declines before a kidney expires
+  eta: [0.0, 4.0]     # deterioration per unit mass of declines (paper units)
+
+# Surrogate
+test_share: 0.2
+folds: 5
+degrees: [1, 2, 3, 4, 5, 6]
+gammas: [0.1, 0.3, 1.0, 3.0, 10.0]
+lambdas: [1.0e-6, 1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0]
+targets: [welfare_all, welfare_healthy, welfare_unhealthy, discard, kappa_risky, cit_hours]
+decisions: [accepts_risky_unhealthy, congested]
+
+# Search: eps is chosen by the designer; eta is biology (given)
+design: [eps]
+context: {eta: 1.0}             # placeholder until Ignacia gives a realistic value
+objective: welfare_all
+pareto: [welfare_healthy, welfare_unhealthy]
+plateau_tol: 0.003              # best = smallest eps within this of the maximum (no gain beyond)
+n_candidates: 2000
+n_verify: 3
+reference: {eps: 0.46}
+map: [eps, eta]                 # axes of the regime map
+gain_map: true                  # map of the predicted gain vs the paper's eps, for each eta
