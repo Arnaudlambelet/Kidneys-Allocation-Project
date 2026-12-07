@@ -12,7 +12,7 @@ from .setting import kappa
 def available_offers(raw, params, type_index=None, after=None):
     """Offers that patients of this type (None = every type) could really have taken, after
     time `after` (default: the warm-up). Returns a dict of arrays: patient, patient_type,
-    time, wait, d, risky, nu, accepted.
+    time, wait, d, risky, nu, accepted, position.
 
     An offer is NOT available if the kidney went, in the same round, to someone earlier in
     the order (batch offers): even by accepting, this patient would not have got it.
@@ -36,7 +36,8 @@ def available_offers(raw, params, type_index=None, after=None):
     keep = available & (o["time"] > after)
     if type_index is not None:
         keep &= o["patient_type"] == type_index
-    fields = ("patient", "patient_type", "time", "wait", "d", "risky", "nu", "accepted")
+    # position = patients before this one in the kidney's order (NeuralQLearning's list state)
+    fields = ("patient", "patient_type", "time", "wait", "d", "risky", "nu", "accepted", "position")
     return {f: o[f][keep] for f in fields}
 
 
