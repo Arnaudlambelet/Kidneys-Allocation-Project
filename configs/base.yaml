@@ -19,6 +19,16 @@ eta: 0.0               # [AJQ] quality lost per round, kappa(d) = exp(-eta * d);
                        #       [placeholder] for level 1 (Ignacia's deterioration model)
 cit_base: 10.0         # [placeholder] cold ischemia hours before the first offer (t0)
 cit_per_round: 0.5     # [placeholder] extra hours per round of offers (c)
+cit_per_round_by_mechanism: {}  # [ours] hours per round for a given mechanism, e.g. {batch: 1.0}
+                       #        (a batch round can take longer than one offer); else cit_per_round
+cit_max: null          # [placeholder] optional, hours: a kidney expires once its CIT would exceed
+                       #        cit_max: expiry_rounds = floor((cit_max - cit_base) / cit_per_round)
+quality_loss_per_hour: null  # [placeholder] optional: kappa = exp(-quality_loss_per_hour * hours
+                       #        since the first offer), i.e. eta = quality_loss_per_hour * cit_per_round.
+                       #        A level file sets expiry_rounds / eta OR cit_max / quality_loss_per_hour.
+scaling: AJQ           # [ours] what rescale keeps when lambda_p changes: AJQ = epsilon and eta per mass
+                       #        of patients (fluid limit, levels 0-1); CIT = rounds and eta per round
+                       #        (fixed hours: a thicker list gets relatively fewer offers per kidney)
 
 mechanism: fcfs        # [AJQ] baseline mechanism (which file in mechanisms/)
 policy: accept_all     # [ours] default rule of the patients (overridden by level files)
