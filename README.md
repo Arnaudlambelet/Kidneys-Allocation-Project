@@ -35,6 +35,12 @@ settings, so the surrogate runs without redoing the sweeps.
 Level 0 = AJQ Example 1 (no deterioration). Level 1 = the same with deterioration
 (Segura): a kidney loses quality with each decline, kappa = exp(-eta * declines). See `CLAUDE.md` for the model, the code and the roadmap.
 
+## Libraries
+numpy, pandas, pyyaml, scipy, matplotlib, pytest, and **PyTorch** (>= 1.12, tested with 1.12.1;
+https://pytorch.org) for the neural Q-learning (`kidneysim/nn.py`, `policies/qlearning_nn.py`)
+and the policy gradient (`policies/policy_gradient.py`). PyTorch is imported only by these
+learners: everything else runs without it.
+
 ## Push to a new GitHub branch
 From this folder (not from another clone): `sh push_branch.sh` creates the branch
 `surrogate-level1` on top of `main`, shows the changes and pushes only after you type `y`.
