@@ -22,6 +22,11 @@ cit_per_round: 0.5     # [placeholder] extra hours per round of offers (c)
 
 mechanism: fcfs        # [AJQ] baseline mechanism (which file in mechanisms/)
 policy: accept_all     # [ours] default rule of the patients (overridden by level files)
+explorers: 0.0         # [ours] share of each learning type's patients who, during training, follow
+                       #        the rule until their type's usual acceptance wait, then accept only fresh
+                       #        safe kidneys, so that waits their type rarely reaches are observed.
+                       #        0 = no exploration.
+explorers_decay: 0.8   # [ours] the share of explorers is multiplied by this after every round
 
 patient_types:         # [placeholder] one generic type, for the one-type tests;
                        # level0.yaml replaces it with AJQ's two types

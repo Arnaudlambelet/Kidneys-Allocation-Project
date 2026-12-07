@@ -29,42 +29,59 @@ def time_in_bins(stay, bins, bin_width):
     return bin_width * full + partial
 
 
-def offer_data(batch, j, params, bin_width=0.05, max_wait=15.0):
+def offer_data(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False):
     """Exposure and offers per wait bin for patient type j, from a batch of
     (instance, raw outputs) simulated with record_offers=True.
     Only patients arriving after the warm-up count. Censored patients count until the
-    horizon: the rates stay unbiased (unlike a Monte Carlo average of final utilities)."""
+    horizon: the rates stay unbiased (unlike a Monte Carlo average of final utilities).
+
+    pooled=True: exposure and offers of patients of EVERY type, valued with type j's nu.
+    Under FCFS the offers a patient gets at a given wait depend on who waits longer, not on
+    her own type, so other types show what type j would be offered at waits it rarely
+    reaches (at level 1 no unhealthy patient waits until the safe kidneys come; the healthy
+    do). Only valid for mechanisms that ignore the type. The values are optimistic (at level 0
+    the pooled V*(0) of the unhealthy is 0.04 too high): use the resulting rule as a candidate
+    and judge it with diagnostics.small_group_deviation."""
     bins = np.arange(0, max_wait, bin_width)
     exposure = np.zeros(len(bins))
-    off_bin, off_x, off_risky, off_acc = [], [], [], []
+    off_bin, off_x, off_risky, off_acc, declines = [], [], [], [], []
     for inst, raw in batch:
         o = raw["offers"]
         if not o:
             raise ValueError("offer_data needs worlds simulated with record_offers=True")
-        mine = (inst.p_type == j) & (inst.p_arrival > params.warmup)
+        mine = ((inst.p_type == j) | pooled) & (inst.p_arrival > params.warmup)
         exposure += time_in_bins(raw["patients"]["end"][mine] - inst.p_arrival[mine],
                                  bins, bin_width)
         keep = mine[o["patient"]]
         risky = o["risky"][keep]
-        u = np.where(risky, o["nu"][keep], 1.0)
+        nu = params.patient_types[j].nu if pooled else o["nu"][keep]   # value for type j
+        u = np.where(risky, nu, 1.0)
         off_x.append(u * kappa(o["d"][keep], params.eta))
         off_bin.append(np.minimum((o["wait"][keep] / bin_width).astype(int), len(bins) - 1))
         off_risky.append(risky)
         off_acc.append(o["accepted"][keep])
+        declines.append(o["d"][keep])
     return {"bins": bins, "bin_width": bin_width, "exposure": exposure,
             "off_bin": np.concatenate(off_bin), "off_x": np.concatenate(off_x),
-            "off_risky": np.concatenate(off_risky), "off_accepted": np.concatenate(off_acc)}
+            "off_risky": np.concatenate(off_risky), "off_accepted": np.concatenate(off_acc),
+            "offer_declines": np.concatenate(declines)}
 
 
 def backward(data, delta, accept="best", min_exposure=1.0):
     """V[b] = value of still waiting at the start of wait bin b (same bins as LearnedThreshold).
-    accept="best":   offers with x >= V[b+1] are accepted -> V* (best response)
+    accept="best":   in each bin, the best cutoff: accept the k most valuable offers, for the
+                     k that maximises V[b] -> V* (best response)
     accept="policy": offers accepted in the data are accepted -> V^pi (current policy)
 
     Within a bin, accepted offers arrive at rate H = (number accepted) / exposure and
     bring utility at rate A = (sum of their x) / exposure; the patient leaves at rate delta.
     With rates constant in the bin, the value equation -V' = A - (H + delta) V solves exactly:
         V[b] = V[b+1] e^{-(H+delta) w} + A / (H+delta) (1 - e^{-(H+delta) w}).
+    The best cutoff is exact for this model. (Comparing each offer with V[b+1], the value at
+    the start of the NEXT bin, ignores the time left in the bin: a bias of order delta * w that
+    is invisible at level 0 but as large as the effect when kidneys deteriorate, where the
+    decision weighs a quality gain of order delta * w per bin; the synthetic test of Segura's
+    stopping rule in tests/test_level1_validation.py catches it.)
     This stays stable when almost everybody is transplanted within one bin (FCFS safe
     kidneys), where a plain Euler step would not.
     Bins with less than min_exposure patient-years reuse the offers of the last
@@ -91,15 +108,18 @@ def backward(data, delta, accept="best", min_exposure=1.0):
     for b in range(n - 1, -1, -1):
         s = src[b]
         x = x_sorted[cuts[s]:cuts[s + 1]]
-        take = x >= V[b + 1] if accept == "best" else acc_sorted[cuts[s]:cuts[s + 1]]
-        H = take.sum() / exposure[s]
-        A = x[take].sum() / exposure[s]
+        if accept == "best":
+            x = np.sort(x)[::-1]                          # accept the k best, k = 0, 1, ...
+            H = np.arange(len(x) + 1) / exposure[s]
+            A = np.r_[0.0, np.cumsum(x)] / exposure[s]
+        else:
+            take = acc_sorted[cuts[s]:cuts[s + 1]]
+            H = np.array([take.sum()]) / exposure[s]
+            A = np.array([x[take].sum()]) / exposure[s]
         rate = H + delta
-        if rate == 0:
-            V[b] = V[b + 1]
-            continue
         decay = np.exp(-rate * w)
-        V[b] = V[b + 1] * decay + A / rate * (1 - decay)
+        values = V[b + 1] * decay + A / rate * (1 - decay)   # rate >= delta > 0
+        V[b] = values.max()
     return V[:n]
 
 
@@ -123,8 +143,9 @@ class BellmanPolicy(Policy):
         return {"V": self.V.copy()}
 
 
-def best_response(batch, j, params, bin_width=0.05, max_wait=15.0):
-    """Bellman best response of type j to the environment that produced the batch."""
-    data = offer_data(batch, j, params, bin_width, max_wait)
+def best_response(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False):
+    """Bellman best response of type j to the environment that produced the batch
+    (pooled: from every type's offers, see offer_data)."""
+    data = offer_data(batch, j, params, bin_width, max_wait, pooled)
     V = backward(data, params.patient_types[j].delta, accept="best")
     return BellmanPolicy(V, bin_width, params.eta)

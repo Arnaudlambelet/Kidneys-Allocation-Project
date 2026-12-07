@@ -1,0 +1,20 @@
+# Level 1 with risky kidneys only: the setting of Segura's Proposition 2 (one route, the risky one).
+# A group of "decliners" never accepts a risky kidney (they stand for patients waiting for something
+# else, like the healthy waiting for safe kidneys in AJQ), so kidneys travel down the list and
+# deteriorate before reaching types A and B, who learn when to accept.
+# Tests and experiments override A and B (same delta and two nu, or same nu and two delta).
+# 200 patients/year: r = 0.5 risky kidney per patient, no safe kidney,
+# epsilon = 3 (mass of declines) -> 600 rounds, eta_paper = 3 per unit mass -> 3 / 200 per round.
+# Voluntary waiting needs eta_paper > delta (Segura, Sec. 6): 3 > 0.3, 0.5, 1.0.
+horizon: 30
+warmup: 15
+lambda_p: 200
+lambda_s: 0
+lambda_r: 100
+expiry_rounds: 600
+eta: 0.015
+policy: learned
+patient_types:
+  - {name: decliners, share: 0.30, delta: 1.0, nu: 0.0, policy: safe_only}
+  - {name: A,         share: 0.35, delta: 0.5, nu: 0.4}
+  - {name: B,         share: 0.35, delta: 0.5, nu: 0.8}

@@ -29,6 +29,8 @@ class Params:
     mechanism: str
     policy: str
     patient_types: list
+    explorers: float = 0.0   # share of explorers among learning patients (training only)
+    explorers_decay: float = 0.8   # their share is multiplied by this after every round
 
 
 def load_config(path=None, base="configs/base.yaml"):

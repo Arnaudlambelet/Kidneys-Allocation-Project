@@ -27,6 +27,8 @@ class LearnedThreshold(Policy):
         self.j = type_index
         self.nu = params.patient_types[type_index].nu
         self.eta = params.eta                            # quality lost per round of declines
+        self.explorers = params.explorers                # training only, see Policy
+        self.explorers_decay = params.explorers_decay
         self.warmup = params.warmup
         self.bins = np.arange(0, max_wait, bin_width)    # left edge of each bin
         self.bin_width = bin_width
@@ -46,10 +48,11 @@ class LearnedThreshold(Policy):
         if self.mode == "train":
             flip = obs["risky"] & (rng.random(len(accept)) < self.explore)
             accept = accept ^ flip
-        return accept
+        return self.explorers_decline(accept, obs)
 
     def update(self, batch):
         """batch: list of (instance, raw outputs) from this round."""
+        self.adapt_explorers(batch)
         stay, utility = [], []
         for inst, raw in batch:
             p = raw["patients"]

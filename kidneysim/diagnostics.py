@@ -3,10 +3,13 @@
 environment_batch(...)          simulate worlds with the offers log (what Bellman needs)
 deviation_test(...)             a whole type switches to another policy: paired gain, 95% CI
 model_gain(...)                 one patient switches to the best response: V*(0) - V^pi(0), 95% CI
+small_group_deviation(...)      a small group plays another rule in the simulator: the reference test
 probe_grid / agreement          compare the decisions of any two policies on fixed situations
 path_weights                    how often each situation is actually offered (on-path weights)
 compare_values                  a learned V(t) next to Bellman's V*(t)
 accept_intervals                waits at which a policy accepts a risky kidney, for printing
+acceptance_boundary             most declined kidney a policy still accepts, at each wait (level 1)
+patients_per_bin                mean number of patients waiting in each wait bin (list density)
 
 The offers log is large (about 2 million rows per world at 500 patients/year at level 0),
 so the Bellman diagnostics run at 500 patients/year and keep only the fields they use.
@@ -15,9 +18,11 @@ import numpy as np
 import pandas as pd
 from .setting import make_instance
 from .engine import simulate
-from .metrics import compare
+import copy
+from .config import PatientType
+from .metrics import compare, mean_ci
 from .training import evaluate
-from .policies.bellman import offer_data, backward
+from .policies.bellman import offer_data, backward, time_in_bins
 
 OFFER_FIELDS = ["patient", "wait", "risky", "nu", "d", "accepted"]
 
@@ -51,7 +56,10 @@ def deviation_test(params, mechanism, policies, j, deviant, seeds):
 def model_gain(params, mechanism, policies, seeds):
     """Gain of a single patient who deviates to the best response, per type: V*(0) - V^pi(0),
     estimated on each seed's world, then paired over seeds (metrics.compare).
-    Rows value_<type>. It is >= 0 by construction (the best response is best on its own data)."""
+    Rows value_<type>. It is >= 0 by construction (the best response is best on its own data).
+    Blind spot: it only sees the offers of the type's own patients, so it cannot value waits
+    the type never reaches. At level 1 it reports no gain while waiting for a fresh safe
+    kidney gains +0.15 (small_group_deviation is the reference test)."""
     current, best = [], []
     for s in seeds:
         batch = environment_batch(params, mechanism, policies, [s])
@@ -63,6 +71,23 @@ def model_gain(params, mechanism, policies, seeds):
         current.append(cur)
         best.append(opt)
     return compare(current, best)
+
+
+def small_group_deviation(params, mechanism, policies, j, rule, seeds, share=0.03):
+    """Reference equilibrium test: a small group of patients, identical to type j (same delta
+    and nu), plays `rule`, everybody else keeps their policy. Returns the welfare gain of the
+    group over type j's patients in the same worlds (mean, 95% CI over seeds, n). The group is
+    small, so the environment hardly moves (a unilateral deviation), and nothing is modelled:
+    the gain is simulated. At an equilibrium no rule gains, e.g. the Bellman best response."""
+    share = min(share, params.patient_types[j].share / 2)    # a small type keeps half its patients
+    q = copy.deepcopy(params)
+    q.patient_types[j].share -= share
+    q.patient_types.append(PatientType("deviant", share, params.patient_types[j].delta,
+                                       params.patient_types[j].nu))
+    runs = evaluate(q, mechanism, list(policies) + [rule], seeds)
+    name = params.patient_types[j].name
+    mean, ci95, n = mean_ci([s["welfare_deviant"] - s[f"welfare_{name}"] for s in runs])
+    return {"mean": mean, "ci95": ci95, "n": n}
 
 
 def probe_grid(params, j, waits=None, d=(0,), bin_width=0.05):
@@ -77,17 +102,22 @@ def probe_grid(params, j, waits=None, d=(0,), bin_width=0.05):
 
 
 def path_weights(data, grid):
-    """For each grid row, how many offers of the same (organ, wait bin) the type actually
-    received in the environment (data from bellman.offer_data). Offers at waits beyond the
-    grid get no row; the second value returned is the share of offers the grid covers."""
-    w = data["bin_width"]
+    """For each grid row, how many offers of the same (organ, wait bin, d) the type actually
+    received in the environment (data from bellman.offer_data). Each offer counts for the grid
+    d nearest to its number of declines; with a single d in the grid (level 0) every offer of
+    that (organ, wait bin) counts. Offers at waits beyond the grid get no row; the second value
+    returned is the share of offers the grid covers."""
     n_bins = len(data["bins"])
-    counts = np.zeros((2, n_bins))
-    np.add.at(counts, (data["off_risky"].astype(int), data["off_bin"]), 1)
-    rows = np.minimum((grid["wait"] / w).astype(int), n_bins - 1)
-    weights = counts[grid["risky"].astype(int), rows]
-    # every (organ, bin) appears once per d value in the grid: count it once
-    weights = weights / len(np.unique(grid["d"]))
+    d_values = np.unique(grid["d"])
+    if len(d_values) > 1:
+        midpoints = (d_values[1:] + d_values[:-1]) / 2
+        offer_d = np.searchsorted(midpoints, data["offer_declines"])   # index of the nearest d
+    else:
+        offer_d = np.zeros(len(data["off_bin"]), int)
+    counts = np.zeros((2, len(d_values), n_bins))
+    np.add.at(counts, (data["off_risky"].astype(int), offer_d, data["off_bin"]), 1)
+    rows = np.minimum((grid["wait"] / data["bin_width"]).astype(int), n_bins - 1)
+    weights = counts[grid["risky"].astype(int), np.searchsorted(d_values, grid["d"]), rows]
     covered = weights.sum() / max(len(data["off_bin"]), 1)
     return weights, covered
 
@@ -139,3 +169,28 @@ def accept_intervals(policy, grid):
             parts.append(f"{start:.2f} to {end:.2f}")
             start = None
     return "wait in " + ", ".join(parts)
+
+
+def acceptance_boundary(policy, grid):
+    """Most declined kidney the policy still accepts, for each wait and organ of the grid
+    (probe_grid with several d): a DataFrame indexed by wait, columns safe and risky, -1 when
+    even a fresh kidney is refused. Asks the policy's decide(), so it works for any policy;
+    it assumes the accepted d form an interval from 0, as for every threshold-type rule."""
+    accept = policy.decide(grid, np.random.default_rng(0))
+    table = pd.DataFrame({"wait": grid["wait"], "organ": np.where(grid["risky"], "risky", "safe"),
+                          "d": np.where(accept, grid["d"], -1)})
+    return table.groupby(["wait", "organ"]).d.max().unstack()[["safe", "risky"]]
+
+
+def patients_per_bin(batch, params, bin_width=0.05, max_wait=15.0):
+    """Mean number of patients (all types) waiting in each wait bin at any moment, measured on
+    patients arriving after the warm-up. Those can be at wait t only during the last
+    horizon - warmup - t years of a world, so the time they spend in the bin is divided by
+    that duration (and by the number of worlds)."""
+    bins = np.arange(0, max_wait, bin_width)
+    total = np.zeros(len(bins))
+    for inst, raw in batch:
+        late = inst.p_arrival > params.warmup
+        total += time_in_bins(raw["patients"]["end"][late] - inst.p_arrival[late], bins, bin_width)
+    observed = len(batch) * np.maximum(params.horizon - params.warmup - bins, bin_width)
+    return total / observed

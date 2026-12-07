@@ -9,6 +9,7 @@ from kidneysim.policies.fixed import accept_all, safe_only
 from kidneysim.policies.threshold import LearnedThreshold
 from kidneysim.training import train, evaluate
 from kidneysim.metrics import aggregate
+from kidneysim.theory import level0_fluid_values
 from kidneysim.diagnostics import (environment_batch, deviation_test, model_gain, probe_grid,
                                    path_weights, agreement, compare_values, accept_intervals)
 
@@ -75,7 +76,7 @@ def test_best_response_value_at_equilibrium_1():
     p, mech, pols = setup("configs/level0_eq1.yaml")
     batch = environment_batch(p, mech, pols, ENV_SEEDS)
     welfare = aggregate(evaluate(p, mech, pols, ENV_SEEDS))["mean"]   # same worlds
-    theory = [np.exp(-0.15 * 1.488), 0.6 * np.exp(-0.5 * 0.446)]
+    theory = [level0_fluid_values(p)["eq1"][f"welfare_{name}"] for name in NAMES]
     print()
     for j, name in enumerate(NAMES):
         data = offer_data(batch, j, p)

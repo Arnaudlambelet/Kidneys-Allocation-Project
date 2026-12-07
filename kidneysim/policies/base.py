@@ -1,8 +1,13 @@
 """What every patient policy must provide. One policy per patient type."""
+import numpy as np
+from ..engine import TRANSPLANTED
 
 
 class Policy:
     needs_offers = False   # True if update() reads the offers log (train() then records it)
+    explorers = 0.0        # share of explorers among this type's patients (learners set it)
+    explorers_decay = 1.0  # the share is multiplied by this after every round
+    explore_from = np.inf  # wait from which explorers stop following the rule (set each round)
 
     def decide(self, obs, rng):
         """Bool array, True = accept, one entry per row of obs. Stores nothing."""
@@ -14,6 +19,38 @@ class Policy:
     def changed(self, old_state):
         """Did the decision rule change since `old_state` (a previous state())? Used to stop training."""
         return False
+
+    def explorers_decline(self, accept, obs):
+        """Training only: the explorers, a share of the patients chosen from their id, follow the
+        rule until explore_from (the wait at which their type usually gets a kidney), then accept
+        nothing but fresh safe kidneys. So they still take risky kidneys early, like everybody,
+        and those still waiting go on to observe the waits their type rarely reaches.
+        Explorers only decline, never accept at random (lesson 2), and they decline only late:
+        refusing risky kidneys early would congest the list (at level 1, 2.5% of the patients
+        refusing every risky kidney tips it)."""
+        if self.mode != "train" or self.explorers == 0 or "patient" not in obs:
+            return accept
+        # multiplicative hashing of the id: the fractions are spread evenly over [0, 1)
+        fraction = (np.asarray(obs["patient"], np.int64) * 2654435761 % 2 ** 32) / 2 ** 32
+        exploring = (fraction < self.explorers) & (np.asarray(obs["wait"]) >= self.explore_from)
+        fresh_safe = ~np.asarray(obs["risky"]) & (np.asarray(obs["d"]) == 0)
+        return accept & (~exploring | fresh_safe)
+
+    def adapt_explorers(self, batch):
+        """After a round (learners call it in update): explorers will start exploring at the
+        median wait at which this type's patients got a kidney in this round, and their share
+        shrinks by explorers_decay, towards 0."""
+        if self.explorers == 0:
+            return
+        waits = []
+        for inst, raw in batch:
+            p = raw["patients"]
+            mine = (inst.p_type == self.j) & (inst.p_arrival > self.warmup) & (p["status"] == TRANSPLANTED)
+            waits.append(p["end"][mine] - inst.p_arrival[mine])
+        waits = np.concatenate(waits)
+        if len(waits):
+            self.explore_from = float(np.median(waits))
+        self.explorers *= self.explorers_decay
 
     def set_mode(self, mode):
         """'train' may explore, 'eval' does not."""

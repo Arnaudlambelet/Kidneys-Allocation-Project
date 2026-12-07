@@ -67,6 +67,9 @@ def allocate(kid, time, waiting, params, inst, mechanism, policies, rng, status,
            "d": np.arange(len(cands)) // batch,
            "wait": time - inst.p_arrival[cands],
            "position": np.arange(len(cands)),
+           # who is asked: lets a learner pick explorers per patient; a policy must never use
+           # it to look anything up (the exit times would be data leakage)
+           "patient": cands,
            **mechanism.view(cands)}
     accept = np.zeros(len(cands), bool)
     for j, policy in enumerate(policies):

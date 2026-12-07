@@ -21,16 +21,17 @@ from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
 from kidneysim.policies.bellman import offer_data, backward, best_response
 from kidneysim.training import train
+from kidneysim.theory import level0_fluid_values
 from kidneysim.diagnostics import (environment_batch, deviation_test, model_gain, probe_grid,
                                    path_weights, agreement, compare_values, accept_intervals)
 
 ENV_SEEDS = [2000, 2001, 2002, 2003]   # estimate the environment
 EVAL_SEEDS = [0, 1, 2, 3, 4]           # measure gains (paired)
 
-# large-scale theory (AJQ Example 1): value of a new patient, e^{-delta T} x (value received)
-THEORY = {"accept everything": {"healthy": 0.899 * 0.7, "unhealthy": 0.701 * 0.8},
-          "AJQ equilibrium 1": {"healthy": 0.800, "unhealthy": 0.480},
-          "AJQ equilibrium 2": {"healthy": 0.609, "unhealthy": 0.191}}
+# large-scale theory (AJQ Example 1): value of a new patient = welfare in the fluid limit
+FLUID = level0_fluid_values(load_config("configs/level0.yaml"))
+THEORY = {"accept everything": FLUID["accept_all"], "AJQ equilibrium 1": FLUID["eq1"],
+          "AJQ equilibrium 2": FLUID["eq2"]}
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--scale", type=int, default=500, help="patients per year")
@@ -61,7 +62,7 @@ def scenario(name, config, policy=None, learn=False):
         agree = agreement(pols[j], br, grid, weights)
         dev = deviation_test(p, mech, pols, j, br, EVAL_SEEDS).loc[f"welfare_{t.name}"]
         one = gains.loc[f"value_{t.name}"]
-        theory = THEORY.get(name, {}).get(t.name)
+        theory = THEORY.get(name, {}).get(f"welfare_{t.name}")
         print(f"{t.name:<10}{v_pi:>8.3f}{br.V[0]:>8.3f}"
               f"{(f'{theory:.3f}' if theory else '-'):>8}   "
               f"{accept_intervals(pols[j], grid):<24}{accept_intervals(br, grid):<30}"

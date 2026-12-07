@@ -19,7 +19,6 @@ import time
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from scipy.optimize import brentq
 
 sys.path.insert(0, ".")
 from kidneysim.config import load_config, rescale
@@ -29,41 +28,12 @@ from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
 from kidneysim.output import make_tables
 from kidneysim.metrics import summarize, aggregate
+from kidneysim.theory import level0_fluid_values
 
 QUICK = "--quick" in sys.argv
 SCALES = [500, 2000] if QUICK else [500, 2000, 8000]   # patients per year
 SEEDS = 3 if QUICK else 5
 HORIZON, WARMUP = 50, 25     # years
-
-
-def theory(p):
-    """Fluid-limit values (large scale) for the three scenarios."""
-    h, u = p.patient_types
-    s = p.lambda_s / p.lambda_p
-    r = p.lambda_r / p.lambda_p
-
-    def wait_where_supply_runs_out(supply):
-        # FCFS, everyone accepts: survivors at the front = kidneys available
-        return brentq(lambda T: h.share * np.exp(-h.delta * T)
-                      + u.share * np.exp(-u.delta * T) - supply, 0, 100)
-
-    T_all = wait_where_supply_runs_out(s + r)
-    T_safe_only = wait_where_supply_runs_out(s)
-    # eq1: risky kidneys feed the unhealthy, safe kidneys feed the healthy
-    T_r = np.log(u.share / r) / u.delta
-    T_s = np.log(h.share / s) / h.delta
-
-    # keys are measure names from kidneysim/metrics.py
-    def values(T_safe, T_risky, discard, T_healthy, T_unhealthy):
-        return {"wait_safe": T_safe, "wait_risky": T_risky, "discard_risky": discard,
-                "share_transplanted_healthy": np.exp(-h.delta * T_healthy),
-                "share_transplanted_unhealthy": np.exp(-u.delta * T_unhealthy)}
-
-    return {
-        "accept_all": values(T_all, T_all, 0.0, T_all, T_all),
-        "eq1": values(T_s, T_r, 0.0, T_s, T_r),
-        "eq2": values(T_safe_only, np.nan, 1.0, T_safe_only, T_safe_only),
-    }
 
 
 def set_scenario(p, name):
@@ -102,7 +72,7 @@ def fmt(q, x, ci=None):
 
 
 def main():
-    th = theory(load_config("configs/level0.yaml"))
+    th = level0_fluid_values(load_config("configs/level0.yaml"))
     results = {}   # (scenario, scale) -> aggregate() table: mean, ci95, n per measure
     for name in ["accept_all", "eq1", "eq2"]:
         for lam in SCALES:

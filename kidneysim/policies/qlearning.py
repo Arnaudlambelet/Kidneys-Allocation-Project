@@ -29,10 +29,14 @@ changes while the patients learn, and 1/visits would lock W onto the first round
 Wait bins beyond the last one observed this round move towards its value (lesson 3),
 as in LearnedThreshold.
 
-Exploration: not needed, because every waiting patient gives samples for every bin, so
-W is learned at all waits that patients reach, whatever they decide (and random accepts
-would break the congestion, lesson 2). The option exists (explore > 0): with that
-probability, decline an offer the greedy rule would accept; never accept at random.
+Exploration. Every waiting patient gives samples for every bin, so W is learned at all
+waits that patients of the type reach. Waits they never reach stay unknown: at level 1 the
+unhealthy accept the first deteriorated risky kidney and never see that a fresh safe kidney
+comes later. Explorers (params.explorers, see Policy.explorers_decline) fix that: a share of
+the patients follow the rule until the usual acceptance wait, then accept only fresh safe
+kidneys, and their offers show the greedy rule what waiting brings. Without exploration, the greedy rule is the behaviour, so the target is the
+patient's final utility and W equals LearnedThreshold's V exactly. Random accepts would
+break the congestion (lesson 2); the option explore > 0 only declines at random.
 """
 import numpy as np
 from .base import Policy
@@ -48,6 +52,8 @@ class QLearning(Policy):
         self.j = type_index
         self.warmup = params.warmup
         self.eta = params.eta
+        self.explorers = params.explorers                # training only, see Policy
+        self.explorers_decay = params.explorers_decay
         self.nu = params.patient_types[type_index].nu
         self.bin_width = bin_width
         self.bins = np.arange(0, max_wait, bin_width)
@@ -70,7 +76,7 @@ class QLearning(Policy):
         if self.mode == "train" and self.explore > 0:
             eps = self.explore * self.explore_decay ** self.round
             accept = accept & ~(rng.random(len(accept)) < eps)   # random declines only
-        return accept
+        return self.explorers_decline(accept, obs)
 
     def samples(self, batch):
         """(wait bin, target) of every sample of the round, see the module docstring."""
@@ -119,7 +125,8 @@ class QLearning(Policy):
         return np.concatenate(bins_out), np.concatenate(targets)
 
     def update(self, batch):
-        b, target = self.samples(batch)
+        b, target = self.samples(batch)                # targets with this round's explorers
+        self.adapt_explorers(batch)
         n = np.bincount(b, minlength=len(self.bins))
         mean = np.bincount(b, weights=target, minlength=len(self.bins)) / np.maximum(n, 1)
         ok = n >= self.min_visits
@@ -139,5 +146,13 @@ class QLearning(Policy):
     def state(self):
         return {"W": self.W.copy(), "accepts_risky": self.accepts_risky()}
 
-    def changed(self, old_state):
-        return not np.array_equal(old_state["accepts_risky"], self.accepts_risky())
+    def changed(self, old_state, tol=0.01):
+        """Did the decisions change? At level 0 only accepts_risky() matters. With deterioration
+        the most declined kidney still accepted moves with W while accepts_risky() can stay the
+        same, so we also say "changed" while W moves by more than `tol` on average over the
+        waits (as LearnedThreshold does with V)."""
+        if not np.array_equal(old_state["accepts_risky"], self.accepts_risky()):
+            return True
+        if self.eta == 0:
+            return False
+        return bool(np.mean(np.abs(self.W - old_state["W"])) > tol)

@@ -9,9 +9,11 @@ from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
 from kidneysim.output import make_tables
 from kidneysim.metrics import summarize, aggregate
+from kidneysim.theory import fcfs_wait, level0_fluid_values
 
 SCALE = 2000      # patients per year
 SEEDS = [0, 1]
+FLUID = level0_fluid_values(load_config("configs/level0.yaml"))   # AJQ Example 1, fluid limit
 
 
 def scaled(path=None):
@@ -47,7 +49,7 @@ def one_type(policy, delta=0.3):
 def test_one_type_accept_all():
     p = one_type("accept_all")
     safe, risky, discard = waits(p)
-    theory = np.log(1 / 0.8) / 0.3              # ln(1/(s+r)) / delta
+    theory = fcfs_wait(p.patient_types, (p.lambda_s + p.lambda_r) / p.lambda_p)   # ln(1/(s+r)) / delta
     print()
     show("one type, accept all", "wait (years)", safe, theory)
     show("", "risky kidneys discarded", discard, 0)
@@ -60,28 +62,31 @@ def test_one_type_safe_only():
     p = one_type("safe_only")
     safe, risky, discard = waits(p)
     print()
-    show("one type, safe only", "wait (years)", safe, np.log(1 / 0.4) / 0.3)
+    theory = fcfs_wait(p.patient_types, p.lambda_s / p.lambda_p)                  # ln(1/s) / delta
+    show("one type, safe only", "wait (years)", safe, theory)
     show("", "risky kidneys discarded", discard, 1)
-    assert safe == pytest.approx(np.log(1 / 0.4) / 0.3, rel=0.05)   # ln(1/s) / delta
+    assert safe == pytest.approx(theory, rel=0.05)
     assert discard == 1
 
 
 def test_ajq_equilibrium_2():
     safe, risky, discard = waits(scaled("configs/level0_eq2.yaml"))
     print()
-    show("AJQ equilibrium 2", "T_safe (years)", safe, 3.309)
+    theory = FLUID["eq2"]["wait_safe"]                                              # 3.309
+    show("AJQ equilibrium 2", "T_safe (years)", safe, theory)
     show("", "risky kidneys discarded", discard, 1)
-    assert safe == pytest.approx(3.309, rel=0.03)
+    assert safe == pytest.approx(theory, rel=0.03)
     assert discard == 1
 
 
 def test_ajq_equilibrium_1():
     safe, risky, discard = waits(scaled("configs/level0_eq1.yaml"))
     print()
-    show("AJQ equilibrium 1", "T_safe (years)", safe, 1.488)
-    show("", "T_risky (years)", risky, 0.446)
+    theory = FLUID["eq1"]                                     # T_safe 1.488, T_risky 0.446
+    show("AJQ equilibrium 1", "T_safe (years)", safe, theory["wait_safe"])
+    show("", "T_risky (years)", risky, theory["wait_risky"])
     show("", "risky kidneys discarded", discard, 0)
-    assert safe == pytest.approx(1.488, rel=0.05)
+    assert safe == pytest.approx(theory["wait_safe"], rel=0.05)
     # knife-edge case (0.451 vs 0.46 declines): converges slowly, looser bounds
-    assert risky == pytest.approx(0.446, rel=0.25)
+    assert risky == pytest.approx(theory["wait_risky"], rel=0.25)
     assert discard < 0.05
