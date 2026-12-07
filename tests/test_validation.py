@@ -1,5 +1,5 @@
 """Simulation vs theory, short version (about 20 s).
-The full table is in experiments/fixed_level0.py."""
+The full table is in experiments/theory_checks.py --level 0."""
 import numpy as np
 import pytest
 from kidneysim.config import load_config, rescale

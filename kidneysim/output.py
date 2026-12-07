@@ -1,4 +1,10 @@
-"""The three output tables (patients, kidneys, offers) and their invariants."""
+"""The three output tables (patients, kidneys, offers) and their invariants; saving the output
+of experiments (recorded_output, save_result)."""
+import io
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
 import numpy as np
 import pandas as pd
 from .engine import WAITING, TRANSPLANTED, EXITED, KIDNEY_TRANSPLANTED, EXPIRED, EXHAUSTED
@@ -61,3 +67,52 @@ def check_invariants(tables, inst, params):
     assert (rec.arrival.values <= used.arrival.values).all()
     assert (rec.end.values == used.arrival.values).all()
     assert (inst.p_deadline[used.recipient_id] >= used.arrival.values).all()
+
+
+# ---------------------------------------------------------------- saving experiment results
+
+class recorded_output:
+    """Context manager: everything printed inside still goes to the screen and is also kept,
+    so an experiment can save exactly what it printed (save_result)."""
+
+    def __enter__(self):
+        self.screen, self.kept = sys.stdout, io.StringIO()
+        sys.stdout = self
+        return self
+
+    def write(self, text):
+        self.screen.write(text)
+        self.kept.write(text)
+
+    def flush(self):
+        self.screen.flush()
+
+    def __exit__(self, *exc):
+        sys.stdout = self.screen
+
+    def text(self):
+        return self.kept.getvalue()
+
+
+def save_result(name, text, script=None):
+    """Write an experiment's output to results/<script>/<name>.txt (script = the running file).
+    A previous file of that name is first moved to
+    results/archive/<script>_<name>_<its date>_<its commit>.txt. Each file starts with the exact
+    command, the date, the git commit and whether the working tree had uncommitted changes."""
+    script = script or Path(sys.argv[0]).stem
+    path = Path("results") / script / f"{name}.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        header = dict(line.split(": ", 1) for line in path.read_text().splitlines()[:4] if ": " in line)
+        stamp = header.get("date", "unknown").replace(":", "-").replace(" ", "_")
+        archive = Path("results") / "archive"
+        archive.mkdir(parents=True, exist_ok=True)
+        path.rename(archive / f"{script}_{name}_{stamp}_{header.get('commit', 'unknown')}.txt")
+    git = lambda *args: subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
+    header = (f"command: python {' '.join(sys.argv)}\n"
+              f"date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+              f"commit: {git('rev-parse', '--short', 'HEAD') or 'unknown'}\n"
+              f"uncommitted changes: {'yes' if git('status', '--porcelain') else 'no'}\n\n")
+    path.write_text(header + text)
+    print(f"saved {path}")
+    return path

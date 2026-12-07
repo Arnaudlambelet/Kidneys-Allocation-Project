@@ -1,7 +1,9 @@
 """Bandit agents (step 10b): one bandit per patient type, whose arms are threshold rules.
 
 Arm X: accept a risky kidney iff wait < X (X = 0 never, X = inf always); safe kidneys are
-always accepted. Level 0 only (no deterioration): at level 1 the arms would be a grid on d.
+always accepted. The same arms at level 1 (deterioration): an accepted offer is worth u * kappa(d),
+and "wait for a fresh safe kidney after wait X" is exactly such an arm. (Ignacia's guide suggests
+arms on d at level 1; not implemented.)
 The type holds a probability over the arms. In train mode every patient plays one arm for
 their whole stay, drawn from their id (decide stores nothing), plus:
   - a tiny fixed share of each type (bandit_never_share) always plays "never", so that every
@@ -37,8 +39,6 @@ class ThresholdBandit(Policy):
     needs_offers = True
 
     def __init__(self, type_index, params, start="accept_all", settle=10.0, min_samples=20):
-        if params.eta != 0:
-            raise ValueError("ThresholdBandit is level 0 only: at level 1 the arms are a grid on d")
         self.j = type_index
         self.warmup, self.horizon, self.settle = params.warmup, params.horizon, settle
         self.nu, self.eta = params.patient_types[type_index].nu, params.eta

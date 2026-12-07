@@ -282,7 +282,7 @@ def test_late_explorers_keep_the_list_uncongested_but_miss_the_safe_route(level1
     round), the list stays uncongested in every evaluation world and the unhealthy become a little
     more selective at long waits, but they still do not learn the safe route: a small group
     waiting for a fresh safe kidney still gains about +0.15. Learning it would move the list to
-    the fragile profile of learn_level1.py part 4, worse for both types (a social dilemma)."""
+    the fragile profile of experiments/profiles.py, worse for both types (a social dilemma)."""
     print()
     for policy in ["learned", "qlearning"]:
         p, mech, pols = level1[(policy, 0.05)]

@@ -61,6 +61,22 @@ def test_replay_on_hand_made_trajectories():
     assert list(own) == [1.0, 0.4, 0.0]
 
 
+def test_with_deterioration_a_replayed_offer_is_worth_u_kappa_d():
+    p = load_config("configs/level1.yaml")              # eta = 0.002 per round
+    bandit = ThresholdBandit(1, p)                       # unhealthy, nu = 0.6
+    bandit.arm_of = lambda patients: np.zeros(len(patients), int)    # everybody plays "never"
+    t0 = 26.0
+    inst = SimpleNamespace(p_type=np.array([1]), p_arrival=np.array([t0]))
+    raw = {"patients": {"end": np.array([t0 + 1.0]), "status": np.array([TRANSPLANTED]),
+                        "utility": np.array([1.0])},
+           "offers": {"patient": np.array([0, 0]), "wait": np.array([0.3, 1.0]),
+                      "risky": np.array([True, False]), "d": np.array([100, 0])}}
+    utility = bandit.replay([(inst, raw)])[0][0]
+    # "never" waits for the fresh safe kidney (1); arms from 0.5 take the risky one, declined 100 times
+    assert utility[0] == 1.0 and utility[1] == 1.0
+    assert np.allclose(utility[2:], 0.6 * np.exp(-0.002 * 100))
+
+
 def test_an_arm_without_estimate_is_not_pushed_down():
     p = load_config("configs/level0.yaml")
     bandit = ThresholdBandit(0, p)

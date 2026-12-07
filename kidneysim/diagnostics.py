@@ -10,6 +10,8 @@ compare_values                  a learned V(t) next to Bellman's V*(t)
 accept_intervals                waits at which a policy accepts a risky kidney, for printing
 acceptance_boundary             most declined kidney a policy still accepts, at each wait (level 1)
 patients_per_bin                mean number of patients waiting in each wait bin (list density)
+risky_boundary                  acceptance_boundary of risky kidneys at a few waits
+certify(...)                    every check above for a profile, per type (used by the experiments)
 
 The offers log is large (about 2 million rows per world at 500 patients/year at level 0),
 so the Bellman diagnostics run at 500 patients/year and keep only the fields they use.
@@ -20,9 +22,9 @@ from .setting import make_instance
 from .engine import simulate
 import copy
 from .config import PatientType
-from .metrics import compare, mean_ci
+from .metrics import compare, mean_ci, aggregate
 from .training import evaluate
-from .policies.bellman import offer_data, backward, time_in_bins
+from .policies.bellman import offer_data, backward, time_in_bins, best_response
 
 OFFER_FIELDS = ["patient", "wait", "risky", "nu", "d", "accepted"]
 
@@ -194,3 +196,56 @@ def patients_per_bin(batch, params, bin_width=0.05, max_wait=15.0):
         total += time_in_bins(raw["patients"]["end"][late] - inst.p_arrival[late], bins, bin_width)
     observed = len(batch) * np.maximum(params.horizon - params.warmup - bins, bin_width)
     return total / observed
+
+
+def risky_boundary(policy, params, j, waits):
+    """Most declined risky kidney the policy accepts at each of these waits (-1: refuses even a
+    fresh one), on a grid of d from 0 to expiry_rounds in steps of 2."""
+    grid = probe_grid(params, j, waits=np.asarray(waits) + 0.025,
+                      d=np.arange(0, params.expiry_rounds + 1, 2))
+    return acceptance_boundary(policy, grid)["risky"].values
+
+
+def certify(params, mechanism, policies, env_seeds, eval_seeds, group_share=0.03,
+            waits=(0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.5)):
+    """Every check of a profile (trained or fixed), as the experiments print it.
+    Returns (summaries, outcomes, rows):
+      summaries  metrics.summarize of each evaluation world (for paired comparisons)
+      outcomes   mean of every measure, plus "discards" (risky discarded in each world) and "regime"
+                 (uncongested / congested: risky discarded below / above 50% in every world;
+                 bistable: both happen)
+      rows       one dict per type: V^pi(0) and V*(0) from the type's own offers, one-patient gain
+                 (model_gain), whole-type gain (deviation_test), small group playing the best
+                 response from its own offers and the pooled one (the reference test), agreement
+                 with the own-offer best response (uniform and on-path), and the rules of the
+                 policy, of the own-offer and of the pooled best response (risky kidneys accepted:
+                 waits at level 0, d-boundaries at `waits` with deterioration)."""
+    summaries = evaluate(params, mechanism, policies, eval_seeds)
+    outcomes = aggregate(summaries)["mean"].to_dict()
+    outcomes["discards"] = [run["discard_risky"] for run in summaries]
+    congested = np.array(outcomes["discards"]) > 0.5
+    outcomes["regime"] = "congested" if congested.all() else ("bistable" if congested.any() else "uncongested")
+    batch = environment_batch(params, mechanism, policies, env_seeds)
+    gains = model_gain(params, mechanism, policies, eval_seeds)
+    d = (0,) if params.eta == 0 else np.arange(0, params.expiry_rounds + 1, 2)
+    rule = ((lambda pol, j: accept_intervals(pol, probe_grid(params, j))) if params.eta == 0 else
+            (lambda pol, j: risky_boundary(pol, params, j, waits).tolist()))
+    rows = []
+    for j, t in enumerate(params.patient_types):
+        data = offer_data(batch, j, params)
+        own, pooled = best_response(batch, j, params), best_response(batch, j, params, pooled=True)
+        grid = probe_grid(params, j, d=d)
+        weights, _ = path_weights(data, grid)
+        agree = agreement(policies[j], own, grid, weights)
+        rows.append({
+            "type": t.name,
+            "value_policy": backward(data, t.delta, accept="policy")[0], "value_best": own.V[0],
+            "one_patient": gains.loc[f"value_{t.name}"].to_dict(),
+            "whole_type": deviation_test(params, mechanism, policies, j, own, eval_seeds)
+                          .loc[f"welfare_{t.name}"].to_dict(),
+            "group_own": small_group_deviation(params, mechanism, policies, j, own, eval_seeds, group_share),
+            "group_pooled": small_group_deviation(params, mechanism, policies, j, pooled, eval_seeds, group_share),
+            "agree_uniform": agree["uniform"], "agree_on_path": agree["on_path"],
+            "rule": rule(policies[j], j), "own_rule": rule(own, j), "pooled_rule": rule(pooled, j),
+            "own": own, "pooled": pooled})
+    return summaries, outcomes, rows
