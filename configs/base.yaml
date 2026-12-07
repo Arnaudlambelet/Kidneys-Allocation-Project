@@ -37,6 +37,15 @@ explorers: 0.0         # [ours] share of each learning type's patients who, duri
                        #        safe kidneys, so that waits their type rarely reaches are observed.
                        #        0 = no exploration.
 explorers_decay: 0.8   # [ours] the share of explorers is multiplied by this after every round
+bandit_arms: [0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, .inf]   # [ours] bandit arms: accept a risky kidney
+                       #        iff wait < X (0 = never, .inf = always), Ignacia's guide 4.1
+bandit_algorithm: hedge  # [ours] hedge (replayed rewards, full information) or exp3 (bandit feedback)
+bandit_learning_rate: 5.0   # [ours] log-weight change per unit of utility gained, per round (20 overshoots:
+                       #        from "accept everything" both types jump to refusing and congest)
+bandit_exploration: 0.05   # [ours] exp3 only: uniform share of patients on random arms (x explorers_decay per round)
+bandit_never_share: 0.01   # [ours] fixed share of each type always on "never", so that every arm
+                       #        can be replayed (0.5% of all patients: far below the 2.5% tipping
+                       #        point measured at level 1)
 
 patient_types:         # [placeholder] one generic type, for the one-type tests;
                        # level0.yaml replaces it with AJQ's two types

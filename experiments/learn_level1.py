@@ -2,6 +2,7 @@
 
     python experiments/learn_level1.py             # everything, about 35 min
     python experiments/learn_level1.py --part 4    # one part (1 to 4)
+    python experiments/learn_level1.py --part 1 --scale 2000   # part 1 at another scale
 
 1. AJQ Example 1 with deterioration (configs/level1.yaml), FCFS. Both learners (threshold and
    qlearning), from "accept every risky kidney" and from "refuse every risky kidney",
@@ -40,8 +41,11 @@ from kidneysim.diagnostics import (environment_batch, small_group_deviation, pro
                                    acceptance_boundary, patients_per_bin)
 from kidneysim.theory import stopping_position
 
-SCALE = 500
-ENV_SEEDS = [2000, 2001, 2002, 2003]
+# --scale N: another scale (part 1). Above 500/year: one world per round and one environment
+# world for Bellman (the offers log grows with the scale)
+SCALE = int(sys.argv[sys.argv.index("--scale") + 1]) if "--scale" in sys.argv else 500
+PER_ROUND = 2 if SCALE <= 500 else 1
+ENV_SEEDS = [2000, 2001, 2002, 2003] if SCALE <= 500 else [2000]
 EVAL_SEEDS = [0, 1, 2, 3, 4]
 WAITS = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.5]
 OUTCOMES = ["wait_safe", "wait_risky", "discard_risky", "kappa_risky", "welfare_healthy",
@@ -75,7 +79,7 @@ def learn(config, policy, explorers, quiet=True, scale=SCALE, averaging=False, r
 
     mech, pols = make_mechanism(p), make_policies(p)
     patience = rounds if averaging else 3     # averaging always settles: run every round
-    history = train(p, mech, pols, rounds=rounds, per_round=2, patience=patience, min_rounds=8,
+    history = train(p, mech, pols, rounds=rounds, per_round=PER_ROUND, patience=patience, min_rounds=8,
                     on_round=None if quiet and not averaging else on_round)
     return p, mech, pols, len(history)
 

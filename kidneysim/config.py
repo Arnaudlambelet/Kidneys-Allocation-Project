@@ -36,6 +36,11 @@ class Params:
     cit_max: Optional[float] = None                # hours; if set, expiry_rounds is derived from it
     quality_loss_per_hour: Optional[float] = None  # if set, eta is derived from it
     scaling: str = "AJQ"                           # what rescale keeps: "AJQ" or "CIT"
+    bandit_arms: list = field(default_factory=lambda: [0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, float("inf")])
+    bandit_algorithm: str = "hedge"     # "hedge" or "exp3"
+    bandit_learning_rate: float = 5.0
+    bandit_exploration: float = 0.05    # exp3's uniform share
+    bandit_never_share: float = 0.01    # share of each type always on the "never" arm
 
 
 def load_config(path=None, base="configs/base.yaml"):
