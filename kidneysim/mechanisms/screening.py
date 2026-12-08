@@ -7,10 +7,11 @@ A wrong one: one round is lost. If every predicted acceptor declines, the others
 under FCFS. Priority is kept among those who accept; patients still decide freely. With
 params.batch_size = k > 1 the predicted acceptors are asked k at a time.
 
-Oracle (upper bound): asks each patient's own rule in advance (the engine gives it the policies,
-wants_policies). Unrealistic, it says how far screening can go.
-Predictor (realistic): a logistic regression per (patient type, kidney type) on the wait and the
-declines so far (surrogate.Logistic, polynomial features), retrained after every round on the
+Oracle (upper bound): asks each patient's own rule in advance (start_world gives it the policies
+of the simulation). Unrealistic, it says how far screening can go.
+Predictor (realistic): a logistic regression per (medical type, kidney type) on the wait and the
+declines so far. The medical type is the departure rate delta, so a small test group with the same
+delta as a type is predicted with that type's model (surrogate.Logistic, polynomial features), retrained after every round on the
 available offers (who accepted what), evaluated for a fresh kidney. It sees the medical type,
 never nu nor the exit time. In train mode a share params.screening_explore of the kidneys is
 offered plain FCFS, so patients predicted to decline are still observed.
@@ -23,6 +24,8 @@ from ..surrogate import Logistic, Constant
 
 
 class Screening(FCFS):
+    type_blind = False                    # the order depends on the (predicted) decisions
+    offers_depend_on_decisions = True
     def __init__(self, params, seed=12345):
         super().__init__(params)
         self.batch_size = int(params.batch_size)
@@ -41,9 +44,10 @@ class Screening(FCFS):
 
 
 class Oracle(Screening):
-    wants_policies = True
     policies = ()
 
+    def start_world(self, params, policies):
+        self.policies = policies
     def predict(self, kidney, waiting, instance, time):
         n = len(waiting)
         obs = {"patient_type": instance.p_type[waiting], "nu": instance.p_nu[waiting],
@@ -68,14 +72,18 @@ class Predictor(Screening):
         super().__init__(params, seed)
         self.threshold = params.screen_threshold   # predicted acceptor if P(accept) >= threshold
         self.degree, self.lam, self.max_rows = degree, lam, max_rows
-        self.models, self.quality = {}, {}         # (type, risky) -> classifier, held-out scores
+        self.models, self.quality = {}, {}         # (delta, risky) -> classifier, held-out scores
+        self.deltas = [t.delta for t in params.patient_types]    # medical type of each type index
+
+    def start_world(self, params, policies):
+        self.deltas = [t.delta for t in params.patient_types]
 
     def predict(self, kidney, waiting, instance, time):
         yes = np.ones(len(waiting), bool)          # no model (yet): no screening
         risky = bool(instance.k_risky[kidney])
         wait, types = time - instance.p_arrival[waiting], instance.p_type[waiting]
         for j in np.unique(types):
-            model = self.models.get((int(j), risky))
+            model = self.models.get((self.deltas[j], risky))
             if model is not None:
                 rows = types == j
                 X = np.column_stack([wait[rows], np.zeros(rows.sum())])     # fresh: d = 0
@@ -98,7 +106,8 @@ class Predictor(Screening):
                     rows = self.rng.choice(rows, self.max_rows, replace=False)
                 X = np.column_stack([o["wait"][rows], o["d"][rows] / self.params.lambda_p])
                 y = o["accepted"][rows].astype(float)
-                self.models[(int(j), risky)], self.quality[(int(j), risky)] = fit_scored(
+                key = (self.deltas[j], risky)
+                self.models[key], self.quality[key] = fit_scored(
                     X, y, self.degree, self.lam, self.rng)
 
     def state(self):

@@ -52,3 +52,116 @@ def test_available_offers_in_a_batch():
                       "position": np.arange(6)},
            "kidneys": {"recipient": np.array([4])}}
     assert list(available_offers(raw)) == [True, True, True, True, True, False]
+
+
+def test_fcfs_then_random_with_the_whole_budget_is_fcfs():
+    p = level1()
+    p.fcfs_share = 1.0                     # q = expiry_rounds: the random part is never reached
+    assert same(run(p, "fcfs"), run(p, "fcfs_then_random"))
+    p.fcfs_share = 0.0
+    assert not same(run(p, "fcfs"), run(p, "fcfs_then_random"))
+
+
+def test_fcfs_then_random_order():
+    from kidneysim.mechanisms.fcfs_then_random import FCFSThenRandom
+    p = level1()
+    p.fcfs_share = 0.1                     # q = 0.1 * 92 rounds = 9 patients at 200/year
+    mech = FCFSThenRandom(p)
+    waiting = np.arange(1000, 1400)
+    order = mech.order(7, waiting, None, 0.0)
+    assert mech.q == 9 and list(order[:9]) == list(waiting[:9])          # the head in FCFS order
+    assert sorted(order) == list(waiting)                                # a permutation
+    assert (mech.order(7, waiting, None, 0.0) == order).all()            # fixed for this kidney
+    # the same patients keep their relative order when others leave the list (common random numbers)
+    some = waiting[9:][::3]
+    keep = np.isin(order[9:], some)
+    sub = FCFSThenRandom(p)
+    sub.q = 0
+    assert (sub.order(7, some, None, 0.0) == order[9:][keep]).all()
+    # the random part is unrelated to the wait, and differs from one kidney to the next
+    rest = order[9:]
+    print(f"\n  rank correlation of the random part with the arrival order: "
+          f"{np.corrcoef(np.argsort(np.argsort(rest)), np.arange(len(rest)))[0, 1]:+.3f}")
+    assert abs(np.corrcoef(rest, np.arange(len(rest)))[0, 1]) < 0.15
+    assert not (mech.order(8, waiting, None, 0.0)[9:] == rest).all()
+
+
+def test_start_world_gives_a_test_group_its_medical_type_and_its_rule():
+    from types import SimpleNamespace
+    from kidneysim.config import PatientType
+    from kidneysim.surrogate import Constant
+    from kidneysim.policies.fixed import accept_all, safe_only
+    p = level1()
+    p.mechanism = "predictor"
+    predictor = make_mechanism(p)
+    # a model for the unhealthy (delta 0.5) and risky kidneys that predicts "decline"
+    predictor.models[(0.5, True)] = Constant(classify=True).fit(np.zeros((2, 2)), np.zeros(2))
+    group = list(p.patient_types) + [PatientType("deviant", 0.03, 0.5, 0.6)]   # same delta as type 1
+    world = SimpleNamespace(**{**vars(p), "patient_types": group})
+    predictor.start_world(world, None)
+    inst = SimpleNamespace(k_risky=np.array([True]), p_type=np.array([0, 1, 2]), p_arrival=np.zeros(3))
+    yes = predictor.predict(0, np.arange(3), inst, 1.0)
+    assert list(yes) == [True, False, False]       # type 0 has no model; the group uses type 1's
+    # the oracle asks the rules of the simulation it is in, the group's included
+    p.mechanism = "oracle"
+    oracle = make_mechanism(p)
+    oracle.start_world(world, [accept_all(0, p), accept_all(1, p), safe_only(2, p)])
+    inst.p_nu = np.full(3, 0.6)
+    assert list(oracle.predict(0, np.arange(3), inst, 1.0)) == [True, True, False]
+
+
+def test_pi_skips_patients_who_declined_a_risky_kidney():
+    from types import SimpleNamespace
+    p = level1()
+    p.mechanism = "pi"
+    pi = make_mechanism(p)
+    pi.start_world(p, None)
+    inst = SimpleNamespace(p_arrival=np.zeros(5), k_risky=np.array([True, False, True]))
+    waiting = np.arange(5)
+    assert list(pi.order(0, waiting, inst, 0.0)) == [0, 1, 2, 3, 4]
+    pi.on_decline(np.array([0, 1]), 0, 0.0)                 # 0 and 1 decline a risky kidney
+    assert list(pi.order(1, waiting, inst, 0.0)) == [0, 1, 2, 3, 4]      # safe: everybody
+    pi.on_decline(np.array([2]), 1, 0.0)                    # declining a safe one changes nothing
+    assert list(pi.order(2, waiting, inst, 0.0)) == [2, 3, 4]            # risky: not 0 and 1
+    assert list(pi.view(np.arange(5))["eligible_risky"]) == [False, False, True, True, True]
+    pi.start_world(p, None)                                 # a new world: everybody eligible again
+    assert list(pi.order(2, waiting, inst, 0.0)) == [0, 1, 2, 3, 4]
+
+
+def test_pi_has_the_welfare_of_fcfs_without_expiry():
+    """AJQ Prop. 11 at level 0 (equilibrium-1 rules): Pi = FCFS with epsilon = infinity."""
+    from kidneysim.training import evaluate
+    from kidneysim.metrics import aggregate
+    p = rescale(load_config("configs/level0_eq1.yaml"), 500)
+    runs = {}
+    for name, mechanism, expiry in [("FCFS", "fcfs", p.expiry_rounds), ("FCFS, eps = inf", "fcfs", 10 ** 9),
+                                    ("Pi", "pi", p.expiry_rounds)]:
+        q = rescale(load_config("configs/level0_eq1.yaml"), 500)
+        q.mechanism, q.expiry_rounds = mechanism, expiry
+        runs[name] = aggregate(evaluate(q, make_mechanism(q), make_policies(q), [0, 1, 2]))["mean"]
+    print()
+    for name, m in runs.items():
+        print(f"  {name:<16} welfare {m['welfare_healthy']:.4f} / {m['welfare_unhealthy']:.4f}, "
+              f"T_risky {m['wait_risky']:.3f}, risky discarded {100 * m['discard_risky']:.1f}%")
+    for q in ["welfare_healthy", "welfare_unhealthy", "wait_safe", "wait_risky", "discard_risky"]:
+        assert abs(runs["Pi"][q] - runs["FCFS, eps = inf"][q]) < 1e-12
+    assert runs["FCFS"]["discard_risky"] > 0.01               # at 500/year FCFS loses some (knife-edge)
+
+
+def test_two_state_bellman_is_bellman_when_nobody_becomes_ineligible():
+    from kidneysim.policies.bellman import backward, backward_two_states
+    w, n, per_bin = 0.05, 200, 1000
+    bins = np.arange(n) * w
+    def data(x, risky, accepted):
+        return {"bins": bins, "bin_width": w, "exposure": np.full(n, per_bin * w),
+                "exposure_eligible": np.full(n, per_bin * w),
+                "off_bin": np.repeat(np.arange(n), len(x)), "off_x": np.tile(x, n),
+                "off_risky": np.tile(risky, n), "off_accepted": np.tile(accepted, n)}
+    # no risky offer at all: no decision can make a patient ineligible
+    safe = data(np.ones(100), np.zeros(100, bool), np.ones(100, bool))
+    V, V_ineligible = backward_two_states(safe, 0.5)
+    assert np.array_equal(V, backward(safe, 0.5)) and np.array_equal(V_ineligible, V)
+    # policy values when every risky offer is accepted: nobody declines one
+    x = np.r_[np.ones(100), np.full(150, 0.6)]
+    every = data(x, x < 1, np.ones(250, bool))
+    assert np.allclose(backward_two_states(every, 0.5, "policy")[0], backward(every, 0.5, "policy"), atol=1e-12)

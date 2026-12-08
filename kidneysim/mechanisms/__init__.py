@@ -2,8 +2,11 @@
 from .fcfs import FCFS
 from .batch import Batch
 from .screening import Oracle, Predictor
+from .fcfs_then_random import FCFSThenRandom
+from .pi import Pi
 
-MECHANISMS = {"fcfs": FCFS, "batch": Batch, "oracle": Oracle, "predictor": Predictor}
+MECHANISMS = {"fcfs": FCFS, "batch": Batch, "oracle": Oracle, "predictor": Predictor,
+              "fcfs_then_random": FCFSThenRandom, "pi": Pi}
 
 
 def make_mechanism(params):

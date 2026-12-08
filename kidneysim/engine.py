@@ -21,8 +21,7 @@ def sorted_events(inst, horizon):
 
 
 def simulate(params, inst, mechanism, policies, rng, record_offers=True):
-    if mechanism.wants_policies:
-        mechanism.policies = policies     # the oracle asks the patients' rules in advance
+    mechanism.start_world(params, policies)
     n_p, n_k = len(inst.p_arrival), len(inst.k_arrival)
     status = np.full(n_p, NOT_ARRIVED)
     p = {"end": np.full(n_p, float(params.horizon)), "kidney": np.full(n_p, -1),

@@ -75,17 +75,15 @@ def run(name, start):
           f"{groups[0]['mean']:+.4f} +- {groups[0]['ci95']:.4f}, unhealthy {groups[1]['mean']:+.4f} +- "
           f"{groups[1]['ci95']:.4f}")
     quality = getattr(mech, "quality", {})
-    for (j, risky), q in sorted(quality.items()):
+    names = {t.delta: t.name for t in p.patient_types}
+    for (delta, risky), q in sorted(quality.items()):
         if "auc" in q:
-            print(f"    predictor, {p.patient_types[j].name} x {'risky' if risky else 'safe'} kidneys: held-out AUC "
+            print(f"    predictor, {names[delta]} x {'risky' if risky else 'safe'} kidneys: held-out AUC "
                   f"{q['auc']:.3f}, accuracy {q['accuracy']:.3f} vs majority {q['baseline']:.3f} "
                   f"({q['n']} offers, {100 * q['share_yes']:.1f}% accepted)")
         else:
-            print(f"    predictor, {p.patient_types[j].name} x {'risky' if risky else 'safe'} kidneys: one class only "
+            print(f"    predictor, {names[delta]} x {'risky' if risky else 'safe'} kidneys: one class only "
                   f"({q['n']} offers, {100 * q['share_yes']:.1f}% accepted): constant prediction")
-    if mechanism == "predictor":
-        print("    caveat: the small test group is a type the predictor has no model for, so it is not "
-              "screened (always offered first); its gain is biased upwards")
     return label, start, rounds, regime, m, groups
 
 

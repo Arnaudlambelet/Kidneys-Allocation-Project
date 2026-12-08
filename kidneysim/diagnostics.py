@@ -24,7 +24,7 @@ import copy
 from .config import PatientType
 from .metrics import compare, mean_ci, aggregate
 from .training import evaluate
-from .policies.bellman import offer_data, backward, time_in_bins, best_response
+from .policies.bellman import offer_data, backward, backward_two_states, time_in_bins, best_response
 
 OFFER_FIELDS = ["kidney", "patient", "wait", "risky", "nu", "d", "position", "accepted"]
 
@@ -56,6 +56,17 @@ def deviation_test(params, mechanism, policies, j, deviant, seeds):
     return compare(base, evaluate(params, mechanism, switched, seeds))
 
 
+def initial_values(batch, j, params, mechanism):
+    """V^pi(0) and V*(0) of type j from its own offers: Bellman with two states under Pi
+    (bellman.backward_two_states), the usual one otherwise."""
+    t = params.patient_types[j]
+    if mechanism.excludes_risky_decliners:
+        data = offer_data(batch, j, params, eligibility=True)
+        return backward_two_states(data, t.delta, "policy")[0][0], backward_two_states(data, t.delta)[0][0]
+    data = offer_data(batch, j, params)
+    return backward(data, t.delta, accept="policy")[0], backward(data, t.delta, accept="best")[0]
+
+
 def model_gain(params, mechanism, policies, seeds):
     """Gain of a single patient who deviates to the best response, per type: V*(0) - V^pi(0),
     estimated on each seed's world, then paired over seeds (metrics.compare).
@@ -68,9 +79,7 @@ def model_gain(params, mechanism, policies, seeds):
         batch = environment_batch(params, mechanism, policies, [s])
         cur, opt = {}, {}
         for j, t in enumerate(params.patient_types):
-            data = offer_data(batch, j, params)
-            cur[f"value_{t.name}"] = backward(data, t.delta, accept="policy")[0]
-            opt[f"value_{t.name}"] = backward(data, t.delta, accept="best")[0]
+            cur[f"value_{t.name}"], opt[f"value_{t.name}"] = initial_values(batch, j, params, mechanism)
         current.append(cur)
         best.append(opt)
     return compare(current, best)
@@ -215,7 +224,9 @@ def certify(params, mechanism, policies, env_seeds, eval_seeds, group_share=0.03
       outcomes   mean of every measure, plus "discards" (risky discarded in each world) and "regime"
                  (uncongested / congested: risky discarded below / above 50% in every world;
                  bistable: both happen)
-      rows       one dict per type: V^pi(0) and V*(0) from the type's own offers, one-patient gain
+      rows       one dict per type (Bellman with two states under Pi; under screening the Bellman
+                 numbers are not valid, outcomes["bellman_valid"] is False, and "pooled" uses
+                 the type's own offers): V^pi(0) and V*(0) from the type's own offers, one-patient gain
                  (model_gain), whole-type gain (deviation_test), small group playing the best
                  response from its own offers and the pooled one (the reference test), agreement
                  with the own-offer best response (uniform and on-path), and the rules of the
@@ -231,16 +242,21 @@ def certify(params, mechanism, policies, env_seeds, eval_seeds, group_share=0.03
     d = (0,) if params.eta == 0 else np.arange(0, params.expiry_rounds + 1, 2)
     rule = ((lambda pol, j: accept_intervals(pol, probe_grid(params, j))) if params.eta == 0 else
             (lambda pol, j: risky_boundary(pol, params, j, waits).tolist()))
+    two_states = mechanism.excludes_risky_decliners
+    outcomes["bellman_valid"] = not mechanism.offers_depend_on_decisions
     rows = []
     for j, t in enumerate(params.patient_types):
         data = offer_data(batch, j, params)
-        own, pooled = best_response(batch, j, params), best_response(batch, j, params, pooled=True)
+        own = best_response(batch, j, params, two_states=two_states)
+        # pooling the types' offers needs an order that ignores the type; otherwise own offers
+        pooled = best_response(batch, j, params, pooled=mechanism.type_blind, two_states=two_states)
         grid = probe_grid(params, j, d=d)
         weights, _ = path_weights(data, grid)
         agree = agreement(policies[j], own, grid, weights)
+        value_policy, value_best = initial_values(batch, j, params, mechanism)
         rows.append({
             "type": t.name,
-            "value_policy": backward(data, t.delta, accept="policy")[0], "value_best": own.V[0],
+            "value_policy": value_policy, "value_best": value_best,
             "one_patient": gains.loc[f"value_{t.name}"].to_dict(),
             "whole_type": deviation_test(params, mechanism, policies, j, own, eval_seeds)
                           .loc[f"welfare_{t.name}"].to_dict(),

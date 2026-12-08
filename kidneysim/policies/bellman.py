@@ -30,7 +30,7 @@ def time_in_bins(stay, bins, bin_width):
     return bin_width * full + partial
 
 
-def offer_data(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False):
+def offer_data(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False, eligibility=False):
     """Exposure and offers per wait bin for patient type j, from a batch of
     (instance, raw outputs) simulated with record_offers=True.
     Only patients arriving after the warm-up count. Censored patients count until the
@@ -42,17 +42,26 @@ def offer_data(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False):
     reaches (at level 1 no unhealthy patient waits until the safe kidneys come; the healthy
     do). Only valid for mechanisms that ignore the type. The values are optimistic (at level 0
     the pooled V*(0) of the unhealthy is 0.04 too high): use the resulting rule as a candidate
-    and judge it with diagnostics.small_group_deviation."""
+    and judge it with diagnostics.small_group_deviation.
+
+    eligibility=True (mechanism Pi): also the exposure while still eligible for risky kidneys, i.e.
+    before the patient's first decline of a risky kidney (exposure_eligible)."""
     bins = np.arange(0, max_wait, bin_width)
     exposure = np.zeros(len(bins))
+    exposure_eligible = np.zeros(len(bins))
     off_bin, off_x, off_risky, off_acc, declines = [], [], [], [], []
     for inst, raw in batch:
         o = raw["offers"]
         if not o:
             raise ValueError("offer_data needs worlds simulated with record_offers=True")
         mine = ((inst.p_type == j) | pooled) & (inst.p_arrival > params.warmup)
-        exposure += time_in_bins(raw["patients"]["end"][mine] - inst.p_arrival[mine],
-                                 bins, bin_width)
+        stay = raw["patients"]["end"][mine] - inst.p_arrival[mine]
+        exposure += time_in_bins(stay, bins, bin_width)
+        if eligibility:            # eligible until the first decline of a risky kidney
+            first = np.full(len(inst.p_arrival), np.inf)
+            decline = o["risky"] & ~o["accepted"]
+            np.minimum.at(first, o["patient"][decline], o["wait"][decline])
+            exposure_eligible += time_in_bins(np.minimum(stay, first[mine]), bins, bin_width)
         keep = mine[o["patient"]]
         if "position" in o:          # batch mechanisms: drop offers the patient could not have got
             keep &= available_offers(raw)
@@ -67,7 +76,8 @@ def offer_data(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False):
     return {"bins": bins, "bin_width": bin_width, "exposure": exposure,
             "off_bin": np.concatenate(off_bin), "off_x": np.concatenate(off_x),
             "off_risky": np.concatenate(off_risky), "off_accepted": np.concatenate(off_acc),
-            "offer_declines": np.concatenate(declines)}
+            "offer_declines": np.concatenate(declines),
+            "exposure_eligible": exposure_eligible if eligibility else None}
 
 
 def backward(data, delta, accept="best", min_exposure=1.0):
@@ -126,29 +136,86 @@ def backward(data, delta, accept="best", min_exposure=1.0):
     return V[:n]
 
 
-class BellmanPolicy(Policy):
-    """Accept an offer iff its value u * kappa(d) is at least the value of waiting V(wait)."""
+def backward_two_states(data, delta, accept="best", min_exposure=1.0):
+    """Bellman for Pi, where a patient who declines a risky kidney never gets one again.
+    Returns (V_eligible, V_ineligible) per wait bin. data: offer_data(..., eligibility=True).
+    Safe kidneys go FCFS to everybody, so both states face the same stream of safe offers (rate per
+    unit of total exposure); risky offers reach eligible patients only (rate per unit of eligible
+    exposure). V_ineligible = backward() on the safe offers alone. In a bin of the eligible state,
+    declining a risky offer moves the patient to the ineligible state, taken at its mean value over
+    the bin, Vi; accepting instead leaves the total rate unchanged (one transition less, one
+    acceptance more), so accepting a risky offer iff its value >= Vi is exactly optimal; the safe
+    offers keep the best cutoff of backward(). accept="policy": the offers accepted in the data,
+    the declined risky ones as transitions. With no risky decline (nobody becomes ineligible) this
+    is backward() exactly."""
+    safe = {k: data[k] for k in ("bins", "bin_width", "exposure")}
+    keep = ~data["off_risky"]
+    safe.update({k: data[k][keep] for k in ("off_bin", "off_x", "off_accepted")})
+    V_ineligible = np.r_[backward(safe, delta, accept, min_exposure), 0.0]
+    w, exposure, eligible = data["bin_width"], data["exposure"], data["exposure_eligible"]
+    n = len(data["bins"])
+    if eligible[0] < min_exposure:
+        raise ValueError("no eligible patient observed at the shortest waits")
+    src = np.maximum.accumulate(np.where(exposure >= min_exposure, np.arange(n), 0))
+    src_eligible = np.maximum.accumulate(np.where(eligible >= min_exposure, np.arange(n), 0))
+    by_bin = lambda mask, b: np.flatnonzero(mask & (data["off_bin"] == b))
+    risky = data["off_risky"]
+    V = np.zeros(n + 1)
+    for b in range(n - 1, -1, -1):
+        s, e = src[b], src_eligible[b]
+        xs, acc_s = data["off_x"][by_bin(~risky, s)], data["off_accepted"][by_bin(~risky, s)]
+        xr, acc_r = data["off_x"][by_bin(risky, e)], data["off_accepted"][by_bin(risky, e)]
+        Vi = (V_ineligible[b] + V_ineligible[b + 1]) / 2
+        take_r = xr >= Vi if accept == "best" else acc_r
+        H_r, A_r = take_r.sum() / eligible[e], xr[take_r].sum() / eligible[e]
+        R = (~take_r).sum() / eligible[e]            # declined risky offers: to the ineligible state
+        if accept == "best":
+            xs = np.sort(xs)[::-1]                    # accept the k best safe offers, k = 0, 1, ...
+            H_s, A_s = np.arange(len(xs) + 1) / exposure[s], np.r_[0.0, np.cumsum(xs)] / exposure[s]
+        else:
+            H_s, A_s = np.array([acc_s.sum()]) / exposure[s], np.array([xs[acc_s].sum()]) / exposure[s]
+        rate = H_s + H_r + R + delta
+        decay = np.exp(-rate * w)
+        V[b] = (V[b + 1] * decay + (A_s + A_r + R * Vi) / rate * (1 - decay)).max()
+    return V[:n], V_ineligible[:n]
 
-    def __init__(self, V, bin_width, eta):
+
+class BellmanPolicy(Policy):
+    """Accept an offer iff its value u * kappa(d) is at least the value of waiting V(wait).
+    With V_ineligible (Pi): a risky offer is compared with V_ineligible (declining it makes the
+    patient ineligible), a safe one with V if the patient is still eligible (obs eligible_risky,
+    shown by Pi; eligible when absent), with V_ineligible otherwise."""
+
+    def __init__(self, V, bin_width, eta, V_ineligible=None):
         self.V = np.asarray(V, float)
+        self.V_ineligible = None if V_ineligible is None else np.asarray(V_ineligible, float)
         self.bin_width = bin_width
         self.eta = eta
 
-    def value(self, wait):
-        b = np.minimum((wait / self.bin_width).astype(int), len(self.V) - 1)
-        return self.V[b]
+    def value(self, wait, V=None):
+        V = self.V if V is None else V
+        b = np.minimum((wait / self.bin_width).astype(int), len(V) - 1)
+        return V[b]
 
     def decide(self, obs, rng):
         u = np.where(obs["risky"], obs["nu"], 1.0)
-        return u * kappa(obs["d"], self.eta) >= self.value(obs["wait"])
+        x = u * kappa(obs["d"], self.eta)
+        if self.V_ineligible is None:
+            return x >= self.value(obs["wait"])
+        eligible = np.asarray(obs.get("eligible_risky", np.ones(len(x), bool)))
+        ineligible_value = self.value(obs["wait"], self.V_ineligible)
+        return x >= np.where(np.asarray(obs["risky"]) | ~eligible, ineligible_value, self.value(obs["wait"]))
 
     def state(self):
         return {"V": self.V.copy()}
 
 
-def best_response(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False):
+def best_response(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False, two_states=False):
     """Bellman best response of type j to the environment that produced the batch
-    (pooled: from every type's offers, see offer_data)."""
-    data = offer_data(batch, j, params, bin_width, max_wait, pooled)
+    (pooled: from every type's offers, see offer_data; two_states: mechanism Pi)."""
+    data = offer_data(batch, j, params, bin_width, max_wait, pooled, eligibility=two_states)
+    if two_states:
+        V, V_ineligible = backward_two_states(data, params.patient_types[j].delta)
+        return BellmanPolicy(V, bin_width, params.eta, V_ineligible)
     V = backward(data, params.patient_types[j].delta, accept="best")
     return BellmanPolicy(V, bin_width, params.eta)
