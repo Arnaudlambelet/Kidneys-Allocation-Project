@@ -41,6 +41,9 @@ class Params:
     bandit_learning_rate: float = 5.0
     bandit_exploration: float = 0.05    # exp3's uniform share
     bandit_never_share: float = 0.01    # share of each type always on the "never" arm
+    batch_size: int = 1                 # patients offered a kidney at once
+    screen_threshold: float = 0.5       # predictor: offered first if P(accept) >= this
+    screening_explore: float = 0.05     # screening, training only: share of kidneys offered FCFS
 
 
 def load_config(path=None, base="configs/base.yaml"):

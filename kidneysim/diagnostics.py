@@ -26,13 +26,14 @@ from .metrics import compare, mean_ci, aggregate
 from .training import evaluate
 from .policies.bellman import offer_data, backward, time_in_bins, best_response
 
-OFFER_FIELDS = ["patient", "wait", "risky", "nu", "d", "accepted"]
+OFFER_FIELDS = ["kidney", "patient", "wait", "risky", "nu", "d", "position", "accepted"]
 
 
 def environment_batch(params, mechanism, policies, seeds):
     """Simulate each seed with frozen policies and the offers log (trimmed to OFFER_FIELDS)."""
     for pol in policies:
         pol.set_mode("eval")
+    mechanism.set_mode("eval")
     batch = []
     for s in seeds:
         inst = make_instance(params, s)

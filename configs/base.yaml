@@ -31,6 +31,9 @@ scaling: AJQ           # [ours] what rescale keeps when lambda_p changes: AJQ = 
                        #        (fixed hours: a thicker list gets relatively fewer offers per kidney)
 
 mechanism: fcfs        # [AJQ] baseline mechanism (which file in mechanisms/)
+batch_size: 1          # [ours] patients offered a kidney at once (batch, oracle, predictor)
+screen_threshold: 0.5  # [ours] predictor: a patient is offered first if P(accept) >= this
+screening_explore: 0.05  # [ours] oracle / predictor, training only: share of kidneys offered plain FCFS
 policy: accept_all     # [ours] default rule of the patients (overridden by level files)
 explorers: 0.0         # [ours] share of each learning type's patients who, during training, follow
                        #        the rule until their type's usual acceptance wait, then accept only fresh

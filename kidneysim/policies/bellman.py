@@ -17,6 +17,7 @@ are the offer rates a single deviating patient would face.
 import numpy as np
 from .base import Policy
 from ..setting import kappa
+from ..offers import available_offers
 
 
 def time_in_bins(stay, bins, bin_width):
@@ -53,6 +54,8 @@ def offer_data(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False):
         exposure += time_in_bins(raw["patients"]["end"][mine] - inst.p_arrival[mine],
                                  bins, bin_width)
         keep = mine[o["patient"]]
+        if "position" in o:          # batch mechanisms: drop offers the patient could not have got
+            keep &= available_offers(raw)
         risky = o["risky"][keep]
         nu = params.patient_types[j].nu if pooled else o["nu"][keep]   # value for type j
         u = np.where(risky, nu, 1.0)
