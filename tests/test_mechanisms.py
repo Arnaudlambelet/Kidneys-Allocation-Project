@@ -165,3 +165,30 @@ def test_two_state_bellman_is_bellman_when_nobody_becomes_ineligible():
     x = np.r_[np.ones(100), np.full(150, 0.6)]
     every = data(x, x < 1, np.ones(250, bool))
     assert np.allclose(backward_two_states(every, 0.5, "policy")[0], backward(every, 0.5, "policy"), atol=1e-12)
+
+
+def test_learners_ignore_offers_taken_earlier_in_the_same_round():
+    """Batch round of 2 for a risky kidney: patient 0 accepts it; patient 1, asked in the same round
+    after her, could not have got it. Patient 1 later accepts a safe kidney. Neither the bandit's
+    replay nor qlearning's targets may count that risky offer for patient 1."""
+    from types import SimpleNamespace
+    from kidneysim.engine import TRANSPLANTED
+    from kidneysim.policies.bandit import ThresholdBandit
+    from kidneysim.policies.qlearning import QLearning
+    p = load_config("configs/level0.yaml")                  # warm-up 25, horizon 50; healthy nu = 0.4
+    t0 = 26.0
+    inst = SimpleNamespace(p_type=np.array([0, 0]), p_arrival=np.array([t0, t0]))
+    raw = {"patients": {"end": t0 + np.array([0.1, 1.0]), "status": np.array([TRANSPLANTED, TRANSPLANTED]),
+                        "utility": np.array([0.4, 1.0])},
+           "kidneys": {"recipient": np.array([0, 1])},
+           "offers": {"kidney": np.array([0, 0, 1]), "patient": np.array([0, 1, 1]),
+                      "wait": np.array([0.1, 0.1, 1.0]), "risky": np.array([True, True, False]),
+                      "nu": np.full(3, 0.4), "d": np.zeros(3, int), "position": np.array([0, 1, 0]),
+                      "accepted": np.array([True, False, True])}}
+    bandit = ThresholdBandit(0, p)
+    bandit.arm_of = lambda patients: np.array([8 if i == 0 else 0 for i in patients])   # always / never
+    utility = bandit.replay([(inst, raw)])[0]
+    assert np.allclose(utility[1], 1.0)          # every arm of patient 1 ends with the safe kidney
+    qlearning = QLearning(0, p, start="accept_all")          # greedy accepts everything
+    bins, targets = qlearning.samples([(inst, raw)])
+    assert sorted(targets[bins == 0]) == [0.4, 1.0]          # patient 1's first available offer is safe

@@ -31,6 +31,7 @@ break a congestion, lesson 2; kept constant, it would make the regret grow linea
 """
 import numpy as np
 from .base import Policy
+from ..offers import available_offers
 from ..engine import WAITING
 from ..setting import kappa
 
@@ -112,7 +113,9 @@ class ThresholdBandit(Policy):
             played = np.where(explorer, np.minimum(self.arms[arm], self.explore_from), self.arms[arm])
 
             # this type's settled patients' offers, by patient then wait
-            rows = np.flatnonzero(np.isin(o["patient"], settled))
+            # batch mechanisms: drop the offers made after the winner in the same round
+            available = available_offers(raw) if "position" in o else np.ones(len(o["patient"]), bool)
+            rows = np.flatnonzero(np.isin(o["patient"], settled) & available)
             rows = rows[np.lexsort((o["wait"][rows], o["patient"][rows]))]
             patient, wait, risky = o["patient"][rows], o["wait"][rows], o["risky"][rows]
             value = np.where(risky, self.nu, 1.0) * kappa(o["d"][rows], self.eta)

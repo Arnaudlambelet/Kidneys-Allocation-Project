@@ -94,11 +94,12 @@ class recorded_output:
         return self.kept.getvalue()
 
 
-def save_result(name, text, script=None):
+def save_result(name, text, script=None, table=None):
     """Write an experiment's output to results/<script>/<name>.txt (script = the running file).
     A previous file of that name is first moved to
     results/archive/<script>_<name>_<its date>_<its commit>.txt. Each file starts with the exact
-    command, the date, the git commit and whether the working tree had uncommitted changes."""
+    command, the date, the git commit and whether the working tree had uncommitted changes.
+    table (a DataFrame): also saved as <name>.csv next to it (archived the same way)."""
     script = script or Path(sys.argv[0]).stem
     path = Path("results") / script / f"{name}.txt"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -107,12 +108,18 @@ def save_result(name, text, script=None):
         stamp = header.get("date", "unknown").replace(":", "-").replace(" ", "_")
         archive = Path("results") / "archive"
         archive.mkdir(parents=True, exist_ok=True)
-        path.rename(archive / f"{script}_{name}_{stamp}_{header.get('commit', 'unknown')}.txt")
+        old = f"{script}_{name}_{stamp}_{header.get('commit', 'unknown')}"   # names may contain dots
+        path.rename(archive / (old + ".txt"))
+        csv = path.parent / f"{name}.csv"
+        if csv.exists():
+            csv.rename(archive / (old + ".csv"))
     git = lambda *args: subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
     header = (f"command: python {' '.join(sys.argv)}\n"
               f"date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
               f"commit: {git('rev-parse', '--short', 'HEAD') or 'unknown'}\n"
               f"uncommitted changes: {'yes' if git('status', '--porcelain') else 'no'}\n\n")
     path.write_text(header + text)
-    print(f"saved {path}")
+    if table is not None:
+        table.to_csv(path.parent / f"{name}.csv", index=False)
+    print(f"saved {path}" + (" and its .csv" if table is not None else ""))
     return path

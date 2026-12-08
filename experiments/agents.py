@@ -7,13 +7,22 @@
     python experiments/agents.py --agent bandit --level 0 --bandit-algorithm exp3 --details
     python experiments/agents.py --agent all --level 0 --scale 2000
     python experiments/agents.py --agent threshold --level 0 --horizon 40 --warmup 20 --eval-worlds 3 --details
+    python experiments/agents.py --agent threshold qlearning bandit --level 1 --mechanism pi --explorers 0 --eval-worlds 10
+    python experiments/agents.py --summary "level1_mechanism-*" "level1_threshold"   # merge their CSV rows
 
 Agents: threshold (LearnedThreshold), qlearning (QLearning), bandit (ThresholdBandit, Hedge),
 fixed (AJQ's strategy profiles: everyone accepts everything, equilibrium-1 rules, equilibrium-2
 rules), all. Starts of the learners: accept = "accept every risky kidney", refuse = "refuse every
 risky kidney". Explorers (late, fading; see Policy.explorers_decline): the bandit always plays
 with 5% (part of its design); threshold and qlearning without at level 0, without and with 5% at
-level 1; --explorers overrides.
+level 1; --explorers overrides for threshold and qlearning only.
+Mechanisms (--mechanism, FCFS by default): fcfs, batch5, batch10, oracle, predictor, pi,
+fcfs_random_<f> (FCFS for a share f of the offer budget, then random order; f in 0, 0.05, 0.1, 0.25,
+0.5) and fcfs_eps10 (control: FCFS with 10 times more rounds before expiry). Qlearning's targets and
+the bandit's replay assume that a patient's offers do not depend on her own declines: under Pi and
+screening they are biased, and the output says so. A learner that uses every round without meeting
+its stopping rule shows its last 5 rounds (rule and outcomes). Each run also saves one CSV row per
+profile next to its text; --summary merges the rows of several runs into one table.
 
 For every profile, diagnostics.certify: the regime, the outcomes on the evaluation worlds, and per
 type the one-patient gain (Bellman from the type's own offers), the whole-type gain, small groups
@@ -27,8 +36,11 @@ Above 500 patients/year: one world per round and one environment world for Bellm
 log grows with the scale). The output is saved in results/agents/ (output.save_result).
 """
 import argparse
+import glob
 import sys
+from pathlib import Path
 import numpy as np
+import pandas as pd
 sys.path.insert(0, ".")
 from kidneysim.config import load_config, rescale
 from kidneysim.mechanisms import make_mechanism
@@ -46,9 +58,17 @@ FIXED = {"accept everything": ("accept_all", None, "accept_all"),
          "AJQ equilibrium-1 rules": ("safe_only", "accept_all", "eq1"),
          "AJQ equilibrium-2 rules": ("safe_only", None, "eq2")}
 OUTCOMES = ["wait_safe", "wait_risky", "discard_risky", "kappa_risky", "welfare_healthy", "welfare_unhealthy"]
+# mechanism name -> (registry name, parameters set on Params, factor on expiry_rounds)
+MECHANISMS = {"fcfs": ("fcfs", {}, 1), "batch5": ("batch", {"batch_size": 5}, 1),
+              "batch10": ("batch", {"batch_size": 10}, 1), "oracle": ("oracle", {}, 1),
+              "predictor": ("predictor", {}, 1), "pi": ("pi", {}, 1), "fcfs_eps10": ("fcfs", {}, 10)}
+MECHANISMS.update({f"fcfs_random_{f:g}": ("fcfs_then_random", {"fcfs_share": f}, 1)
+                   for f in (0.0, 0.05, 0.1, 0.25, 0.5)})
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--agent", choices=list(LEARNERS) + ["fixed", "all"], default="all")
+parser.add_argument("--agent", nargs="+", choices=list(LEARNERS) + ["fixed", "all"], default=["all"])
+parser.add_argument("--mechanism", choices=list(MECHANISMS), default="fcfs")
+parser.add_argument("--summary", nargs="+", default=None, help="merge the CSV rows of results/agents/<pattern>.csv")
 parser.add_argument("--level", type=int, choices=[0, 1], default=0)
 parser.add_argument("--start", choices=["accept", "refuse", "both"], default="both")
 parser.add_argument("--scale", type=int, default=500, help="patients per year")
@@ -73,14 +93,18 @@ def make_params():
     p = rescale(load_config(CONFIG), args.scale)
     p.horizon = args.horizon if args.horizon is not None else p.horizon
     p.warmup = args.warmup if args.warmup is not None else p.warmup
+    p.mechanism, settings, factor = MECHANISMS[args.mechanism]
+    for key, value in settings.items():
+        setattr(p, key, value)
+    p.expiry_rounds *= factor
     return p
 
 
 def explorer_shares(agent):
-    if args.explorers is not None:
-        return [args.explorers]
     if agent == "bandit":
         return [0.05]
+    if args.explorers is not None:
+        return [args.explorers]
     return [0.0] if args.level == 0 else [0.0, 0.05]
 
 
@@ -99,17 +123,21 @@ def train_learner(agent, start, explorers):
     p.bandit_algorithm = args.bandit_algorithm
     mech, pols = make_mechanism(p), make_policies(p)
 
+    lines = []
+
     def trace(r, batch, policies):
         m = aggregate([summarize(make_tables(raw, inst, p), p) for inst, raw in batch])["mean"]
-        print(f"    round {r + 1:>2}  healthy: {decision(policies[0], p, 0):<22} unhealthy: "
-              f"{decision(policies[1], p, 1):<22} T_safe {m['wait_safe']:5.2f}  T_risky {m['wait_risky']:5.2f}  "
-              f"risky discarded {100 * m['discard_risky']:5.1f}%  all discarded {100 * m['discard_all']:5.1f}%  "
-              f"risky to unhealthy {100 * m['risky_to_unhealthy']:5.1f}%")
+        lines.append(f"    round {r + 1:>2}  healthy: {decision(policies[0], p, 0):<22} unhealthy: "
+                     f"{decision(policies[1], p, 1):<22} T_safe {m['wait_safe']:5.2f}  T_risky {m['wait_risky']:5.2f}  "
+                     f"risky discarded {100 * m['discard_risky']:5.1f}%  all discarded {100 * m['discard_all']:5.1f}%  "
+                     f"risky to unhealthy {100 * m['risky_to_unhealthy']:5.1f}%")
+        if args.details:
+            print(lines[-1])
 
     patience, min_rounds = (args.rounds + 1, args.rounds) if args.no_early_stop else (3, 8)
     history = train(p, mech, pols, rounds=args.rounds, per_round=PER_ROUND, patience=patience,
-                    min_rounds=min_rounds, on_round=trace if args.details else None)
-    return p, mech, pols, len(history)
+                    min_rounds=min_rounds, on_round=trace)
+    return p, mech, pols, len(history), lines
 
 
 def fixed_profile(name):
@@ -171,12 +199,49 @@ def details(p, mech, pols, rows):
     print(f"    frozen rule, risky discarded in 10 worlds: {discards}")
 
 
+def csv_row(agent, start, explorers, rounds, converged, biased, outcomes, rows):
+    """The numbers of one profile, for the merged summary."""
+    row = {"mechanism": args.mechanism, "agent": agent, "start": start, "explorers": explorers,
+           "rounds": rounds, "converged": converged, "regime": outcomes["regime"],
+           "bellman_valid": outcomes["bellman_valid"], "biased_targets": biased,
+           "discards_per_world": " ".join(f"{x:.2f}" for x in outcomes["discards"])}
+    row.update({q: outcomes[q] for q in OUTCOMES + ["discard_all", "cit_all"]})
+    for r in rows:
+        t = r["type"]
+        for key in ("one_patient", "whole_type", "group_own", "group_pooled"):
+            row[f"{key}_{t}"], row[f"{key}_{t}_ci95"] = r[key]["mean"], r[key]["ci95"]
+        row[f"agree_on_path_{t}"], row[f"rule_{t}"] = r["agree_on_path"], str(r["rule"])
+        row[f"pooled_rule_{t}"] = str(r["pooled_rule"])
+    return row
+
+
+def summary(patterns):
+    """Merge the CSV rows saved by several runs (results/agents/<pattern>.csv) into one table."""
+    files = sorted({f for pattern in patterns for f in glob.glob(str(Path("results") / "agents" / f"{pattern}.csv"))})
+    t = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    print(f"Summary of {len(files)} runs ({len(t)} profiles): {', '.join(Path(f).stem for f in files)}")
+    print("small group: gain of a 3% group on the pooled Bellman best response (own offers where the order "
+          "depends on the type), healthy / unhealthy; * = biased targets (qlearning, bandit under Pi or screening)")
+    print(f"\n{'mechanism':<18}{'agent':<10}{'start':<7}{'rounds':>7}  {'regime':<12}{'T_safe':>7}{'T_risky':>8}"
+          f"{'risky disc.':>12}{'kappa':>7}{'CIT h':>7}{'welfare':>16}{'small group':>18}{'on-path':>12}")
+    for _, r in t.iterrows():
+        rounds = f"{r['rounds']}{'' if r['converged'] else '+'}"
+        print(f"{r['mechanism']:<18}{r['agent'] + ('*' if r['biased_targets'] else ''):<10}{r['start']:<7}{rounds:>7}  "
+              f"{r['regime']:<12}{r['wait_safe']:>7.3f}{r['wait_risky']:>8.3f}{100 * r['discard_risky']:>11.1f}%"
+              f"{r['kappa_risky']:>7.3f}{r['cit_all']:>7.1f}{r['welfare_healthy']:>8.3f} / {r['welfare_unhealthy']:.3f}"
+              f"{r['group_pooled_healthy']:>+9.3f} / {r['group_pooled_unhealthy']:+.3f}"
+              f"{r['agree_on_path_healthy']:>6.0%} / {r['agree_on_path_unhealthy']:.0%}")
+    print("rounds with + : used every round without meeting the stopping rule")
+    return t
+
+
 def main():
-    agents = list(LEARNERS) + ["fixed"] if args.agent == "all" else [args.agent]
+    agents = list(LEARNERS) + ["fixed"] if "all" in args.agent else args.agent
     starts = ["accept", "refuse"] if args.start == "both" else [args.start]
-    results, table = {}, []
-    print(f"Level {args.level} ({CONFIG}), {args.scale} patients/year, {PER_ROUND} world(s) per training "
-          f"round, {len(ENV_SEEDS)} environment world(s) for Bellman, {len(EVAL_SEEDS)} evaluation worlds")
+    results, table, csv_rows = {}, [], []
+    print(f"Level {args.level} ({CONFIG}), mechanism {args.mechanism}, {args.scale} patients/year, {PER_ROUND} "
+          f"world(s) per training round, {len(ENV_SEEDS)} environment world(s) for Bellman, "
+          f"{len(EVAL_SEEDS)} evaluation worlds")
     for agent in agents:
         if agent == "fixed":
             fluid = level0_fluid_values(make_params()) if args.level == 0 else {}
@@ -186,14 +251,28 @@ def main():
                 summaries, outcomes, rows = certify(p, mech, pols, ENV_SEEDS, EVAL_SEEDS, args.group_share)
                 show(p, mech, pols, outcomes, rows, fluid.get(key))
                 table.append((f"fixed: {name}", "-", "-", "-", outcomes, rows))
+                csv_rows.append(csv_row(f"fixed: {name}", "-", np.nan, 0, True, False, outcomes, rows))
             continue
         for start in starts:
             for explorers in explorer_shares(agent):
                 print(f"\n=== {agent}, start {start}, explorers {100 * explorers:.0f}% ===")
-                p, mech, pols, rounds = train_learner(agent, start, explorers)
-                print(f"    {'did not converge within' if rounds == args.rounds and not args.no_early_stop else 'stopped after'} {rounds} rounds")
+                p, mech, pols, rounds, lines = train_learner(agent, start, explorers)
+                converged = not (rounds == args.rounds and not args.no_early_stop)
+                print(f"    {'stopped after' if converged else 'did not converge within'} {rounds} rounds")
+                if not converged and not args.details:
+                    print("    last 5 rounds (rule and outcomes in the training worlds):")
+                    print("\n".join(lines[-5:]))
+                biased = agent in ("qlearning", "bandit") and (mech.offers_depend_on_decisions
+                                                               or mech.excludes_risky_decliners)
+                if biased:
+                    print(f"    biased targets: {agent} assumes that a patient's offers do not depend on her "
+                          f"own declines, not true under {args.mechanism}")
                 summaries, outcomes, rows = certify(p, mech, pols, ENV_SEEDS, EVAL_SEEDS, args.group_share)
+                if not outcomes["bellman_valid"]:
+                    print("    Bellman numbers not valid here (the order depends on the decisions): judge "
+                          "with the small groups")
                 show(p, mech, pols, outcomes, rows)
+                csv_rows.append(csv_row(agent, start, explorers, rounds, converged, biased, outcomes, rows))
                 if args.details:
                     details(p, mech, pols, rows)
                 results[(agent, start, explorers)] = summaries
@@ -220,12 +299,20 @@ def main():
             shown = [q for q in OUTCOMES if q != "kappa_risky" or args.level == 1]
             print(f"  {key[0]} (explorers {100 * key[2]:.0f}%) - threshold (explorers {100 * base[2]:.0f}%), start "
                   f"{key[1]}: " + ", ".join(f"{q} {d.loc[q, 'mean']:+.3f} +- {d.loc[q, 'ci95']:.3f}" for q in shown))
+    return csv_rows
 
+
+if __name__ == "__main__" and args.summary:
+    with recorded_output() as out:
+        merged = summary(args.summary)
+    save_result("headline_summary", out.text(), table=merged)
+    sys.exit()
 
 if __name__ == "__main__":
-    name = (f"level{args.level}_{args.agent}" + (f"_{args.start}" if args.start != "both" else "")
+    name = (f"level{args.level}" + (f"_mechanism-{args.mechanism}" if args.mechanism != "fcfs" else "")
+            + f"_{'_'.join(args.agent)}" + (f"_{args.start}" if args.start != "both" else "")
             + (f"_{args.bandit_algorithm}" if args.bandit_algorithm != "hedge" else "")
             + (f"_scale{args.scale}" if args.scale != 500 else ""))
     with recorded_output() as out:
-        main()
-    save_result(name, out.text())
+        rows = main()
+    save_result(name, out.text(), table=pd.DataFrame(rows))

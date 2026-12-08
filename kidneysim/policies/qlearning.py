@@ -40,6 +40,7 @@ break the congestion (lesson 2); the option explore > 0 only declines at random.
 """
 import numpy as np
 from .base import Policy
+from ..offers import available_offers
 from ..setting import kappa
 from ..engine import EXITED
 
@@ -88,7 +89,9 @@ class QLearning(Policy):
                 continue
 
             # this type's offers, sorted by patient then wait
-            rows = np.flatnonzero(np.isin(o["patient"], mine))
+            # batch mechanisms: drop the offers made after the winner in the same round
+            available = available_offers(raw) if "position" in o else np.ones(len(o["patient"]), bool)
+            rows = np.flatnonzero(np.isin(o["patient"], mine) & available)
             rows = rows[np.lexsort((o["wait"][rows], o["patient"][rows]))]
             pat, wait = o["patient"][rows], o["wait"][rows]
             x = self.offer_value(o["risky"][rows], o["nu"][rows], o["d"][rows])
