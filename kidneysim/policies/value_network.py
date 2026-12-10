@@ -31,6 +31,7 @@ import torch
 from .base import Policy
 from ..setting import kappa
 from ..engine import EXITED
+from ..offers import available_offers
 
 # feature name -> column, from an obs-like dict (wait, nu, patient_type) and delta of each type
 FEATURES = {
@@ -160,8 +161,10 @@ class ValueNetwork(Policy):
             mine = np.flatnonzero((inst.p_type == self.j) & (inst.p_arrival > self.warmup))
             if len(mine) == 0:
                 continue
-            # this type's offers, sorted by patient then wait
-            rows = np.flatnonzero(np.isin(o["patient"], mine))
+            # this type's offers, sorted by patient then wait; in a batch round, offers made after
+            # the winner were never really available (offers.available_offers), as in QLearning
+            available = available_offers(raw) if "position" in o else np.ones(len(o["patient"]), bool)
+            rows = np.flatnonzero(np.isin(o["patient"], mine) & available)
             rows = rows[np.lexsort((o["wait"][rows], o["patient"][rows]))]
             pat, wait = o["patient"][rows], o["wait"][rows]
             x = self.offer_value(o["risky"][rows], o["nu"][rows], o["d"][rows])
