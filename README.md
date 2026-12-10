@@ -12,6 +12,16 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+## Libraries
+- numpy, pandas, scipy: simulation, tables, statistics (all models of `kidneysim/surrogate.py` are plain numpy).
+- pyyaml: configuration files (`configs/`).
+- matplotlib: figures.
+- pytest: tests.
+- scikit-learn: only the predictor study (`kidneysim/predictor.py`, `experiments/predictor.py`):
+  logistic regression, MLP, grouped cross-validation, AUC and log-loss.
+- torch (PyTorch): only the value-network agent (`kidneysim/policies/value_network.py`), the small
+  MLP that learns the value of declining; its decisions run in numpy.
+
 ## Run (always from this folder)
 ```bash
 python -m pytest                                    # all tests (they print their values)
@@ -34,6 +44,13 @@ python experiments/profiles.py --scale 2000 --shares 0 0.05 0.1 0.5
 # Surrogate (ML): learn "settings -> outcomes at equilibrium" from many simulations
 python experiments/run_surrogate.py --no-verify                          # level 0 (seconds)
 python experiments/run_surrogate.py --config configs/sweep_level1.yaml   # level 1 (~1 min)
+
+# Value network: QLearning's targets, W(wait, delta, nu) learned by an MLP; compared with qlearning
+python experiments/value_network.py --level 0          # per-type and shared network, both starts
+python experiments/value_network.py --level 1
+
+# Predictor (ML): learn P(accept | delta, nu, wait, d, risky) from logged offers (level 1, FCFS)
+python experiments/predictor.py --quick                                   # ~1 min (full: ~5 min)
 
 # Redo the sweeps (slow, resumable; outputs in results/)
 python experiments/run_sweep.py --jobs 4                                       # level 0, 200 settings

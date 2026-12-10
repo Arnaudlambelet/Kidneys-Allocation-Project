@@ -106,6 +106,14 @@ def summarize(tables, params, settle=10.0):
         out[f"n_censored_settled_{t}"] = int((s.outcome == "censored").sum())
         out[f"share_transplanted_{t}"] = mean_or_nan(s.outcome == "transplanted")
         out[f"welfare_{t}"] = mean_or_nan(s.utility)
+        # nu drawn per patient: welfare by third of the type's nu range (only then, so the
+        # measures of a point-mass world are unchanged)
+        spec = params.patient_types[types.index(t)]
+        if spec.nu_spread > 0:
+            edges = spec.nu - spec.nu_spread + 2 * spec.nu_spread * np.array([1 / 3, 2 / 3])
+            third = np.searchsorted(edges, s.nu.values, side="right")     # 0, 1, 2
+            for k, name in enumerate(["low", "mid", "high"]):
+                out[f"welfare_{t}_nu_{name}"] = mean_or_nan(s.utility.values[third == k])
     out["welfare_all"] = mean_or_nan(settled.utility)
     return out
 

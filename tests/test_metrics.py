@@ -163,3 +163,16 @@ def test_measures_used_by_the_sweep():
     assert m["cit_transplanted_q90"] == pytest.approx(11.7)
     assert m["risky_to_healthy"] == pytest.approx(1 / 4)    # k2 out of k2..k5
     assert m["risky_to_unhealthy"] == pytest.approx(1 / 4)  # k3
+
+
+def test_welfare_by_nu_third_when_nu_is_drawn_per_patient():
+    tables, p = hand_made()
+    assert not any("_nu_" in k for k in summarize(tables, p))   # point mass: no new measures
+    p.patient_types[1].nu_spread = 0.3          # unhealthy nu in [0.3, 0.9]: thirds cut at 0.5 and 0.7
+    tables["patients"].loc[[3, 4, 5], "nu"] = [0.35, 0.7, 0.85]   # p3 low, p4 mid -> high (edge), p5 high
+    m = summarize(tables, p)
+    print(f"\nunhealthy welfare by nu third: {[m[f'welfare_unhealthy_nu_{k}'] for k in ['low', 'mid', 'high']]}")
+    assert m["welfare_unhealthy_nu_low"] == pytest.approx(0.6)     # p3, transplanted risky
+    assert np.isnan(m["welfare_unhealthy_nu_mid"])                  # nobody: 0.7 is the upper third
+    assert m["welfare_unhealthy_nu_high"] == pytest.approx(0.0)    # p4 exited, p5 censored
+    assert not any(k.startswith("welfare_healthy_nu") for k in m)  # healthy keep a point mass

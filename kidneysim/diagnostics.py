@@ -21,6 +21,7 @@ import pandas as pd
 from .setting import make_instance
 from .engine import simulate
 import copy
+import dataclasses
 from .config import PatientType
 from .metrics import compare, mean_ci, aggregate
 from .training import evaluate
@@ -87,15 +88,14 @@ def model_gain(params, mechanism, policies, seeds):
 
 def small_group_deviation(params, mechanism, policies, j, rule, seeds, share=0.03):
     """Reference equilibrium test: a small group of patients, identical to type j (same delta
-    and nu), plays `rule`, everybody else keeps their policy. Returns the welfare gain of the
+    and nu, or the same nu distribution when nu is drawn per patient), plays `rule`, everybody else keeps their policy. Returns the welfare gain of the
     group over type j's patients in the same worlds (mean, 95% CI over seeds, n). The group is
     small, so the environment hardly moves (a unilateral deviation), and nothing is modelled:
     the gain is simulated. At an equilibrium no rule gains, e.g. the Bellman best response."""
     share = min(share, params.patient_types[j].share / 2)    # a small type keeps half its patients
     q = copy.deepcopy(params)
     q.patient_types[j].share -= share
-    q.patient_types.append(PatientType("deviant", share, params.patient_types[j].delta,
-                                       params.patient_types[j].nu))
+    q.patient_types.append(dataclasses.replace(params.patient_types[j], name="deviant", share=share, policy=None))
     runs = evaluate(q, mechanism, list(policies) + [rule], seeds)
     name = params.patient_types[j].name
     mean, ci95, n = mean_ci([s["welfare_deviant"] - s[f"welfare_{name}"] for s in runs])

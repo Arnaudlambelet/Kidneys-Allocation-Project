@@ -13,6 +13,7 @@ class PatientType:
     delta: float   # departure rate per year (death or too sick)
     nu: float      # value of a risky kidney (a safe one is worth 1)
     policy: Optional[str] = None   # optional: overrides the default policy for this type
+    nu_spread: float = 0.0         # optional: nu drawn per patient, Uniform(nu - nu_spread, nu + nu_spread)
 
 
 @dataclass
