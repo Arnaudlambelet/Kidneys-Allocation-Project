@@ -20,6 +20,15 @@ Per profile: diagnostics.certify, then
   - cross test (qlearning world, same start): a 3% group of each type plays the frozen network rule.
 Then each agent minus qlearning and minus threshold, same start, same 5 evaluation worlds (paired).
 Output saved in results/nu_per_patient/ (output.save_result). One thread per process.
+
+Seed mode (--train-seeds K): every profile is re-trained with K training seeds (train(seed = 1000
++ 10000 k); k = 0 is the default run) and judged without certify: per seed the regime over the 5
+evaluation worlds, welfare overall and by nu third, and the small group on the pooled best
+response (own offers where the order depends on the type, two states under Pi, when the
+mechanism says so). --agents picks the agents, --mechanism the mechanism (names as in Session A's
+experiments; pi and fcfs_random_* need its mechanisms).
+    python experiments/nu_per_patient.py --level 0 --train-seeds 5 --agents qlearning value_network_shared
+    python experiments/nu_per_patient.py --level 1 --train-seeds 3 --agents threshold --start accept --mechanism pi
 """
 import os
 os.environ.setdefault("OMP_NUM_THREADS", "1")      # other sessions share the machine
@@ -38,7 +47,8 @@ from kidneysim.policies.base import Policy
 from kidneysim.training import train, evaluate
 from kidneysim.output import recorded_output, save_result
 from kidneysim.metrics import compare, mean_ci
-from kidneysim.diagnostics import certify, accept_intervals, probe_grid, acceptance_boundary
+from kidneysim.diagnostics import certify, accept_intervals, probe_grid, acceptance_boundary, environment_batch
+from kidneysim.policies.bellman import best_response
 
 torch.set_num_threads(1)
 AGENTS = {"threshold": ("learned", "learned_selective"), "qlearning": ("qlearning", "qlearning_selective"),
@@ -52,7 +62,15 @@ parser.add_argument("--start", choices=["accept", "refuse", "both"], default="bo
 parser.add_argument("--scale", type=int, default=500, help="patients per year")
 parser.add_argument("--rounds", type=int, default=30, help="most training rounds")
 parser.add_argument("--group-share", type=float, default=0.03, help="size of the small test group")
+parser.add_argument("--train-seeds", type=int, default=0, help="seed mode: K training seeds per profile")
+parser.add_argument("--agents", nargs="+", choices=list(AGENTS), default=list(AGENTS))
+parser.add_argument("--mechanism", default="fcfs", help="fcfs, batch10, oracle, pi, fcfs_random_<f>")
 args = parser.parse_args()
+# mechanism name -> (registry name, parameters set on Params), as in Session A's experiments
+MECHANISM_SETTINGS = {"fcfs": ("fcfs", {}), "batch10": ("batch", {"batch_size": 10}), "oracle": ("oracle", {}),
+                      "pi": ("pi", {})}
+if args.mechanism.startswith("fcfs_random_"):
+    MECHANISM_SETTINGS[args.mechanism] = ("fcfs_then_random", {"fcfs_share": float(args.mechanism[12:])})
 PER_ROUND = 2 if args.scale <= 500 else 1
 ENV_SEEDS = [2000, 2001, 2002, 2003] if args.scale <= 500 else [2000]
 EVAL_SEEDS = [0, 1, 2, 3, 4]
@@ -63,6 +81,9 @@ def make_params():
     if args.spread:
         for t, s in zip(p.patient_types, args.spread):
             t.nu_spread = s
+    p.mechanism, settings = MECHANISM_SETTINGS[args.mechanism]
+    for key, value in settings.items():
+        setattr(p, key, value)
     return p
 
 
@@ -188,7 +209,65 @@ def main():
                 print(f"      {q:28s} {d.loc[q, 'mean']:+.4f} +- {d.loc[q, 'ci95']:.4f}")
 
 
-if __name__ == "__main__":
+def seed_runs():
+    """Seed mode: each profile re-trained with several training seeds, judged per seed."""
+    starts = ["accept", "refuse"] if args.start == "both" else [args.start]
+    p0 = make_params()
+    names = [t.name for t in p0.patient_types]
+    print(f"Level {args.level}, mechanism {args.mechanism}, {args.scale} patients/year, nu per patient: "
+          + ", ".join(f"{t.name} Uniform({t.nu - t.nu_spread:.2f}, {t.nu + t.nu_spread:.2f})" for t in p0.patient_types)
+          + f"; {args.train_seeds} training seeds per profile, {len(EVAL_SEEDS)} evaluation worlds, no explorers")
+    print("Bellman is not nu-aware (one value of waiting per type): the on-path agreement with Bellman is not "
+          "reported for nu-spread runs. Regime over the evaluation worlds: congested / uncongested if more / less "
+          "than half the risky kidneys are discarded in every world, bistable otherwise.")
+    tally = []
+    for agent in args.agents:
+        for start in starts:
+            print(f"\n=== {agent}, start {start} ===")
+            print(f"    {'seed':>5} {'rounds':>6} {'regime':>12} {'risky disc.':>11}   "
+                  + "   ".join(f"{n + ' welfare (low/mid/high nu)':>38s}" for n in names)
+                  + "   " + "   ".join(f"{n + ' small group':>24s}" for n in names))
+            regimes = []
+            for k in range(args.train_seeds):
+                p = make_params()
+                p.policy = AGENTS[agent][0 if start == "accept" else 1]
+                mech, pols = make_mechanism(p), make_policies(p)
+                rounds = len(train(p, mech, pols, rounds=args.rounds, per_round=PER_ROUND, seed=1000 + 10000 * k))
+                runs = evaluate(p, mech, pols, EVAL_SEEDS)
+                discards = np.array([r["discard_risky"] for r in runs])
+                regime = ("congested" if (discards > 0.5).all() else
+                          "uncongested" if (discards <= 0.5).all() else "bistable")
+                regimes.append(regime)
+                m = {key: np.mean([r[key] for r in runs]) for key in runs[0]}
+                batch = environment_batch(p, mech, pols, ENV_SEEDS)
+                options = {"pooled": getattr(mech, "type_blind", True)}
+                if getattr(mech, "excludes_risky_decliners", False):
+                    options["two_states"] = True
+                groups = [small_group(p, mech, pols, j, best_response(batch, j, p, **options), EVAL_SEEDS,
+                                      args.group_share) for j in range(len(names))]
+                welfare = ["{:.3f} ({})".format(m[f"welfare_{n}"], "/".join(f"{m[f'welfare_{n}_nu_{t}']:.3f}" for t in THIRDS))
+                           for n in names]
+                print(f"    {k:>5} {str(rounds) + ('+' if rounds == args.rounds else ''):>6} {regime:>12} "
+                      f"{100 * m['discard_risky']:10.1f}%   " + "   ".join(f"{w:>38s}" for w in welfare)
+                      + "   " + "   ".join(f"{pm(g['all']):>24s}" for g in groups), flush=True)
+            count = {r: regimes.count(r) for r in ["uncongested", "bistable", "congested"]}
+            print(f"    {count['uncongested']} of {args.train_seeds} seeds uncongested, {count['bistable']} bistable, "
+                  f"{count['congested']} congested  (rounds with +: used every round without meeting the stopping rule)")
+            tally.append((agent, start, count))
+    print("\n=== summary: training seeds per regime ===")
+    for agent, start, count in tally:
+        print(f"    {agent:<22} start {start:<7} uncongested {count['uncongested']}, bistable {count['bistable']}, "
+              f"congested {count['congested']}")
+
+
+if __name__ == "__main__" and args.train_seeds:
+    tag = f"_spread{args.spread[0]:g}_{args.spread[1]:g}" if args.spread else ""
+    name = (f"seeds_level{args.level}{tag}_{args.mechanism}_" + "_".join(args.agents)
+            + (f"_{args.start}" if args.start != "both" else ""))
+    with recorded_output() as out:
+        seed_runs()
+    save_result(name, out.text())
+elif __name__ == "__main__":
     tag = f"_spread{args.spread[0]:g}_{args.spread[1]:g}" if args.spread else ""
     name = f"level{args.level}{tag}" + (f"_{args.start}" if args.start != "both" else "") + \
            (f"_scale{args.scale}" if args.scale != 500 else "")
