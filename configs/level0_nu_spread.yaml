@@ -1,0 +1,6 @@
+# Level 0 (AJQ Example 1) with nu drawn per patient: nu ~ Uniform(nu - nu_spread, nu + nu_spread),
+# the type's mean nu unchanged. Default spreads 0.2 (healthy 0.2-0.6, unhealthy 0.4-0.8); the
+# experiment (experiments/nu_per_patient.py --spread healthy unhealthy) also runs 0.3 / 0.4. [ours]
+patient_types:
+  - {name: healthy,   share: 0.5, delta: 0.15, nu: 0.4, nu_spread: 0.2}
+  - {name: unhealthy, share: 0.5, delta: 0.50, nu: 0.6, nu_spread: 0.2}

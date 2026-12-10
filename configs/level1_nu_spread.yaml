@@ -1,0 +1,6 @@
+# Level 1 (deterioration, as level1.yaml) with nu drawn per patient, as level0_nu_spread.yaml. [ours]
+eta: 0.002
+policy: learned
+patient_types:
+  - {name: healthy,   share: 0.5, delta: 0.15, nu: 0.4, nu_spread: 0.2}
+  - {name: unhealthy, share: 0.5, delta: 0.50, nu: 0.6, nu_spread: 0.2}
