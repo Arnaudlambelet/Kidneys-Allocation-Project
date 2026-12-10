@@ -27,6 +27,7 @@ Measure names (<o> = safe / risky, <t> = patient type name):
   rounds_<o>_{mean,median,q10,q90}, cit_<o>_{...}  over transplanted kidneys
   rounds_<t>_<o>, kappa_<o>, cit_all               means over transplanted kidneys
                                                  (declines before acceptance, quality, CIT)
+  cit_transplanted_{mean,median,q10,q90}         CIT of every transplanted kidney (both organs)
   n_patients_<t>, n_transplanted_<t>, n_exited_<t>, n_censored_<t>   after the warm-up
   share_transplanted_<t>, welfare_<t>, n_settled_<t>, n_censored_settled_<t>
   welfare_all                                    settled patients of every type
@@ -90,6 +91,7 @@ def summarize(tables, params, settle=10.0):
         for t in types:
             out[f"rounds_{t}_{o}"] = mean_or_nan(used.rounds.values[(organ == o) & (rec_type == t)])
     out["cit_all"] = mean_or_nan(used.cit_hours.values)
+    add_distribution(out, "cit_transplanted", used.cit_hours.values)
 
     # patients arriving after the warm-up; shares and welfare on settled ones only
     late = pat[pat.arrival > params.warmup]

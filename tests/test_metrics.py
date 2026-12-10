@@ -158,5 +158,8 @@ def test_measures_used_by_the_sweep():
     assert m["kappa_safe"] == pytest.approx(0.95)           # k0, k1
     assert m["kappa_risky"] == pytest.approx(0.75)          # k2, k3 (k4, k5 not transplanted)
     assert m["cit_all"] == pytest.approx((10 + 11 + 12 + 10.5) / 4)
+    assert m["cit_transplanted_mean"] == pytest.approx(m["cit_all"])
+    assert m["cit_transplanted_median"] == pytest.approx(10.75)   # 10, 10.5, 11, 12
+    assert m["cit_transplanted_q90"] == pytest.approx(11.7)
     assert m["risky_to_healthy"] == pytest.approx(1 / 4)    # k2 out of k2..k5
     assert m["risky_to_unhealthy"] == pytest.approx(1 / 4)  # k3
