@@ -37,6 +37,11 @@ screening_explore: 0.05  # [ours] oracle / predictor, training only: share of ki
 fcfs_share: 1.0        # [ours] fcfs_then_random: the first fcfs_share * expiry_rounds patients in FCFS
                        #        order, the rest in random order (1 = FCFS, 0 = random order)
 random_batch_size: 1   # [ours] fcfs_then_random: patients asked per round in the random part (L)
+kidney_rate_sd: 0.0    # [ours] yearly kidney supply: rate of year y = lambda * F_y, F_y log-normal with
+                       #        mean exactly 1 (log mean -sd^2 / 2) and this sd of the log; 0 = constant rates
+kidney_rate_mode: independent  # [ours] independent: safe and risky get separate factors; mix: the total
+                       #        lambda_s + lambda_r is fixed and only the risky share varies
+kidney_rate_ar: 0.0    # [ours] AR(1) correlation of the yearly factors between consecutive years
 policy: accept_all     # [ours] default rule of the patients (overridden by level files)
 explorers: 0.0         # [ours] share of each learning type's patients who, during training, follow
                        #        the rule until their type's usual acceptance wait, then accept only fresh

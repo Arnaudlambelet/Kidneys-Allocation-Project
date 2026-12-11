@@ -108,7 +108,8 @@ def save_result(name, text, script=None, table=None):
         stamp = header.get("date", "unknown").replace(":", "-").replace(" ", "_")
         archive = Path("results") / "archive"
         archive.mkdir(parents=True, exist_ok=True)
-        old = f"{script}_{name}_{stamp}_{header.get('commit', 'unknown')}"   # names may contain dots
+        # names may contain dots; a script with a folder (out/years) gives one flat archive name
+        old = f"{script}_{name}_{stamp}_{header.get('commit', 'unknown')}".replace("/", "_")
         path.rename(archive / (old + ".txt"))
         csv = path.parent / f"{name}.csv"
         if csv.exists():

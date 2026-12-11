@@ -37,6 +37,11 @@ kidney), --train-seed (default 1000; the evaluation worlds are always seeds 0-4,
 accept iff value + N(0, sigma^2) >= value of waiting, in training and evaluation, for threshold, qlearning,
 value_network and the best response of the certification; the bandit ignores it; agreement compares the
 noise-free rules).
+Yearly kidney supply (--kidney-rate-sd, default 0 = constant rates; --kidney-rate-mode independent / mix;
+--kidney-rate-ar): one log-normal factor per calendar year with mean 1, see base.yaml; in the name as
+_supply<sd>[_mix][_ar<ar>]. Every cell also saves its measures per calendar year and evaluation world
+(supply factors, list size, risky and safe discards, T_safe, welfare of the patients arriving that year) in
+results/<out>/years/<cell>.csv.
 Light certification on 5 evaluation worlds: the outcomes, the regime per world, and per type the gain of
 a 3% group playing the pooled Bellman best response (own offers where the order depends on the type; two
 states under Pi; the group is a copy of the type, its nu spread included), the gain when the WHOLE type
@@ -99,6 +104,9 @@ parser.add_argument("--delta-unhealthy", type=float, default=None)
 parser.add_argument("--nu-unhealthy", type=float, default=None)
 parser.add_argument("--nu-spread", type=float, default=None, help="both types")
 parser.add_argument("--scale", type=float, default=None, help="patients per year")
+parser.add_argument("--kidney-rate-sd", type=float, default=0.0, help="sd of the log of the yearly supply factor")
+parser.add_argument("--kidney-rate-mode", choices=["independent", "mix"], default="independent")
+parser.add_argument("--kidney-rate-ar", type=float, default=0.0, help="AR(1) correlation between years")
 parser.add_argument("--agent", choices=list(AGENTS), default="threshold")
 parser.add_argument("--train-seed", type=int, default=1000)
 parser.add_argument("--explorers", type=float, default=None)
@@ -144,6 +152,12 @@ CELL = (f"{EXPIRY}_eta{args.eta_paper:g}_{LABEL}" + ("_refuse" if args.start == 
         + ("" if args.agent == "threshold" else f"_{args.agent}")
         + "".join(f"_{TRAINING_SHORT[k]}{v:g}" if isinstance(v, (int, float)) else f"_{v}"
                   for k, v in TRAINING.items() if v != TRAINING_DEFAULTS[k]))
+SUPPLY = {"kidney_rate_sd": args.kidney_rate_sd, "kidney_rate_mode": args.kidney_rate_mode,
+          "kidney_rate_ar": args.kidney_rate_ar}
+SUPPLY_DEFAULTS = {"kidney_rate_sd": 0.0, "kidney_rate_mode": "independent", "kidney_rate_ar": 0.0}
+if args.kidney_rate_sd > 0:
+    CELL += (f"_supply{args.kidney_rate_sd:g}" + ("_mix" if args.kidney_rate_mode == "mix" else "")
+             + (f"_ar{args.kidney_rate_ar:g}" if args.kidney_rate_ar else ""))
 OUT = Path("results") / args.out
 
 
@@ -171,7 +185,7 @@ def make_params():
         level.update({"expiry_rounds": int(round(args.eps * lambda_p)), "eta": args.eta_paper / lambda_p})
     level.update({"mechanism": name, "policy": AGENTS[args.agent][0 if args.start == "accept" else 1],
                   "explorers": EXPLORERS, "decision_noise": args.decision_noise, "bandit_algorithm": args.bandit_algorithm,
-                  "bandit_learning_rate": TRAINING["bandit_learning_rate"]})
+                  "bandit_learning_rate": TRAINING["bandit_learning_rate"], **SUPPLY})
     if hours_per_round is not None:
         level["cit_per_round_by_mechanism"] = {name: hours_per_round}
     if "sr" in CHANGED or "risky_share" in CHANGED:
@@ -226,7 +240,8 @@ def run_cell():
     print(f"{args.agent}, start {args.start}, training seed {args.train_seed}, explorers {EXPLORERS:g}, "
           f"{args.per_round} worlds per round: {'stopped after' if converged else 'did not converge within'} "
           f"{len(history)} rounds" + ("  (biased targets under this mechanism)" if biased else ""))
-    summaries = evaluate(p, mech, pols, EVAL_SEEDS)
+    years = []
+    summaries = evaluate(p, mech, pols, EVAL_SEEDS, yearly=years)
     o = aggregate(summaries)["mean"].to_dict()
     discards = [run["discard_risky"] for run in summaries]
     congested = np.array(discards) > 0.5
@@ -239,7 +254,7 @@ def run_cell():
           f"{o['kappa_risky']:.3f}  welfare healthy {o['welfare_healthy']:.3f}, unhealthy {o['welfare_unhealthy']:.3f}")
 
     row = {"cell": CELL, "cit_max": args.cit_max, "eps": args.eps, "eta_paper": args.eta_paper, "mechanism": LABEL,
-           "agent": args.agent, "start": args.start, **SETTING, **TRAINING, "biased_targets": biased,
+           "agent": args.agent, "start": args.start, **SETTING, **SUPPLY, **TRAINING, "biased_targets": biased,
            "hours_per_round": p.cit_per_round, "expiry_rounds": p.expiry_rounds, "eta_per_round": p.eta,
            "rounds": len(history), "converged": converged, "regime": regime,
            "discards_per_world": " ".join(f"{x:.2f}" for x in discards)}
@@ -268,10 +283,22 @@ def run_cell():
             row[f"boundary_safe_{t.name}_{w:g}"], row[f"boundary_risky_{t.name}_{w:g}"] = s, r
     row["seconds"] = round(time.time() - started)
     print(f"wall time {row['seconds']} s")
-    return row
+    return row, pd.concat(years, ignore_index=True)
 
 
-SETTING_COLUMNS = ["expiry_in", "agent", "start"] + list(DEFAULTS) + [k for k in TRAINING if k != "train_seed"]
+def years_text(years, p):
+    """Mean over the evaluation worlds per calendar year, and the worst year of each world after the warm-up."""
+    mean = years.groupby("year").mean(numeric_only=True).drop(columns="seed")
+    late = years[years.year >= p.warmup]
+    worst = late.loc[late.groupby("seed")["factor_risky"].idxmin(), ["seed", "year", "factor_safe", "factor_risky",
+                                                                     "discard_risky", "list_size"]]
+    return ("Mean over the evaluation worlds, per calendar year (welfare: patients arriving that year):\n"
+            + mean.round(3).to_string() + "\n\nYear of fewest risky kidneys in each world, after the warm-up:\n"
+            + worst.round(3).to_string(index=False) + "\n")
+
+
+SETTING_COLUMNS = (["expiry_in", "agent", "start"] + list(DEFAULTS) + list(SUPPLY)
+                   + [k for k in TRAINING if k != "train_seed"])
 
 
 def summary():
@@ -280,7 +307,7 @@ def summary():
                     if not Path(f).stem.startswith(args.summary_name)})
     t = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
     # cells saved before an option existed: its default
-    old = {"start": "accept", "agent": "threshold", **DEFAULTS, **TRAINING_DEFAULTS, "explorers": np.nan}
+    old = {"start": "accept", "agent": "threshold", **DEFAULTS, **SUPPLY_DEFAULTS, **TRAINING_DEFAULTS, "explorers": np.nan}
     for column, value in old.items():
         t[column] = t[column] if column in t else value
     for column in ("recipient_rank_mean", "share_lottery", "whole_type_pooled_unhealthy",
@@ -377,5 +404,8 @@ elif __name__ == "__main__":
         print(f"{CELL}: already done ({OUT / CELL}.csv), skipped")
         sys.exit()
     with recorded_output() as out:
-        row = run_cell()
+        row, years = run_cell()
+    # the yearly table first: a cell counts as done once its main CSV exists
+    save_result(CELL, years_text(years, load_config(str(OUT / "configs" / f"{CELL}.yaml"))),
+                script=f"{args.out}/years", table=years)
     save_result(CELL, out.text(), script=args.out, table=pd.DataFrame([row]))
