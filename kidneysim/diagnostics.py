@@ -70,8 +70,10 @@ def initial_values(batch, j, params, mechanism):
 
 def model_gain(params, mechanism, policies, seeds):
     """Gain of a single patient who deviates to the best response, per type: V*(0) - V^pi(0),
-    estimated on each seed's world, then paired over seeds (metrics.compare).
-    Rows value_<type>. It is >= 0 by construction (the best response is best on its own data).
+    estimated on each seed's world, then paired over seeds (metrics.compare). Own offers only and
+    optimistic: V* is a maximum over noisy estimates, so it is >= V^pi by construction (+0.01 measured
+    at AJQ's equilibrium 2 where simulation shows no gain). Kept for the per-profile printout; the
+    headline equilibrium test is small_group_deviation. Rows value_<type>.
     Blind spot: it only sees the offers of the type's own patients, so it cannot value waits
     the type never reaches. At level 1 it reports no gain while waiting for a fresh safe
     kidney gains +0.15 (small_group_deviation is the reference test)."""
@@ -153,6 +155,17 @@ def agreement(policy_a, policy_b, grid, weights=None):
     return out
 
 
+def decision_agreement(policy, best, grid, weights):
+    """On-path agreement restricted to the situations where the decision is not trivial: the risky
+    offers of the grid (a fresh safe kidney is accepted by every rule here), weighted by how often the
+    type meets them (weights from path_weights). With best = the pooled best response (offers of every
+    type, valid when the order ignores the type) this sees the waits the type's own patients rarely
+    reach, where the own-offer agreement is blind. NaN when no risky offer is on the path."""
+    risky = grid["risky"]
+    sub = {f: v[risky] for f, v in grid.items()}
+    return agreement(policy, best, sub, weights[risky])["on_path"]
+
+
 def compare_values(V_a, V_b, bin_width=0.05, waits=(0, 0.25, 0.5, 1, 1.5, 2, 3), upto=2.0):
     """Table of V_a(t), V_b(t) and V_b - V_a at a few waits, and the mean absolute
     difference over the bins of [0, upto) years."""
@@ -229,7 +242,8 @@ def certify(params, mechanism, policies, env_seeds, eval_seeds, group_share=0.03
                  the type's own offers): V^pi(0) and V*(0) from the type's own offers, one-patient gain
                  (model_gain), whole-type gain (deviation_test), small group playing the best
                  response from its own offers and the pooled one (the reference test), agreement
-                 with the own-offer best response (uniform and on-path), and the rules of the
+                 with the own-offer best response (uniform and on-path), on-path agreement with the
+                 pooled best response on the risky offers (decision_agreement), and the rules of the
                  policy, of the own-offer and of the pooled best response (risky kidneys accepted:
                  waits at level 0, d-boundaries at `waits` with deterioration)."""
     summaries = evaluate(params, mechanism, policies, eval_seeds)
@@ -253,6 +267,7 @@ def certify(params, mechanism, policies, env_seeds, eval_seeds, group_share=0.03
         grid = probe_grid(params, j, d=d)
         weights, _ = path_weights(data, grid)
         agree = agreement(policies[j], own, grid, weights)
+        agree_pooled = decision_agreement(policies[j], pooled, grid, weights)
         value_policy, value_best = initial_values(batch, j, params, mechanism)
         rows.append({
             "type": t.name,
@@ -263,6 +278,7 @@ def certify(params, mechanism, policies, env_seeds, eval_seeds, group_share=0.03
             "group_own": small_group_deviation(params, mechanism, policies, j, own, eval_seeds, group_share),
             "group_pooled": small_group_deviation(params, mechanism, policies, j, pooled, eval_seeds, group_share),
             "agree_uniform": agree["uniform"], "agree_on_path": agree["on_path"],
+            "agree_pooled_on_path": agree_pooled,
             "rule": rule(policies[j], j), "own_rule": rule(own, j), "pooled_rule": rule(pooled, j),
             "own": own, "pooled": pooled})
     return summaries, outcomes, rows

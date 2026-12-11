@@ -42,7 +42,7 @@ SCALE, HORIZON, WARMUP, ROUNDS = 200, 35.0, 20.0, 8
 EVAL = [0, 1]
 # name -> (registry name, parameters)
 MECHANISMS = {"fcfs": ("fcfs", {}), "batch10": ("batch", {"batch_size": 10}), "oracle": ("oracle", {}),
-              "predictor": ("predictor", {}), "pi": ("pi", {}), "fcfs_random_0": ("fcfs_then_random", {"fcfs_share": 0.0}),
+              "predictor": ("predictor", {}), "pi": ("pi", {}), "pi_literal": ("pi_literal", {}), "fcfs_random_0": ("fcfs_then_random", {"fcfs_share": 0.0}),
               "fcfs_first_10": ("fcfs_then_random", {"fcfs_share": None})}
 
 

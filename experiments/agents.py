@@ -61,7 +61,7 @@ OUTCOMES = ["wait_safe", "wait_risky", "discard_risky", "kappa_risky", "welfare_
 # mechanism name -> (registry name, parameters set on Params, factor on expiry_rounds)
 MECHANISMS = {"fcfs": ("fcfs", {}, 1), "batch5": ("batch", {"batch_size": 5}, 1),
               "batch10": ("batch", {"batch_size": 10}, 1), "oracle": ("oracle", {}, 1),
-              "predictor": ("predictor", {}, 1), "pi": ("pi", {}, 1), "fcfs_eps10": ("fcfs", {}, 10)}
+              "predictor": ("predictor", {}, 1), "pi": ("pi", {}, 1), "pi_literal": ("pi_literal", {}, 1), "fcfs_eps10": ("fcfs", {}, 10)}
 MECHANISMS.update({f"fcfs_random_{f:g}": ("fcfs_then_random", {"fcfs_share": f}, 1)
                    for f in (0.0, 0.05, 0.1, 0.25, 0.5)})
 
@@ -156,13 +156,16 @@ def show(p, mech, pols, outcomes, rows, theory=None):
           + (f"  kappa of risky {o['kappa_risky']:.3f}" if p.eta > 0 else "") +
           f"  welfare healthy {o['welfare_healthy']:.3f}, unhealthy {o['welfare_unhealthy']:.3f}"
           + (f"  (fluid theory {theory['welfare_healthy']:.3f} / {theory['welfare_unhealthy']:.3f})" if theory else ""))
-    print(f"    {'type':<10}{'V^pi(0)':>8}{'V*(0)':>8}{'gain, one patient':>20}{'gain, whole type':>20}"
-          f"{'small group, own BR':>22}{'small group, pooled BR':>25}{'agree':>8}{'on-path':>9}")
+    print(f"    {'type':<10}{'V^pi(0)':>8}{'V*(0)':>8}{'one patient (own)':>20}{'gain, whole type':>20}"
+          f"{'small group, own BR':>22}{'small group, pooled BR':>25}{'agree':>8}{'on-path':>9}{'pooled':>8}")
     pm = lambda g: f"{g['mean']:+.4f} +- {g['ci95']:.4f}"
     for r in rows:
         print(f"    {r['type']:<10}{r['value_policy']:>8.3f}{r['value_best']:>8.3f}{pm(r['one_patient']):>20}"
               f"{pm(r['whole_type']):>20}{pm(r['group_own']):>22}{pm(r['group_pooled']):>25}"
-              f"{r['agree_uniform']:>8.1%}{r['agree_on_path']:>9.1%}")
+              f"{r['agree_uniform']:>8.1%}{r['agree_on_path']:>9.1%}{r['agree_pooled_on_path']:>8.1%}")
+    print("    one patient (own): Bellman on the type's own offers, optimistic (V* >= V^pi by construction); "
+          "agree / on-path: own-offer best response; pooled: on-path agreement with the pooled best response on "
+          "risky offers")
     what = "risky kidneys accepted" if p.eta == 0 else "most declined risky kidney accepted at waits 0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.5"
     for r in rows:
         print(f"    {r['type']:<10}{what}: rule {r['rule']}; own-offer best response {r['own_rule']}; "
@@ -208,9 +211,10 @@ def csv_row(agent, start, explorers, rounds, converged, biased, outcomes, rows):
     row.update({q: outcomes[q] for q in OUTCOMES + ["discard_all", "cit_all"]})
     for r in rows:
         t = r["type"]
-        for key in ("one_patient", "whole_type", "group_own", "group_pooled"):
+        for key in ("whole_type", "group_own", "group_pooled"):
             row[f"{key}_{t}"], row[f"{key}_{t}_ci95"] = r[key]["mean"], r[key]["ci95"]
         row[f"agree_on_path_{t}"], row[f"rule_{t}"] = r["agree_on_path"], str(r["rule"])
+        row[f"agree_pooled_on_path_{t}"] = r["agree_pooled_on_path"]
         row[f"pooled_rule_{t}"] = str(r["pooled_rule"])
     return row
 
@@ -223,15 +227,20 @@ def summary(patterns):
     print("small group: gain of a 3% group on the pooled Bellman best response (own offers where the order "
           "depends on the type), healthy / unhealthy; * = biased targets (qlearning, bandit under Pi or screening)")
     print(f"\n{'mechanism':<18}{'agent':<10}{'start':<7}{'rounds':>7}  {'regime':<12}{'T_safe':>7}{'T_risky':>8}"
-          f"{'risky disc.':>12}{'kappa':>7}{'CIT h':>7}{'welfare':>16}{'small group':>18}{'on-path':>12}")
+          f"{'risky disc.':>12}{'kappa':>7}{'CIT h':>7}{'welfare':>16}{'small group':>18}{'whole type':>18}"
+          f"{'on-path own':>14}{'pooled (u)':>11}")
     for _, r in t.iterrows():
         rounds = f"{r['rounds']}{'' if r['converged'] else '+'}"
         print(f"{r['mechanism']:<18}{r['agent'] + ('*' if r['biased_targets'] else ''):<10}{r['start']:<7}{rounds:>7}  "
               f"{r['regime']:<12}{r['wait_safe']:>7.3f}{r['wait_risky']:>8.3f}{100 * r['discard_risky']:>11.1f}%"
               f"{r['kappa_risky']:>7.3f}{r['cit_all']:>7.1f}{r['welfare_healthy']:>8.3f} / {r['welfare_unhealthy']:.3f}"
               f"{r['group_pooled_healthy']:>+9.3f} / {r['group_pooled_unhealthy']:+.3f}"
-              f"{r['agree_on_path_healthy']:>6.0%} / {r['agree_on_path_unhealthy']:.0%}")
-    print("rounds with + : used every round without meeting the stopping rule")
+              f"{r['whole_type_healthy']:>+9.3f} / {r['whole_type_unhealthy']:+.3f}"
+              f"{r['agree_on_path_healthy']:>8.0%} / {r['agree_on_path_unhealthy']:.0%}"
+              f"{r.get('agree_pooled_on_path_unhealthy', np.nan):>10.0%}")
+    print("rounds with + : used every round without meeting the stopping rule; whole type: gain when every patient "
+          "of the type switches to the own-offer best response; pooled (u): on-path agreement of the unhealthy with "
+          "the pooled best response on risky offers")
     return t
 
 
@@ -278,16 +287,19 @@ def main():
                 results[(agent, start, explorers)] = summaries
                 table.append((agent, start, f"{100 * explorers:.0f}%", rounds, outcomes, rows))
 
-    print("\n=== summary (gains: healthy / unhealthy; small group on the pooled Bellman best response) ===")
+    print("\n=== summary (gains: healthy / unhealthy; whole type: the type switches to the own-offer best response; "
+          "small group on the pooled Bellman best response; on-path: own-offer agreement; pooled: agreement with the "
+          "pooled best response on risky offers) ===")
     print(f"{'profile':<30}{'start':<8}{'expl.':<7}{'rounds':>6}  {'regime':<12}{'T_safe':>7}{'T_risky':>8}"
-          f"{'risky disc.':>12}{'welfare':>15}{'one patient':>18}{'small group':>18}{'on-path':>14}")
+          f"{'risky disc.':>12}{'welfare':>15}{'whole type':>18}{'small group':>18}{'on-path':>14}{'pooled':>14}")
     for name, start, expl, rounds, o, rows in table:
-        one = " / ".join(f"{r['one_patient']['mean']:+.3f}" for r in rows)
+        one = " / ".join(f"{r['whole_type']['mean']:+.3f}" for r in rows)
+        pooled = " / ".join(f"{r['agree_pooled_on_path']:.0%}" for r in rows)
         group = " / ".join(f"{r['group_pooled']['mean']:+.3f}" for r in rows)
         path = " / ".join(f"{r['agree_on_path']:.0%}" for r in rows)
         print(f"{name:<30}{start:<8}{expl:<7}{str(rounds):>6}  {o['regime']:<12}{o['wait_safe']:>7.3f}"
               f"{o['wait_risky']:>8.3f}{100 * o['discard_risky']:>11.1f}%"
-              f"{o['welfare_healthy']:>8.3f} / {o['welfare_unhealthy']:.3f}{one:>18}{group:>18}{path:>14}")
+              f"{o['welfare_healthy']:>8.3f} / {o['welfare_unhealthy']:.3f}{one:>18}{group:>18}{path:>14}{pooled:>14}")
 
     pairs = [(key, ("threshold", key[1], key[2])) for key in results if key[0] != "threshold"]
     pairs = [(key, base if base in results else ("threshold", key[1], 0.0)) for key, base in pairs]

@@ -36,7 +36,9 @@ kidney), --train-seed (default 1000; the evaluation worlds are always seeds 0-4,
 --rounds (most training rounds, 30), --bandit-learning-rate, --bandit-algorithm.
 Light certification on 5 evaluation worlds: the outcomes, the regime per world, and per type the gain of
 a 3% group playing the pooled Bellman best response (own offers where the order depends on the type; two
-states under Pi; the group is a copy of the type, its nu spread included). Qlearning, the bandit and the
+states under Pi; the group is a copy of the type, its nu spread included), the gain when the WHOLE type
+switches to that rule (deviation_test; it also moves the environment), and the on-path agreement of the
+learned rule with that best response on risky offers (diagnostics.decision_agreement). Qlearning, the bandit and the
 value network assume that a patient's offers do not depend on her own declines: under oracle and Pi their
 targets are biased (column biased_targets). The learned acceptance boundary is the CIT (hours) of the
 most declined kidney accepted at a few waits.
@@ -61,13 +63,13 @@ from kidneysim.output import recorded_output, save_result
 from kidneysim.metrics import aggregate
 from kidneysim.training import evaluate
 from kidneysim.diagnostics import (environment_batch, small_group_deviation, probe_grid,
-                                   acceptance_boundary)
-from kidneysim.policies.bellman import best_response
+                                   acceptance_boundary, deviation_test, path_weights, decision_agreement)
+from kidneysim.policies.bellman import best_response, offer_data
 
 # name -> (registry name, parameters, hours per round of this mechanism or None for the default c)
 MECHANISMS = {"fcfs": ("fcfs", {}, None), "batch10": ("batch", {"batch_size": 10}, None),
               "batch10_2h": ("batch", {"batch_size": 10}, 2.0), "oracle": ("oracle", {}, None),
-              "pi": ("pi", {}, None), "fcfs_random_0": ("fcfs_then_random", {"fcfs_share": 0.0}, None),
+              "pi": ("pi", {}, None), "pi_literal": ("pi_literal", {}, None), "fcfs_random_0": ("fcfs_then_random", {"fcfs_share": 0.0}, None),
               "fcfs_random_0.1": ("fcfs_then_random", {"fcfs_share": 0.1}, None)}
 # agent -> (policy from "accept every risky kidney", policy from "refuse every risky kidney")
 AGENTS = {"threshold": ("learned", "learned_selective"), "qlearning": ("qlearning", "qlearning_selective"),
@@ -245,10 +247,17 @@ def run_cell():
     for j, t in enumerate(p.patient_types):
         pooled = best_response(batch, j, p, pooled=mech.type_blind, two_states=mech.excludes_risky_decliners)
         g = small_group_deviation(p, mech, pols, j, pooled, EVAL_SEEDS)
+        # the whole type switches to the same rule (this also moves the environment)
+        whole = deviation_test(p, mech, pols, j, pooled, EVAL_SEEDS).loc[f"welfare_{t.name}"]
+        grid = probe_grid(p, j, d=np.arange(0, p.expiry_rounds + 1, 2))
+        agree = decision_agreement(pols[j], pooled, grid, path_weights(offer_data(batch, j, p), grid)[0])
         safe, risky = boundary_hours(pols[j], p, j)
         text = lambda hours: "[" + ", ".join("-" if np.isnan(h) else f"{h:g}" for h in hours) + "]"
-        print(f"{t.name:<10}{g['mean']:>+15.4f} +- {g['ci95']:.4f}   safe {text(safe)}  risky {text(risky)}")
-        row.update({f"group_pooled_{t.name}": g["mean"], f"group_pooled_{t.name}_ci95": g["ci95"]})
+        print(f"{t.name:<10}{g['mean']:>+15.4f} +- {g['ci95']:.4f}   whole type {whole['mean']:+.4f} +- "
+              f"{whole['ci95']:.4f}   pooled agreement {agree:.1%}   safe {text(safe)}  risky {text(risky)}")
+        row.update({f"group_pooled_{t.name}": g["mean"], f"group_pooled_{t.name}_ci95": g["ci95"],
+                    f"whole_type_pooled_{t.name}": whole["mean"], f"whole_type_pooled_{t.name}_ci95": whole["ci95"],
+                    f"agree_pooled_on_path_{t.name}": agree})
         for w, s, r in zip(WAITS, safe, risky):
             row[f"boundary_safe_{t.name}_{w:g}"], row[f"boundary_risky_{t.name}_{w:g}"] = s, r
     row["seconds"] = round(time.time() - started)
@@ -268,7 +277,8 @@ def summary():
     old = {"start": "accept", "agent": "threshold", **DEFAULTS, **TRAINING_DEFAULTS, "explorers": np.nan}
     for column, value in old.items():
         t[column] = t[column] if column in t else value
-    for column in ("recipient_rank_mean", "share_lottery"):     # measures added later
+    for column in ("recipient_rank_mean", "share_lottery", "whole_type_pooled_unhealthy",
+                   "agree_pooled_on_path_unhealthy"):          # measures added later
         t[column] = t[column] if column in t else np.nan
     t = t.fillna({k: v for k, v in old.items() if k != "explorers"})
     order = {m: i for i, m in enumerate(list(MECHANISMS) + ["fcfs_first_10", "fcfs_first_25"])}
@@ -286,7 +296,8 @@ def summary():
     print("CIT: transplanted kidneys (mean / median / 90th percentile, hours). small group: gain of a 3% group on the "
           "pooled best response, healthy / unhealthy (95% CI half-width of the unhealthy). boundary: CIT (h) of the most "
           f"declined risky kidney the unhealthy accept at waits {WAITS} (- = refuse even a fresh one); healthy "
-          "boundaries are in the CSV.")
+          "boundaries are in the CSV. whole type: unhealthy gain when the whole type switches to the pooled best "
+          "response; agree: on-path agreement of the unhealthy's rule with it on risky offers.")
     for key, block in t.groupby(groups, sort=False):
         print(f"\n=== " + ", ".join(f"{k} {v:g}" if isinstance(v, float) else f"{k} {v}" for k, v in zip(groups, key))
               + f" ({len(block)} cells) ===")
@@ -308,27 +319,31 @@ def by_setting(t):
                 welfare_all=("welfare_all", "mean"), discard_risky=("discard_risky", "mean"),
                 cit_mean=("cit_transplanted_mean", "mean"), group_unhealthy=("group_pooled_unhealthy", "mean"),
                 group_unhealthy_max=("group_pooled_unhealthy", "max"), seconds=("seconds", "mean"),
-                rank=("recipient_rank_mean", "mean"), share_lottery=("share_lottery", "mean")).reset_index()
+                rank=("recipient_rank_mean", "mean"), share_lottery=("share_lottery", "mean"),
+                whole_unhealthy=("whole_type_pooled_unhealthy", "mean"),
+                agree_pooled_unhealthy=("agree_pooled_on_path_unhealthy", "mean")).reset_index()
     print(f"\nMean over training seeds ({len(out)} settings). seeds: training seeds; conv / unc: how many converged / "
           f"ended uncongested; welfare unhealthy with [min, max] over seeds; small group: mean unhealthy gain (max).")
     for key, block in out.groupby(SETTING_COLUMNS, sort=False):
         print(f"\n=== " + ", ".join(f"{k} {v:g}" if isinstance(v, float) else f"{k} {v}"
                                    for k, v in zip(SETTING_COLUMNS, key)) + " ===")
         print(f"{'expiry':>7}{'eta':>5}  {'mechanism':<16}{'seeds':>6}{'conv':>5}{'unc':>4}{'welfare h / u [min, max]':>34}"
-              f"{'risky disc':>11}{'CIT':>6}{'rank':>6}{'small group (max)':>19}{'s/cell':>7}")
+              f"{'risky disc':>11}{'CIT':>6}{'rank':>6}{'small group (max)':>19}{'whole type':>11}{'agree':>7}{'s/cell':>7}")
         for _, r in block.iterrows():
             expiry = f"{r['cit_max']:g} h" if r["eps"] < 0 else f"{r['eps']:g}"
             print(f"{expiry:>7}{r['eta_paper']:>5g}  {r['mechanism']:<16}{r['seeds']:>6}{r['converged']:>5}{r['uncongested']:>4}"
                   f"{r['welfare_healthy']:>9.3f} / {r['welfare_unhealthy']:.3f} [{r['welfare_unhealthy_min']:.3f}, "
                   f"{r['welfare_unhealthy_max']:.3f}]{100 * r['discard_risky']:>10.1f}%{r['cit_mean']:>6.0f}{r['rank']:>6.1f}"
-                  f"{r['group_unhealthy']:>+10.3f} ({r['group_unhealthy_max']:+.3f}){r['seconds']:>7.0f}")
+                  f"{r['group_unhealthy']:>+10.3f} ({r['group_unhealthy_max']:+.3f}){r['whole_unhealthy']:>+11.3f}"
+                  f"{r['agree_pooled_unhealthy']:>7.0%}{r['seconds']:>7.0f}")
     return out
 
 
 def print_block(t):
     """The rows of one start and sensitivity setting."""
     print(f"{'expiry':>7}{'eta':>5}  {'mechanism':<16}{'seed':>6}{'rnds':>5} {'regime':<12}{'CIT mean/med/q90':>18}"
-          f"{'T_safe':>7}{'T_risky':>8}{'risky disc':>11}{'welfare':>15}{'rank':>6}{'small group':>22}  unhealthy boundary")
+          f"{'T_safe':>7}{'T_risky':>8}{'risky disc':>11}{'welfare':>15}{'rank':>6}{'small group':>22}{'whole type':>11}"
+          f"{'agree':>7}  unhealthy boundary")
     for _, r in t.iterrows():
         rounds = f"{r['rounds']}{'' if r['converged'] else '+'}"
         cit = f"{r['cit_transplanted_mean']:.0f}/{r['cit_transplanted_median']:.0f}/{r['cit_transplanted_q90']:.0f}"
@@ -340,7 +355,8 @@ def print_block(t):
               f"{r['wait_safe']:>7.2f}{r['wait_risky']:>8.2f}{100 * r['discard_risky']:>10.1f}%"
               f"{r['welfare_healthy']:>8.3f} / {r['welfare_unhealthy']:.3f}{r.get('recipient_rank_mean', np.nan):>6.1f}"
               f"{r['group_pooled_healthy']:>+8.3f} / {r['group_pooled_unhealthy']:+.3f} +- "
-              f"{r['group_pooled_unhealthy_ci95']:.3f}  {bound}")
+              f"{r['group_pooled_unhealthy_ci95']:.3f}{r.get('whole_type_pooled_unhealthy', np.nan):>+11.3f}"
+              f"{r.get('agree_pooled_on_path_unhealthy', np.nan):>7.0%}  {bound}")
 
 
 if __name__ == "__main__" and args.summary:

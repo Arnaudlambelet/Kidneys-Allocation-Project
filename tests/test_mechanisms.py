@@ -213,3 +213,41 @@ def test_random_part_in_rounds_of_L():
     assert k["rounds"].max() <= p.expiry_rounds
     assert k["n_offers"].max() <= 5 + 4 * 15
     assert (k["n_offers"][k["outcome"] == 1] == 5 + 4 * 15).all()        # expired: the whole budget asked
+
+
+def test_pi_literal_skips_patients_who_declined_a_safe_kidney():
+    """The paper's wording: risky kidneys only to patients who never declined a SAFE kidney."""
+    from types import SimpleNamespace
+    p = level1()
+    p.mechanism = "pi_literal"
+    pi = make_mechanism(p)
+    pi.start_world(p, None)
+    inst = SimpleNamespace(p_arrival=np.zeros(5), k_risky=np.array([True, False, True]))
+    waiting = np.arange(5)
+    pi.order(0, waiting, inst, 0.0)
+    pi.on_decline(np.array([0, 1]), 0, 0.0)                 # declining a risky kidney changes nothing
+    assert list(pi.order(1, waiting, inst, 0.0)) == [0, 1, 2, 3, 4]      # safe: everybody
+    pi.on_decline(np.array([2]), 1, 0.0)                    # 2 declines a safe kidney
+    assert list(pi.order(2, waiting, inst, 0.0)) == [0, 1, 3, 4]         # risky: not 2
+    assert pi.offers_depend_on_decisions and not pi.excludes_risky_decliners
+
+
+def test_pooled_agreement_is_one_for_the_pooled_best_response():
+    """decision_agreement of the pooled best response with itself, on the type's own path, is 1. Level 0,
+    AJQ's equilibrium-1 rules: the unhealthy's pooled best response takes risky kidneys up to ~0.55 years,
+    where the unhealthy meet them, so 'never accept a risky kidney' disagrees there."""
+    from kidneysim.diagnostics import environment_batch, probe_grid, path_weights, decision_agreement
+    from kidneysim.policies.bellman import best_response, offer_data
+    p = rescale(load_config("configs/level0_eq1.yaml"), 500)
+    p.horizon, p.warmup = 40.0, 20.0
+    mech, pols = make_mechanism(p), make_policies(p)
+    batch = environment_batch(p, mech, pols, [0])
+    for j in range(2):
+        pooled = best_response(batch, j, p, pooled=True)
+        grid = probe_grid(p, j, d=np.arange(0, p.expiry_rounds + 1, 2))
+        weights = path_weights(offer_data(batch, j, p), grid)[0]
+        assert decision_agreement(pooled, pooled, grid, weights) == 1.0
+        refuse_risky = decision_agreement(make_policies(p)[0], pooled, grid, weights)    # healthy: safe_only
+        print(f"  type {j}: agreement of 'never accept a risky kidney' with the pooled best response {refuse_risky:.3f}")
+        if j == 1:        # the unhealthy's best response takes risky kidneys at short waits
+            assert refuse_risky < 1.0
