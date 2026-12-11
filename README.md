@@ -52,6 +52,10 @@ python experiments/value_network.py --level 1
 # Predictor (ML): learn P(accept | delta, nu, wait, d, risky) from logged offers (level 1, FCFS)
 python experiments/predictor.py --quick                                   # ~1 min (full: ~5 min)
 
+# Blood-group (ABO) and crossmatch compatibility (compatibility.py; off by default): one cell, then figures
+python experiments/scenarios.py --eps 0.46 --eta-paper 1 --mechanism fcfs --scale 2000 --abo-rule identical --crossmatch --permissible --out compatibility
+python experiments/plot_compatibility.py               # summary table and figures of results/compatibility/
+
 # Redo the sweeps (slow, resumable; outputs in results/)
 python experiments/run_sweep.py --jobs 4                                       # level 0, 200 settings
 python experiments/run_sweep.py --config configs/sweep_level1.yaml --jobs 4    # level 1, 120 settings

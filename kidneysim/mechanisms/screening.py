@@ -21,6 +21,7 @@ from scipy.stats import rankdata
 from .fcfs import FCFS
 from ..offers import available_offers
 from ..surrogate import Logistic, Constant
+from ..compatibility import patient_fields
 
 
 class Screening(FCFS):
@@ -53,7 +54,7 @@ class Oracle(Screening):
         obs = {"patient_type": instance.p_type[waiting], "nu": instance.p_nu[waiting],
                "risky": np.full(n, instance.k_risky[kidney]), "d": np.zeros(n, int),
                "wait": time - instance.p_arrival[waiting], "position": np.zeros(n, int),
-               "patient": waiting}
+               "patient": waiting, **patient_fields(instance, waiting, self.params)}
         yes = np.ones(n, bool)                     # a type without a rule: no screening
         for j, pol in enumerate(self.policies):
             rows = obs["patient_type"] == j
@@ -97,16 +98,19 @@ class Predictor(Screening):
             keep = available_offers(raw)
             parts.append({f: raw["offers"][f][keep] for f in ["patient_type", "risky", "wait", "d", "accepted"]})
         o = {f: np.concatenate([q[f] for q in parts]) for f in parts[0]}
-        for j in np.unique(o["patient_type"]):
+        # one model per medical type: types with the same delta (the sub-types of compatibility,
+        # a test group) are pooled
+        delta = np.asarray(self.deltas)[o["patient_type"]]
+        for d in np.unique(delta):
             for risky in (False, True):
-                rows = np.flatnonzero((o["patient_type"] == j) & (o["risky"] == risky))
+                rows = np.flatnonzero((delta == d) & (o["risky"] == risky))
                 if len(rows) < 50:
                     continue
                 if len(rows) > self.max_rows:
                     rows = self.rng.choice(rows, self.max_rows, replace=False)
                 X = np.column_stack([o["wait"][rows], o["d"][rows] / self.params.lambda_p])
                 y = o["accepted"][rows].astype(float)
-                key = (self.deltas[j], risky)
+                key = (d, risky)
                 self.models[key], self.quality[key] = fit_scored(
                     X, y, self.degree, self.lam, self.rng)
 

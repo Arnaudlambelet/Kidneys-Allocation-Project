@@ -1,6 +1,7 @@
 """simulate(): processes the events of one instance in time order."""
 import numpy as np
 from .setting import kappa
+from . import compatibility
 
 # patient status
 NOT_ARRIVED, WAITING, TRANSPLANTED, EXITED = 0, 1, 2, 3
@@ -56,6 +57,9 @@ def simulate(params, inst, mechanism, policies, rng, record_offers=True):
 def allocate(kid, time, waiting, params, inst, mechanism, policies, rng, status, p, k, offers):
     """Offer one kidney, round by round, until someone accepts or it is discarded."""
     batch = mechanism.batch_size
+    if compatibility.is_on(params):
+        # blood group and crossmatch: an incompatible patient is never offered the kidney
+        waiting = waiting[compatibility.eligible(kid, waiting, inst, params)]
     cands = mechanism.order(kid, waiting, inst, time)[: params.expiry_rounds * batch]
     if len(cands) == 0:
         k["outcome"][kid] = EXHAUSTED
@@ -71,6 +75,7 @@ def allocate(kid, time, waiting, params, inst, mechanism, policies, rng, status,
            # who is asked: lets a learner pick explorers per patient; a policy must never use
            # it to look anything up (the exit times would be data leakage)
            "patient": cands,
+           **compatibility.patient_fields(inst, cands, params),
            **mechanism.view(cands)}
     accept = np.zeros(len(cands), bool)
     for j, policy in enumerate(policies):

@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Optional
 import yaml
+from . import compatibility
 
 
 @dataclass
@@ -14,6 +15,10 @@ class PatientType:
     nu: float      # value of a risky kidney (a safe one is worth 1)
     policy: Optional[str] = None   # optional: overrides the default policy for this type
     nu_spread: float = 0.0         # optional: nu drawn per patient, Uniform(nu - nu_spread, nu + nu_spread)
+    # set only on the sub-types made when compatibility is on (compatibility.sub_types)
+    health: Optional[str] = None        # the health type it was split from
+    blood_group: Optional[str] = None   # O, A, B or AB
+    cpra_bin: Optional[int] = None      # 0: cPRA < cpra_sensitized, 1: >= it
 
 
 @dataclass
@@ -46,6 +51,14 @@ class Params:
     screen_threshold: float = 0.5       # predictor: offered first if P(accept) >= this
     screening_explore: float = 0.05     # screening, training only: share of kidneys offered FCFS
     fcfs_share: float = 1.0             # fcfs_then_random: share of the offer budget in FCFS order
+    abo_rule: str = "off"               # compatibility: off, identical or compatible (compatibility.py)
+    permissible_for_highly_sensitized: bool = False   # identical: cPRA >= 0.98 may get any compatible kidney
+    crossmatch: bool = False            # a pair also needs a negative crossmatch (draw > patient's cPRA)
+    patient_blood_groups: dict = field(default_factory=lambda: {"O": 0.55, "A": 0.27, "B": 0.16, "AB": 0.02})
+    kidney_blood_groups: dict = field(default_factory=lambda: {"O": 0.45, "A": 0.36, "B": 0.14, "AB": 0.05})
+    cpra_mixture: list = field(default_factory=lambda: [[0.0, 0.0, 0.60], [0.01, 0.20, 0.105], [0.20, 0.80, 0.19],
+                                                        [0.80, 0.98, 0.05], [0.98, 0.995, 0.055]])
+    cpra_sensitized: float = 0.8        # learners' cPRA bins: below / from this value
 
 
 def load_config(path=None, base="configs/base.yaml"):
@@ -72,7 +85,10 @@ def load_config(path=None, base="configs/base.yaml"):
     if values["quality_loss_per_hour"] is not None:
         values["eta"] = values["quality_loss_per_hour"] * hours_per_round
     values["patient_types"] = [PatientType(**t) for t in values["patient_types"]]
-    return Params(**values)
+    if values.get("abo_rule") is False:     # YAML reads an unquoted off as False
+        values["abo_rule"] = "off"
+    # with compatibility on, learners, checks and metrics work per sub-type
+    return compatibility.configure(Params(**values))
 
 
 def rescale(params, lambda_p, scaling=None):

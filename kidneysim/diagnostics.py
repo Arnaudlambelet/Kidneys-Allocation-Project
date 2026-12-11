@@ -24,6 +24,7 @@ import copy
 import dataclasses
 from .config import PatientType
 from .metrics import compare, mean_ci, aggregate
+from .compatibility import type_fields
 from .training import evaluate
 from .policies.bellman import offer_data, backward, backward_two_states, time_in_bins, best_response
 
@@ -103,14 +104,15 @@ def small_group_deviation(params, mechanism, policies, j, rule, seeds, share=0.0
 
 
 def probe_grid(params, j, waits=None, d=(0,), bin_width=0.05):
-    """Fixed situations for type j: every (organ, d, wait), with the type's nu.
+    """Fixed situations for type j: every (organ, d, wait), with the type's nu (and, with
+    compatibility on, its blood group and the mean cPRA of its bin).
     Waits default to the middle of each 0.05-year bin up to 4 years."""
     if waits is None:
         waits = np.arange(bin_width / 2, 4.0, bin_width)
     risky, dd, ww = [a.ravel() for a in np.meshgrid([False, True], d, waits, indexing="ij")]
     n = len(ww)
     return {"patient_type": np.full(n, j), "nu": np.full(n, params.patient_types[j].nu),
-            "risky": risky, "d": dd, "wait": ww, "position": dd.copy()}
+            "risky": risky, "d": dd, "wait": ww, "position": dd.copy(), **type_fields(params, j, n)}
 
 
 def path_weights(data, grid):

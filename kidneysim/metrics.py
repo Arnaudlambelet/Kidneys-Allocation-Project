@@ -31,10 +31,22 @@ Measure names (<o> = safe / risky, <t> = patient type name):
   n_patients_<t>, n_transplanted_<t>, n_exited_<t>, n_censored_<t>   after the warm-up
   share_transplanted_<t>, welfare_<t>, n_settled_<t>, n_censored_settled_<t>
   welfare_all                                    settled patients of every type
+With compatibility on, the types are sub-types (health x blood group x cPRA bin, e.g.
+unhealthy_O_sensitized); the per-type measures above are also given per health type (<t> = healthy).
+Blood groups and cPRA are drawn in every world, so these are always given (<g> = O, A, B, AB;
+<c> = 0, 1-20, 20-80, 80-98, 98-100, cPRA in %, 0 exactly then (low, high]):
+  wait_blood_<g>, wait_blood_<g>_<o>, welfare_blood_<g>, share_transplanted_blood_<g>   patient's group
+  wait_<t>_blood_<g>, welfare_<t>_blood_<g>, share_transplanted_<t>_blood_<g>         health type x group
+  wait_cpra_<c>, welfare_cpra_<c>, share_transplanted_cpra_<c>
+  gap_O_wait, gap_O_welfare, gap_O_share_transplanted   O patients minus the others
+  offers_per_kidney_<o>, offers_per_kidney_all   patients asked per kidney (every kidney)
+  discard_blood_<g>                              share of the kidneys of group g discarded
+  o_kidneys_to_non_o                             share of transplanted O kidneys given to non-O patients
 """
 import numpy as np
 import pandas as pd
 from scipy import stats
+from .compatibility import BLOOD_GROUPS, CPRA_BINS, report_bin
 
 ORGANS = ["safe", "risky"]
 QUANTILES = {"median": 0.5, "q10": 0.1, "q90": 0.9}
@@ -57,7 +69,12 @@ def add_distribution(out, prefix, x):
 def summarize(tables, params, settle=10.0):
     """All measures of one run, from the tables of output.make_tables()."""
     pat, kid = tables["patients"], tables["kidneys"]
+    if "health_type" not in pat:          # tables made by hand (tests): types are health types
+        pat = pat.assign(health_type=pat.patient_type)
     types = [t.name for t in params.patient_types]
+    # sub-types (compatibility on): the per-type measures also per health type
+    health = list(dict.fromkeys(t.health or t.name for t in params.patient_types))
+    classes = [(t, "patient_type") for t in types] + [(h, "health_type") for h in health if h not in types]
     out = {}
 
     # kidneys arriving after the warm-up
@@ -65,11 +82,11 @@ def summarize(tables, params, settle=10.0):
     used = kid[kid.outcome == "transplanted"]
     recipient = pat.set_index("patient_id").loc[used.recipient_id]
     wait = used.arrival.values - recipient.arrival.values
-    organ, rec_type = used.organ_type.values, recipient.patient_type.values
+    organ = used.organ_type.values
     for o in ORGANS:
         out[f"wait_{o}"] = mean_or_nan(wait[organ == o])
-        for t in types:
-            out[f"wait_{t}_{o}"] = mean_or_nan(wait[(organ == o) & (rec_type == t)])
+        for t, column in classes:
+            out[f"wait_{t}_{o}"] = mean_or_nan(wait[(organ == o) & (recipient[column].values == t)])
 
     lost = (kid.outcome != "transplanted").values
     out["n_discarded"] = int(lost.sum())
@@ -80,42 +97,80 @@ def summarize(tables, params, settle=10.0):
     out["discard_all"] = mean_or_nan(lost)
     # what each type actually does with risky kidneys (outcome, whatever the policy is)
     n_risky = (kid.organ_type == "risky").sum()
-    for t in types:
-        n = ((organ == "risky") & (rec_type == t)).sum()
+    for t, column in classes:
+        n = ((organ == "risky") & (recipient[column].values == t)).sum()
         out[f"risky_to_{t}"] = n / n_risky if n_risky else np.nan
 
     for o in ORGANS:
         add_distribution(out, f"rounds_{o}", used.rounds.values[organ == o])
         add_distribution(out, f"cit_{o}", used.cit_hours.values[organ == o])
         out[f"kappa_{o}"] = mean_or_nan(used.kappa.values[organ == o])
-        for t in types:
-            out[f"rounds_{t}_{o}"] = mean_or_nan(used.rounds.values[(organ == o) & (rec_type == t)])
+        for t, column in classes:
+            out[f"rounds_{t}_{o}"] = mean_or_nan(used.rounds.values[(organ == o) & (recipient[column].values == t)])
     out["cit_all"] = mean_or_nan(used.cit_hours.values)
     add_distribution(out, "cit_transplanted", used.cit_hours.values)
 
     # patients arriving after the warm-up; shares and welfare on settled ones only
     late = pat[pat.arrival > params.warmup]
     settled = late[late.arrival < params.horizon - settle]
-    for t in types:
-        mine = late[late.patient_type == t]
+    for t, column in classes:
+        mine = late[late[column] == t]
         for outcome in ["transplanted", "exited", "censored"]:
             out[f"n_{outcome}_{t}"] = int((mine.outcome == outcome).sum())
         out[f"n_patients_{t}"] = len(mine)
-        s = settled[settled.patient_type == t]
+        s = settled[settled[column] == t]
         out[f"n_settled_{t}"] = len(s)
         out[f"n_censored_settled_{t}"] = int((s.outcome == "censored").sum())
         out[f"share_transplanted_{t}"] = mean_or_nan(s.outcome == "transplanted")
         out[f"welfare_{t}"] = mean_or_nan(s.utility)
         # nu drawn per patient: welfare by third of the type's nu range (only then, so the
         # measures of a point-mass world are unchanged)
-        spec = params.patient_types[types.index(t)]
-        if spec.nu_spread > 0:
+        spec = params.patient_types[types.index(t)] if column == "patient_type" else None
+        if spec is not None and spec.nu_spread > 0:
             edges = spec.nu - spec.nu_spread + 2 * spec.nu_spread * np.array([1 / 3, 2 / 3])
             third = np.searchsorted(edges, s.nu.values, side="right")     # 0, 1, 2
             for k, name in enumerate(["low", "mid", "high"]):
                 out[f"welfare_{t}_nu_{name}"] = mean_or_nan(s.utility.values[third == k])
     out["welfare_all"] = mean_or_nan(settled.utility)
+    if "blood_group" in pat and "blood_group" in kid:
+        compatibility_measures(out, kid, used, recipient, wait, settled, health)
     return out
+
+
+def compatibility_measures(out, kid, used, recipient, wait, settled, health):
+    """Measures by blood group and cPRA bin (see the module docstring). kid: kidneys after the
+    warm-up; used: those transplanted, recipient: their recipients, wait: their waits."""
+    organ, rec_group = used.organ_type.values, recipient.blood_group.values
+    rec_bin = report_bin(recipient.cpra.values)
+    settled_bin = report_bin(settled.cpra.values)
+    for g in BLOOD_GROUPS:
+        out[f"wait_blood_{g}"] = mean_or_nan(wait[rec_group == g])
+        for o in ORGANS:
+            out[f"wait_blood_{g}_{o}"] = mean_or_nan(wait[(rec_group == g) & (organ == o)])
+        s = settled[settled.blood_group == g]
+        out[f"welfare_blood_{g}"] = mean_or_nan(s.utility)
+        out[f"share_transplanted_blood_{g}"] = mean_or_nan(s.outcome == "transplanted")
+        for h in health:
+            out[f"wait_{h}_blood_{g}"] = mean_or_nan(wait[(rec_group == g) & (recipient.health_type.values == h)])
+            sh = s[s.health_type == h]
+            out[f"welfare_{h}_blood_{g}"] = mean_or_nan(sh.utility)
+            out[f"share_transplanted_{h}_blood_{g}"] = mean_or_nan(sh.outcome == "transplanted")
+        out[f"discard_blood_{g}"] = mean_or_nan((kid.outcome != "transplanted").values[kid.blood_group.values == g])
+    for b, (name, _, _) in enumerate(CPRA_BINS):
+        out[f"wait_cpra_{name}"] = mean_or_nan(wait[rec_bin == b])
+        s = settled[settled_bin == b]
+        out[f"welfare_cpra_{name}"] = mean_or_nan(s.utility)
+        out[f"share_transplanted_cpra_{name}"] = mean_or_nan(s.outcome == "transplanted")
+    is_o = settled.blood_group.values == "O"
+    out["gap_O_wait"] = mean_or_nan(wait[rec_group == "O"]) - mean_or_nan(wait[rec_group != "O"])
+    out["gap_O_welfare"] = mean_or_nan(settled.utility.values[is_o]) - mean_or_nan(settled.utility.values[~is_o])
+    transplanted = (settled.outcome == "transplanted").values
+    out["gap_O_share_transplanted"] = mean_or_nan(transplanted[is_o]) - mean_or_nan(transplanted[~is_o])
+    for o in ORGANS:
+        out[f"offers_per_kidney_{o}"] = mean_or_nan(kid.n_offers.values[kid.organ_type.values == o])
+    out["offers_per_kidney_all"] = mean_or_nan(kid.n_offers.values)
+    o_kidney = used.blood_group.values == "O"
+    out["o_kidneys_to_non_o"] = mean_or_nan(rec_group[o_kidney] != "O")
 
 
 def mean_ci(values):
