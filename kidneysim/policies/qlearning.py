@@ -55,6 +55,7 @@ class QLearning(Policy):
         self.eta = params.eta
         self.explorers = params.explorers                # training only, see Policy
         self.explorers_decay = params.explorers_decay
+        self.decision_noise = params.decision_noise
         self.nu = params.patient_types[type_index].nu
         self.bin_width = bin_width
         self.bins = np.arange(0, max_wait, bin_width)
@@ -73,7 +74,8 @@ class QLearning(Policy):
         return np.where(risky, nu, 1.0) * kappa(d, self.eta)
 
     def decide(self, obs, rng):
-        accept = self.offer_value(obs["risky"], obs["nu"], obs["d"]) >= self.W[self.wait_bin(obs["wait"])]
+        accept = self.accepts(self.offer_value(obs["risky"], obs["nu"], obs["d"]),
+                              self.W[self.wait_bin(obs["wait"])], rng)
         if self.mode == "train" and self.explore > 0:
             eps = self.explore * self.explore_decay ** self.round
             accept = accept & ~(rng.random(len(accept)) < eps)   # random declines only

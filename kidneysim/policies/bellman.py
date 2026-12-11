@@ -186,8 +186,9 @@ class BellmanPolicy(Policy):
     patient ineligible), a safe one with V if the patient is still eligible (obs eligible_risky,
     shown by Pi; eligible when absent), with V_ineligible otherwise."""
 
-    def __init__(self, V, bin_width, eta, V_ineligible=None):
+    def __init__(self, V, bin_width, eta, V_ineligible=None, decision_noise=0.0):
         self.V = np.asarray(V, float)
+        self.decision_noise = decision_noise   # the best response decides with the patients' noise
         self.V_ineligible = None if V_ineligible is None else np.asarray(V_ineligible, float)
         self.bin_width = bin_width
         self.eta = eta
@@ -201,10 +202,11 @@ class BellmanPolicy(Policy):
         u = np.where(obs["risky"], obs["nu"], 1.0)
         x = u * kappa(obs["d"], self.eta)
         if self.V_ineligible is None:
-            return x >= self.value(obs["wait"])
+            return self.accepts(x, self.value(obs["wait"]), rng)
         eligible = np.asarray(obs.get("eligible_risky", np.ones(len(x), bool)))
         ineligible_value = self.value(obs["wait"], self.V_ineligible)
-        return x >= np.where(np.asarray(obs["risky"]) | ~eligible, ineligible_value, self.value(obs["wait"]))
+        return self.accepts(x, np.where(np.asarray(obs["risky"]) | ~eligible, ineligible_value,
+                                        self.value(obs["wait"])), rng)
 
     def state(self):
         return {"V": self.V.copy()}
@@ -216,6 +218,6 @@ def best_response(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False,
     data = offer_data(batch, j, params, bin_width, max_wait, pooled, eligibility=two_states)
     if two_states:
         V, V_ineligible = backward_two_states(data, params.patient_types[j].delta)
-        return BellmanPolicy(V, bin_width, params.eta, V_ineligible)
+        return BellmanPolicy(V, bin_width, params.eta, V_ineligible, params.decision_noise)
     V = backward(data, params.patient_types[j].delta, accept="best")
-    return BellmanPolicy(V, bin_width, params.eta)
+    return BellmanPolicy(V, bin_width, params.eta, decision_noise=params.decision_noise)

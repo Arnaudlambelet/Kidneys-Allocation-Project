@@ -8,6 +8,7 @@ class Policy:
     explorers = 0.0        # share of explorers among this type's patients (learners set it)
     explorers_decay = 1.0  # the share is multiplied by this after every round
     explore_from = np.inf  # wait from which explorers stop following the rule (set each round)
+    decision_noise = 0.0   # sigma of the decision noise (learners read it from params)
 
     def decide(self, obs, rng):
         """Bool array, True = accept, one entry per row of obs. Stores nothing."""
@@ -19,6 +20,13 @@ class Policy:
     def changed(self, old_state):
         """Did the decision rule change since `old_state` (a previous state())? Used to stop training."""
         return False
+
+    def accepts(self, value, wait_value, rng):
+        """The rule with decision noise: accept iff value + N(0, sigma^2) >= wait_value, a fresh draw per
+        offer (in training and evaluation). sigma = 0 draws nothing, so the run is unchanged."""
+        if self.decision_noise > 0:
+            value = value + self.decision_noise * rng.standard_normal(len(value))
+        return value >= wait_value
 
     def explorers_decline(self, accept, obs):
         """Training only: the explorers, a share of the patients chosen from their id, follow the

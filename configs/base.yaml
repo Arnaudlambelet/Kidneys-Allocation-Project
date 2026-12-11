@@ -43,6 +43,8 @@ explorers: 0.0         # [ours] share of each learning type's patients who, duri
                        #        safe kidneys, so that waits their type rarely reaches are observed.
                        #        0 = no exploration.
 explorers_decay: 0.8   # [ours] the share of explorers is multiplied by this after every round
+decision_noise: 0.0    # [ours] sigma: a learner accepts iff value + N(0, sigma^2) >= its value of waiting,
+                       #        in training and evaluation (threshold, qlearning, value_network; 0 = the rule)
 bandit_arms: [0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, .inf]   # [ours] bandit arms: accept a risky kidney
                        #        iff wait < X (0 = never, .inf = always), Ignacia's guide 4.1
 bandit_algorithm: hedge  # [ours] hedge (replayed rewards, full information) or exp3 (bandit feedback)

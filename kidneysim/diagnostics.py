@@ -136,12 +136,20 @@ def path_weights(data, grid):
     return weights, covered
 
 
+def rule_decisions(policy, grid):
+    """The policy's decisions on the grid without decision noise: the checks compare rules."""
+    sigma, policy.decision_noise = policy.decision_noise, 0.0
+    try:
+        return policy.decide(grid, np.random.default_rng(0))
+    finally:
+        policy.decision_noise = sigma
+
+
 def agreement(policy_a, policy_b, grid, weights=None):
     """Share of grid situations where the two policies decide the same.
     Returns a dict: uniform (all rows), uniform_risky (risky rows), on_path (rows weighted by
     `weights`, e.g. from path_weights; NaN if none) and a DataFrame of the disagreements."""
-    rng = np.random.default_rng(0)   # policies get an rng; the ones we compare do not use it
-    a, b = policy_a.decide(grid, rng), policy_b.decide(grid, rng)
+    a, b = rule_decisions(policy_a, grid), rule_decisions(policy_b, grid)
     same = a == b
     out = {"uniform": same.mean(), "uniform_risky": same[grid["risky"]].mean(),
            "on_path": np.nan}
@@ -179,7 +187,7 @@ def accept_intervals(policy, grid):
     """Text: the waits (on the grid, d = 0) where the policy accepts a risky kidney."""
     rows = grid["risky"] & (grid["d"] == 0)
     waits = grid["wait"][rows]
-    yes = policy.decide({f: v[rows] for f, v in grid.items()}, np.random.default_rng(0))
+    yes = rule_decisions(policy, {f: v[rows] for f, v in grid.items()})
     if yes.all():
         return "always"
     if not yes.any():
@@ -201,7 +209,7 @@ def acceptance_boundary(policy, grid):
     (probe_grid with several d): a DataFrame indexed by wait, columns safe and risky, -1 when
     even a fresh kidney is refused. Asks the policy's decide(), so it works for any policy;
     it assumes the accepted d form an interval from 0, as for every threshold-type rule."""
-    accept = policy.decide(grid, np.random.default_rng(0))
+    accept = rule_decisions(policy, grid)
     table = pd.DataFrame({"wait": grid["wait"], "organ": np.where(grid["risky"], "risky", "safe"),
                           "d": np.where(accept, grid["d"], -1)})
     return table.groupby(["wait", "organ"]).d.max().unstack()[["safe", "risky"]]

@@ -29,6 +29,7 @@ class LearnedThreshold(Policy):
         self.eta = params.eta                            # quality lost per round of declines
         self.explorers = params.explorers                # training only, see Policy
         self.explorers_decay = params.explorers_decay
+        self.decision_noise = params.decision_noise
         self.warmup = params.warmup
         self.bins = np.arange(0, max_wait, bin_width)    # left edge of each bin
         self.bin_width = bin_width
@@ -44,7 +45,7 @@ class LearnedThreshold(Policy):
 
     def decide(self, obs, rng):
         u = np.where(obs["risky"], obs["nu"], 1.0)        # value of a fresh kidney
-        accept = u * kappa(obs["d"], self.eta) >= self.value(obs["wait"])
+        accept = self.accepts(u * kappa(obs["d"], self.eta), self.value(obs["wait"]), rng)
         if self.mode == "train":
             flip = obs["risky"] & (rng.random(len(accept)) < self.explore)
             accept = accept ^ flip

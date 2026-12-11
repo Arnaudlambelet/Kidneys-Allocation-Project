@@ -94,3 +94,51 @@ def test_learning_reaches_ajq_equilibrium_1_from_both_starts():
         assert healthy == 0                       # healthy never accept a risky kidney
         # unhealthy accept at every wait they actually reach (risky kidneys come at about 0.45)
         assert unhealthy > 0.8
+
+
+def test_decision_noise():
+    """Decision noise: accept iff value + N(0, sigma^2) >= value of waiting. sigma = 0 is the rule itself and
+    draws nothing (a world is unchanged); with sigma > 0 the share accepted is Phi((value - V) / sigma), the
+    best response decides with the same noise, and the checks (agreement) compare the noise-free rules."""
+    from scipy.stats import norm
+    from kidneysim.setting import make_instance
+    from kidneysim.engine import simulate
+    from kidneysim.diagnostics import agreement, probe_grid
+    from kidneysim.policies.bellman import BellmanPolicy
+    p = rescale(load_config("configs/level1.yaml"), 200)
+    p.horizon, p.warmup = 20.0, 10.0
+    n = 200000
+    obs = {"patient_type": np.zeros(n, int), "nu": np.full(n, 0.6), "risky": np.ones(n, bool),
+           "d": np.zeros(n, int), "wait": np.full(n, 0.3), "position": np.zeros(n, int)}
+    for sigma in (0.0, 0.05, 0.1):
+        p.decision_noise = sigma
+        pol = LearnedThreshold(1, p)
+        pol.V[:] = 0.55
+        pol.set_mode("eval")
+        share = pol.decide(obs, np.random.default_rng(0)).mean()
+        expected = 1.0 if sigma == 0 else norm.cdf((0.6 - 0.55) / sigma)
+        print(f"  sigma {sigma:<5g} share accepting a risky kidney worth 0.6 against V = 0.55: {share:.4f}  "
+              f"(Phi((0.6 - 0.55) / sigma) = {expected:.4f})")
+        assert abs(share - expected) < 0.005
+        rule = BellmanPolicy(pol.V, pol.bin_width, p.eta, decision_noise=sigma)
+        assert abs(rule.decide(obs, np.random.default_rng(1)).mean() - expected) < 0.005
+        assert agreement(pol, BellmanPolicy(pol.V, pol.bin_width, p.eta), probe_grid(p, 1))["uniform"] == 1.0
+
+    # sigma = 0 leaves a world exactly as without the option; sigma > 0 changes the decisions
+    inst = make_instance(p, 0)
+    outcomes = []
+    for sigma in (None, 0.0, 0.1):
+        q = rescale(load_config("configs/level1.yaml"), 200)
+        q.horizon, q.warmup, q.policy = 20.0, 10.0, "learned_selective"
+        if sigma is not None:
+            q.decision_noise = sigma
+        pols = make_policies(q)
+        for pol in pols:
+            pol.V[:] = 0.58          # the unhealthy (nu 0.6) take risky kidneys, the healthy (nu 0.4) do not
+            pol.set_mode("eval")
+        raw = simulate(q, inst, make_mechanism(q), pols, np.random.default_rng(0), record_offers=False)
+        outcomes.append(raw["kidneys"]["recipient"])
+    print(f"  risky kidneys transplanted with V = 0.58: sigma 0 "
+          f"{np.sum((outcomes[1] >= 0) & inst.k_risky)}, sigma 0.1 {np.sum((outcomes[2] >= 0) & inst.k_risky)}")
+    assert np.array_equal(outcomes[0], outcomes[1])
+    assert not np.array_equal(outcomes[1], outcomes[2])

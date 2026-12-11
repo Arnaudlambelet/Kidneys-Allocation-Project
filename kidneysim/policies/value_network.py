@@ -124,6 +124,7 @@ class ValueNetwork(Policy):
         self.warmup, self.eta = params.warmup, params.eta
         self.explorers = params.explorers                # training only, see Policy
         self.explorers_decay = params.explorers_decay
+        self.decision_noise = params.decision_noise
         self.nu = params.patient_types[type_index].nu
         self.delta = np.array([t.delta for t in params.patient_types])
         self.features = list(features)
@@ -149,7 +150,7 @@ class ValueNetwork(Policy):
         return np.where(risky, nu, 1.0) * kappa(d, self.eta)
 
     def decide(self, obs, rng):
-        accept = self.offer_value(obs["risky"], obs["nu"], obs["d"]) >= self.W(obs)
+        accept = self.accepts(self.offer_value(obs["risky"], obs["nu"], obs["d"]), self.W(obs), rng)
         return self.explorers_decline(accept, obs)
 
     def samples(self, batch):
