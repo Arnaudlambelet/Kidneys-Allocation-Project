@@ -36,6 +36,7 @@ screen_threshold: 0.5  # [ours] predictor: a patient is offered first if P(accep
 screening_explore: 0.05  # [ours] oracle / predictor, training only: share of kidneys offered plain FCFS
 fcfs_share: 1.0        # [ours] fcfs_then_random: the first fcfs_share * expiry_rounds patients in FCFS
                        #        order, the rest in random order (1 = FCFS, 0 = random order)
+random_batch_size: 1   # [ours] fcfs_then_random: patients asked per round in the random part (L)
 policy: accept_all     # [ours] default rule of the patients (overridden by level files)
 explorers: 0.0         # [ours] share of each learning type's patients who, during training, follow
                        #        the rule until their type's usual acceptance wait, then accept only fresh

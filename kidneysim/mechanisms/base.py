@@ -1,4 +1,5 @@
 """What every mechanism must provide. Subclasses change only what they need."""
+import numpy as np
 
 
 class Mechanism:
@@ -19,6 +20,12 @@ class Mechanism:
     def order(self, kidney, waiting, instance, time):
         """Eligible waiting patients, in the order they are offered the kidney."""
         raise NotImplementedError
+
+    def rounds(self, n):
+        """Offer round d of each of the first n positions of order(): batch_size patients per
+        round by default (d = position // batch_size). A mechanism whose rounds have different
+        sizes (fcfs_then_random with random_batch_size > 1) overrides it."""
+        return np.arange(n) // self.batch_size
 
     def view(self, patients):
         """Extra information shown to these patients (empty by default)."""

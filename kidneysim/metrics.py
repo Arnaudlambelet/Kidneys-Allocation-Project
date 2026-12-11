@@ -28,6 +28,11 @@ Measure names (<o> = safe / risky, <t> = patient type name):
   rounds_<t>_<o>, kappa_<o>, cit_all               means over transplanted kidneys
                                                  (declines before acceptance, quality, CIT)
   cit_transplanted_{mean,median,q10,q90}         CIT of every transplanted kidney (both organs)
+  recipient_rank_{mean,median}                   seniority: patients who arrived before the recipient and
+                                                 were still waiting when the kidney arrived (0 = the
+                                                 longest-waiting patient got it), any mechanism
+  share_lottery                                  fcfs_then_random: share of transplanted kidneys taken in
+                                                 the random part (round >= q); NaN for other mechanisms
   n_patients_<t>, n_transplanted_<t>, n_exited_<t>, n_censored_<t>   after the warm-up
   share_transplanted_<t>, welfare_<t>, n_settled_<t>, n_censored_settled_<t>
   welfare_all                                    settled patients of every type
@@ -52,6 +57,19 @@ def add_distribution(out, prefix, x):
     out[f"{prefix}_mean"] = mean_or_nan(x)
     for name, q in QUANTILES.items():
         out[f"{prefix}_{name}"] = np.quantile(x, q) if len(x) else np.nan
+
+
+def recipient_rank(patients, kidney_time, recipient_arrival, chunk=256):
+    """For each transplanted kidney: how many patients arrived before its recipient and were still
+    waiting when it arrived (arrival < recipient's, end > kidney time). Read from the outcomes only,
+    so it works for every mechanism. In chunks of kidneys: a (chunk x patients) comparison at a time."""
+    arrival, end = patients.arrival.values, patients.end.values
+    rank = np.zeros(len(kidney_time))
+    for start in range(0, len(kidney_time), chunk):
+        t = kidney_time[start:start + chunk, None]
+        a = recipient_arrival[start:start + chunk, None]
+        rank[start:start + chunk] = ((arrival < a) & (end > t)).sum(axis=1)
+    return rank
 
 
 def summarize(tables, params, settle=10.0):
@@ -91,6 +109,13 @@ def summarize(tables, params, settle=10.0):
         for t in types:
             out[f"rounds_{t}_{o}"] = mean_or_nan(used.rounds.values[(organ == o) & (rec_type == t)])
     out["cit_all"] = mean_or_nan(used.cit_hours.values)
+    rank = recipient_rank(pat, used.arrival.values, recipient.arrival.values)
+    out["recipient_rank_mean"], out["recipient_rank_median"] = mean_or_nan(rank), (np.median(rank) if len(rank) else np.nan)
+    if params.mechanism == "fcfs_then_random":
+        q = int(round(params.fcfs_share * params.expiry_rounds))
+        out["share_lottery"] = mean_or_nan(used.rounds.values >= q)
+    else:
+        out["share_lottery"] = np.nan
     add_distribution(out, "cit_transplanted", used.cit_hours.values)
 
     # patients arriving after the warm-up; shares and welfare on settled ones only

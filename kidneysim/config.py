@@ -46,6 +46,7 @@ class Params:
     screen_threshold: float = 0.5       # predictor: offered first if P(accept) >= this
     screening_explore: float = 0.05     # screening, training only: share of kidneys offered FCFS
     fcfs_share: float = 1.0             # fcfs_then_random: share of the offer budget in FCFS order
+    random_batch_size: int = 1          # fcfs_then_random: patients asked per round in the random part
 
 
 def load_config(path=None, base="configs/base.yaml"):
