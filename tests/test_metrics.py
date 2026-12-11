@@ -145,6 +145,23 @@ def test_compare_is_paired():
         compare(a, b[:2])
 
 
+def test_recipient_rank_and_share_lottery():
+    """Hand-made tables, changed so that k2 (arrives at 10) goes to p5 (arrived at 9) while p2 (arrived
+    at 7) is still waiting: k2's recipient has 1 earlier patient waiting, the others 0 (p0 left at 6,
+    p1 at 8, p3 at 7, p4 at 9)."""
+    tables, p = hand_made()
+    pat, kid = tables["patients"], tables["kidneys"]
+    pat.loc[2, ["end", "outcome", "kidney_id", "utility"]] = [20, "censored", -1, 0]
+    pat.loc[5, ["end", "outcome", "kidney_id", "utility"]] = [10, "transplanted", 2, 0.6]
+    kid.loc[2, "recipient_id"] = 5
+    m = summarize(tables, p)
+    assert m["recipient_rank_mean"] == pytest.approx(0.25)     # k0, k1, k2, k3: 0, 0, 1, 0
+    assert m["recipient_rank_median"] == pytest.approx(0)
+    assert np.isnan(m["share_lottery"])                       # FCFS: no random part
+    p.mechanism, p.fcfs_share, p.expiry_rounds = "fcfs_then_random", 0.4, 5   # q = 2
+    assert summarize(tables, p)["share_lottery"] == pytest.approx(2 / 4)       # rounds 2 and 4 of 0, 2, 4, 1
+
+
 def test_measures_used_by_the_sweep():
     """welfare_all, rounds per patient type, kappa, cit_all, risky_to_<type> (added for the sweep)."""
     tables, p = hand_made()

@@ -55,8 +55,11 @@ def simulate(params, inst, mechanism, policies, rng, record_offers=True):
 
 def allocate(kid, time, waiting, params, inst, mechanism, policies, rng, status, p, k, offers):
     """Offer one kidney, round by round, until someone accepts or it is discarded."""
-    batch = mechanism.batch_size
-    cands = mechanism.order(kid, waiting, inst, time)[: params.expiry_rounds * batch]
+    order = mechanism.order(kid, waiting, inst, time)
+    # offer round of each position, plus one position more: was the chain cut by expiry?
+    rounds = mechanism.rounds(len(order) + 1)
+    n = int(np.sum(rounds[:-1] < params.expiry_rounds))      # rounds never decrease
+    cands, cand_rounds = order[:n], rounds[:n]
     if len(cands) == 0:
         k["outcome"][kid] = EXHAUSTED
         return
@@ -65,7 +68,7 @@ def allocate(kid, time, waiting, params, inst, mechanism, policies, rng, status,
     risky = inst.k_risky[kid]
     obs = {"patient_type": inst.p_type[cands], "nu": inst.p_nu[cands],
            "risky": np.full(len(cands), risky),
-           "d": np.arange(len(cands)) // batch,
+           "d": cand_rounds,
            "wait": time - inst.p_arrival[cands],
            "position": np.arange(len(cands)),
            # who is asked: lets a learner pick explorers per patient; a policy must never use
@@ -81,7 +84,7 @@ def allocate(kid, time, waiting, params, inst, mechanism, policies, rng, status,
     if accept.any():
         winner = np.flatnonzero(accept)[0]        # tie-break: first in order
         d = obs["d"][winner]
-        shown = min((d + 1) * batch, len(cands))  # everyone up to that round saw it
+        shown = int(np.sum(cand_rounds <= d))     # everyone up to that round saw it
         status[cands[winner]] = TRANSPLANTED
         p["end"][cands[winner]] = time
         p["kidney"][cands[winner]] = kid
@@ -90,8 +93,8 @@ def allocate(kid, time, waiting, params, inst, mechanism, policies, rng, status,
         k["outcome"][kid], k["recipient"][kid] = KIDNEY_TRANSPLANTED, cands[winner]
     else:
         shown = len(cands)
-        d = -(-shown // batch)                    # rounds used (ceiling)
-        full = len(cands) == params.expiry_rounds * batch
+        d = int(cand_rounds[-1]) + 1              # rounds used
+        full = rounds[n] >= params.expiry_rounds  # cut by expiry, not by the end of the list
         k["outcome"][kid] = EXPIRED if full else EXHAUSTED
 
     k["rounds"][kid], k["n_offers"][kid] = d, shown

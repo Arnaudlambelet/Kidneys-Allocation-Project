@@ -83,6 +83,8 @@ expiry.add_argument("--eps", type=float, default=None, help="AJQ's epsilon: expi
 parser.add_argument("--eta-paper", type=float, default=1.0, help="quality lost per mass 1 of declines")
 parser.add_argument("--mechanism", choices=list(MECHANISMS) + ["fcfs_first"], default="fcfs")
 parser.add_argument("--fcfs-first", type=int, default=10, help="fcfs_first: patients in FCFS order")
+parser.add_argument("--random-batch-size", type=int, default=1,
+                    help="fcfs_first / fcfs_random_*: patients asked per round in the random part (L)")
 parser.add_argument("--start", choices=["accept", "refuse"], default="accept")
 parser.add_argument("--sr", type=float, default=None, help="s + r, kidneys per patient")
 parser.add_argument("--risky-share", type=float, default=None, help="r / (s + r)")
@@ -126,7 +128,8 @@ TRAINING_DEFAULTS = {"train_seed": 1000, "explorers": 0.05 if args.agent == "ban
                      "max_rounds": 30, "bandit_learning_rate": LEVEL1.bandit_learning_rate, "bandit_algorithm": "hedge"}
 TRAINING_SHORT = {"train_seed": "train", "explorers": "expl", "per_round": "perround", "max_rounds": "rounds",
                   "bandit_learning_rate": "lr", "bandit_algorithm": ""}
-LABEL = f"fcfs_first_{args.fcfs_first}" if args.mechanism == "fcfs_first" else args.mechanism
+LABEL = ((f"fcfs_first_{args.fcfs_first}" if args.mechanism == "fcfs_first" else args.mechanism)
+         + (f"_L{args.random_batch_size}" if args.random_batch_size != 1 else ""))
 EXPIRY = f"cit{args.cit_max:g}" if args.eps is None else f"eps{args.eps:g}"
 CELL = (f"{EXPIRY}_eta{args.eta_paper:g}_{LABEL}" + ("_refuse" if args.start == "refuse" else "")
         + "".join(f"_{SHORT[k]}{v:g}" for k, v in CHANGED.items())
@@ -147,6 +150,8 @@ def make_params():
     name, settings, hours_per_round = (("fcfs_then_random", {}, None) if args.mechanism == "fcfs_first"
                                        else MECHANISMS[args.mechanism])
     level.update(settings)
+    if args.random_batch_size != 1:
+        level["random_batch_size"] = args.random_batch_size
     lambda_p = SETTING["scale"]
     if "scale" in CHANGED:       # s = lambda_s / lambda_p and r = lambda_r / lambda_p kept
         level.update({"lambda_p": float(lambda_p), "lambda_s": float(base.lambda_s * lambda_p / base.lambda_p),
@@ -232,7 +237,8 @@ def run_cell():
            "discards_per_world": " ".join(f"{x:.2f}" for x in discards)}
     row.update({k: v for k, v in o.items() if k.startswith(("cit_", "wait_", "discard_", "kappa_", "welfare_",
                                                              "share_transplanted_", "risky_to_", "rounds_",
-                                                             "n_expired", "n_exhausted", "n_discarded"))})
+                                                             "n_expired", "n_exhausted", "n_discarded",
+                                                             "recipient_rank_", "share_lottery"))})
     # the offers log grows with the scale: one environment world above 500 patients/year
     batch = environment_batch(p, mech, pols, ENV_SEEDS if p.lambda_p <= 500 else ENV_SEEDS[:1])
     print(f"{'type':<10}{'small group, pooled BR':>24}   CIT boundary at waits {WAITS} (h; - = refuses a fresh one)")
@@ -262,6 +268,8 @@ def summary():
     old = {"start": "accept", "agent": "threshold", **DEFAULTS, **TRAINING_DEFAULTS, "explorers": np.nan}
     for column, value in old.items():
         t[column] = t[column] if column in t else value
+    for column in ("recipient_rank_mean", "share_lottery"):     # measures added later
+        t[column] = t[column] if column in t else np.nan
     t = t.fillna({k: v for k, v in old.items() if k != "explorers"})
     order = {m: i for i, m in enumerate(list(MECHANISMS) + ["fcfs_first_10", "fcfs_first_25"])}
     t["eps"] = t["eps"] if "eps" in t else np.nan
@@ -273,7 +281,7 @@ def summary():
     t = t.reset_index(drop=True)
     print(f"Scenario grid: {len(t)} cells from {', '.join(args.cells)} in {OUT}. Placeholders: t0 = 10 h, c = 0.5 h "
           f"per round (2 h for batch10_2h); CIT limit 125 h = epsilon 0.46. 5 evaluation worlds (seeds 0-4) for every "
-          f"cell. fcfs_first_<q>: the first q patients in FCFS order, then random. One block per agent, start, "
+          f"cell. fcfs_first_<q>: the first q patients in FCFS order, then random (_L<k>: k patients per round in the random part). rank: mean recipient rank (patients who arrived before the recipient and were still waiting). One block per agent, start, "
           f"sensitivity and training setting (level1.yaml: " + ", ".join(f"{k} {v:g}" for k, v in DEFAULTS.items()) + ").")
     print("CIT: transplanted kidneys (mean / median / 90th percentile, hours). small group: gain of a 3% group on the "
           "pooled best response, healthy / unhealthy (95% CI half-width of the unhealthy). boundary: CIT (h) of the most "
@@ -299,19 +307,20 @@ def by_setting(t):
                 welfare_unhealthy_min=("welfare_unhealthy", "min"), welfare_unhealthy_max=("welfare_unhealthy", "max"),
                 welfare_all=("welfare_all", "mean"), discard_risky=("discard_risky", "mean"),
                 cit_mean=("cit_transplanted_mean", "mean"), group_unhealthy=("group_pooled_unhealthy", "mean"),
-                group_unhealthy_max=("group_pooled_unhealthy", "max"), seconds=("seconds", "mean")).reset_index()
+                group_unhealthy_max=("group_pooled_unhealthy", "max"), seconds=("seconds", "mean"),
+                rank=("recipient_rank_mean", "mean"), share_lottery=("share_lottery", "mean")).reset_index()
     print(f"\nMean over training seeds ({len(out)} settings). seeds: training seeds; conv / unc: how many converged / "
           f"ended uncongested; welfare unhealthy with [min, max] over seeds; small group: mean unhealthy gain (max).")
     for key, block in out.groupby(SETTING_COLUMNS, sort=False):
         print(f"\n=== " + ", ".join(f"{k} {v:g}" if isinstance(v, float) else f"{k} {v}"
                                    for k, v in zip(SETTING_COLUMNS, key)) + " ===")
         print(f"{'expiry':>7}{'eta':>5}  {'mechanism':<16}{'seeds':>6}{'conv':>5}{'unc':>4}{'welfare h / u [min, max]':>34}"
-              f"{'risky disc':>11}{'CIT':>6}{'small group (max)':>19}{'s/cell':>7}")
+              f"{'risky disc':>11}{'CIT':>6}{'rank':>6}{'small group (max)':>19}{'s/cell':>7}")
         for _, r in block.iterrows():
             expiry = f"{r['cit_max']:g} h" if r["eps"] < 0 else f"{r['eps']:g}"
             print(f"{expiry:>7}{r['eta_paper']:>5g}  {r['mechanism']:<16}{r['seeds']:>6}{r['converged']:>5}{r['uncongested']:>4}"
                   f"{r['welfare_healthy']:>9.3f} / {r['welfare_unhealthy']:.3f} [{r['welfare_unhealthy_min']:.3f}, "
-                  f"{r['welfare_unhealthy_max']:.3f}]{100 * r['discard_risky']:>10.1f}%{r['cit_mean']:>6.0f}"
+                  f"{r['welfare_unhealthy_max']:.3f}]{100 * r['discard_risky']:>10.1f}%{r['cit_mean']:>6.0f}{r['rank']:>6.1f}"
                   f"{r['group_unhealthy']:>+10.3f} ({r['group_unhealthy_max']:+.3f}){r['seconds']:>7.0f}")
     return out
 
@@ -319,7 +328,7 @@ def by_setting(t):
 def print_block(t):
     """The rows of one start and sensitivity setting."""
     print(f"{'expiry':>7}{'eta':>5}  {'mechanism':<16}{'seed':>6}{'rnds':>5} {'regime':<12}{'CIT mean/med/q90':>18}"
-          f"{'T_safe':>7}{'T_risky':>8}{'risky disc':>11}{'welfare':>15}{'small group':>22}  unhealthy boundary")
+          f"{'T_safe':>7}{'T_risky':>8}{'risky disc':>11}{'welfare':>15}{'rank':>6}{'small group':>22}  unhealthy boundary")
     for _, r in t.iterrows():
         rounds = f"{r['rounds']}{'' if r['converged'] else '+'}"
         cit = f"{r['cit_transplanted_mean']:.0f}/{r['cit_transplanted_median']:.0f}/{r['cit_transplanted_q90']:.0f}"
@@ -329,7 +338,7 @@ def print_block(t):
         mech = r["mechanism"] + ("*" if str(r.get("biased_targets")) == "True" else "")
         print(f"{expiry:>7}{r['eta_paper']:>5g}  {mech:<16}{r['train_seed']:>6.0f}{rounds:>5} {r['regime']:<12}{cit:>18}"
               f"{r['wait_safe']:>7.2f}{r['wait_risky']:>8.2f}{100 * r['discard_risky']:>10.1f}%"
-              f"{r['welfare_healthy']:>8.3f} / {r['welfare_unhealthy']:.3f}"
+              f"{r['welfare_healthy']:>8.3f} / {r['welfare_unhealthy']:.3f}{r.get('recipient_rank_mean', np.nan):>6.1f}"
               f"{r['group_pooled_healthy']:>+8.3f} / {r['group_pooled_unhealthy']:+.3f} +- "
               f"{r['group_pooled_unhealthy_ci95']:.3f}  {bound}")
 

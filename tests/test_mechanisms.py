@@ -197,3 +197,19 @@ def test_learners_ignore_offers_taken_earlier_in_the_same_round():
     network = ValueNetwork(0, p, start="accept_all")         # same targets as qlearning
     bins, _, targets = network.samples([(inst, raw)])
     assert sorted(targets[bins == 0]) == [0.4, 1.0]
+
+
+def test_random_part_in_rounds_of_L():
+    """fcfs_then_random with random_batch_size L: one patient per round in the FCFS part, then L per
+    round; the kidney still expires after expiry_rounds rounds, so up to q + L * (expiry - q) patients."""
+    p = load_config("configs/level0.yaml")
+    p.mechanism, p.expiry_rounds, p.fcfs_share, p.random_batch_size = "fcfs_then_random", 20, 0.25, 4  # q = 5
+    mech = make_mechanism(p)
+    assert mech.rounds(12).tolist() == [0, 1, 2, 3, 4, 5, 5, 5, 5, 6, 6, 6]
+    p.horizon, p.warmup = 10.0, 2.0
+    inst = make_instance(p, 0)
+    raw = simulate(p, inst, mech, make_policies(p), np.random.default_rng(0))
+    k = raw["kidneys"]
+    assert k["rounds"].max() <= p.expiry_rounds
+    assert k["n_offers"].max() <= 5 + 4 * 15
+    assert (k["n_offers"][k["outcome"] == 1] == 5 + 4 * 15).all()        # expired: the whole budget asked

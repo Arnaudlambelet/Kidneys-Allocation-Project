@@ -5,6 +5,9 @@ so f = 1 is FCFS (the kidney expires before the random part is reached) and f = 
 The random order must be the same for the same kidney and patients whatever the policies
 (common random numbers), so it is not drawn from a random stream: each (kidney, patient) pair
 gets a fixed pseudo-random key from a mixing hash, and the rest of the list is sorted by it.
+random_batch_size = L: the FCFS part is offered one patient per round, the random part L patients per
+round (the first acceptor of a round in that order wins, as in batch.py); L = 1 (default) is unchanged.
+Idea from Arnaud's lottery mechanism (FCFS for m positions, then a random order L at a time).
 """
 import numpy as np
 from .fcfs import FCFS
@@ -27,7 +30,13 @@ class FCFSThenRandom(FCFS):
     def __init__(self, params):
         super().__init__(params)
         self.q = int(round(params.fcfs_share * params.expiry_rounds))
+        self.L = max(1, int(params.random_batch_size))
 
     def order(self, kidney, waiting, instance, time):
         head, rest = waiting[:self.q], waiting[self.q:]
         return np.concatenate([head, rest[np.argsort(pair_key(kidney, rest), kind="stable")]])
+
+    def rounds(self, n):
+        """One patient per round in the FCFS part, then L per round."""
+        position = np.arange(n)
+        return np.where(position < self.q, position, self.q + (position - self.q) // self.L)
