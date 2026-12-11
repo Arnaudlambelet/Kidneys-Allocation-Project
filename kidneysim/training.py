@@ -3,7 +3,7 @@ import numpy as np
 from .setting import make_instance
 from .engine import simulate
 from .output import make_tables
-from .metrics import summarize
+from .metrics import summarize, by_year
 
 
 def train(params, mechanism, policies, rounds=30, per_round=2, seed=1000,
@@ -47,9 +47,10 @@ def train(params, mechanism, policies, rounds=30, per_round=2, seed=1000,
     return history
 
 
-def evaluate(params, mechanism, policies, seeds):
+def evaluate(params, mechanism, policies, seeds, yearly=None):
     """Simulate each seed with frozen policies (eval mode); one metrics summary per seed.
-    Use seeds not used in training, and the same seeds for everything you compare."""
+    Use seeds not used in training, and the same seeds for everything you compare.
+    yearly: a list to which the measures per calendar year of each seed are appended (metrics.by_year)."""
     for pol in policies:
         pol.set_mode("eval")
     mechanism.set_mode("eval")
@@ -58,5 +59,8 @@ def evaluate(params, mechanism, policies, seeds):
         inst = make_instance(params, s)
         raw = simulate(params, inst, mechanism, policies, np.random.default_rng(s),
                        record_offers=False)
-        summaries.append(summarize(make_tables(raw, inst, params), params))
+        tables = make_tables(raw, inst, params)
+        summaries.append(summarize(tables, params))
+        if yearly is not None:
+            yearly.append(by_year(tables, params, inst).assign(seed=s))
     return summaries

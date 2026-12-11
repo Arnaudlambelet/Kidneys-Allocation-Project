@@ -47,6 +47,9 @@ class Params:
     screening_explore: float = 0.05     # screening, training only: share of kidneys offered FCFS
     fcfs_share: float = 1.0             # fcfs_then_random: share of the offer budget in FCFS order
     random_batch_size: int = 1          # fcfs_then_random: patients asked per round in the random part
+    kidney_rate_sd: float = 0.0         # sd of the log of the yearly kidney-supply factor (0 = constant rates)
+    kidney_rate_mode: str = "independent"   # independent (safe and risky factors) or mix (total fixed)
+    kidney_rate_ar: float = 0.0         # AR(1) correlation of the factors between consecutive years
 
 
 def load_config(path=None, base="configs/base.yaml"):

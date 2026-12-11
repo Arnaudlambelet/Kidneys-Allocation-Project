@@ -36,6 +36,9 @@ Measure names (<o> = safe / risky, <t> = patient type name):
   n_patients_<t>, n_transplanted_<t>, n_exited_<t>, n_censored_<t>   after the warm-up
   share_transplanted_<t>, welfare_<t>, n_settled_<t>, n_censored_settled_<t>
   welfare_all                                    settled patients of every type
+
+by_year(tables, params, inst) gives the same kind of measures per calendar year (one row per year,
+warm-up included), to follow a world through good and bad years of kidney supply.
 """
 import numpy as np
 import pandas as pd
@@ -141,6 +144,41 @@ def summarize(tables, params, settle=10.0):
                 out[f"welfare_{t}_nu_{name}"] = mean_or_nan(s.utility.values[third == k])
     out["welfare_all"] = mean_or_nan(settled.utility)
     return out
+
+
+def by_year(tables, params, inst=None, settle=10.0):
+    """One row per calendar year y (kidneys and patients arriving in [y, y + 1)): the supply factors
+    (from inst, 1 if constant), kidneys arriving, the share discarded, the wait of safe kidneys
+    transplanted, the list size at the start of the year, and the welfare of the patients arriving that
+    year (NaN once their fate is not settled, i.e. after horizon - settle)."""
+    pat, kid = tables["patients"], tables["kidneys"]
+    n_years = int(np.ceil(params.horizon))
+    kid_year = np.floor(kid.arrival.values).astype(int)
+    pat_year = np.floor(pat.arrival.values).astype(int)
+    used = kid.outcome.values == "transplanted"
+    rec_arrival = np.full(len(kid), np.nan)
+    rec_arrival[used] = pat.arrival.values[kid.recipient_id.values[used].astype(int)]
+    wait = kid.arrival.values - rec_arrival
+    rows = []
+    for y in range(n_years):
+        k = kid_year == y
+        row = {"year": y,
+               "factor_safe": inst.factor_safe[y] if inst is not None and inst.factor_safe is not None else 1.0,
+               "factor_risky": inst.factor_risky[y] if inst is not None and inst.factor_risky is not None else 1.0,
+               "list_size": int(((pat.arrival.values <= y) & (pat.end.values > y)).sum())}
+        for o in ORGANS:
+            mine = k & (kid.organ_type.values == o)
+            row[f"n_{o}"] = int(mine.sum())
+            row[f"discard_{o}"] = mean_or_nan(~used[mine])
+        row["wait_safe"] = mean_or_nan(wait[k & used & (kid.organ_type.values == "safe")])
+        settled = y + 1 <= params.horizon - settle
+        arrived = pat_year == y
+        row["welfare_all"] = mean_or_nan(pat.utility.values[arrived]) if settled else np.nan
+        for t in params.patient_types:
+            mine = arrived & (pat.patient_type.values == t.name)
+            row[f"welfare_{t.name}"] = mean_or_nan(pat.utility.values[mine]) if settled else np.nan
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def mean_ci(values):
