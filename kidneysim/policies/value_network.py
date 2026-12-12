@@ -122,8 +122,7 @@ class ValueNetwork(Policy):
                  model=None, bin_width=0.05, max_wait=15.0, min_visits=20, tol=0.01, **model_options):
         self.j = type_index
         self.warmup, self.eta = params.warmup, params.eta
-        self.explorers = params.explorers                # training only, see Policy
-        self.explorers_decay = params.explorers_decay
+        self.set_explorers(params)                      # training only, see Policy
         self.decision_noise = params.decision_noise
         self.nu = params.patient_types[type_index].nu
         self.delta = np.array([t.delta for t in params.patient_types])

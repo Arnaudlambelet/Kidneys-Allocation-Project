@@ -32,10 +32,11 @@ parser.add_argument("--shares", type=float, nargs="+", default=[0.0, 0.25, 0.5, 
                     help="shares s of the unhealthy who refuse every risky kidney")
 parser.add_argument("--cutoff", type=float, default=0.8, help="wait until which the others accept risky kidneys")
 parser.add_argument("--group-share", type=float, default=0.03, help="size of the small test group")
+parser.add_argument("--eval-worlds", type=int, default=5, help="evaluation worlds (seeds 0, 1, ...)")
 args = parser.parse_args()
 SCALE = args.scale
 ENV_SEEDS = [2000, 2001, 2002, 2003] if SCALE <= 500 else [2000]
-EVAL_SEEDS = [0, 1, 2, 3, 4]
+EVAL_SEEDS = list(range(args.eval_worlds))
 
 
 def wait_cutoff_rule(j, p, cutoff):
@@ -88,7 +89,8 @@ def pure_profiles(cutoff, shares, group_share):
 
 if __name__ == "__main__":
     name = (f"scale{SCALE}_shares_" + "_".join(f"{s:g}" for s in args.shares)
-            + (f"_group{args.group_share:g}" if args.group_share != 0.03 else ""))
+            + (f"_group{args.group_share:g}" if args.group_share != 0.03 else "")
+            + (f"_worlds{args.eval_worlds}" if args.eval_worlds != 5 else ""))
     with recorded_output() as out:
         pure_profiles(args.cutoff, args.shares, args.group_share)
     save_result(name, out.text())

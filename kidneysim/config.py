@@ -33,6 +33,10 @@ class Params:
     patient_types: list
     explorers: float = 0.0   # share of explorers among learning patients (training only)
     explorers_decay: float = 0.8   # their share is multiplied by this after every round
+    explorers_from: str = "usual_wait"   # explorers stop following the rule at the usual acceptance
+                                         # wait ("usual_wait") or from their arrival ("arrival", Arnaud's)
+    qlearning_target: str = "greedy_path"   # qlearning: "greedy_path" (Q(lambda=1)) or "best_response"
+    qlearning_tie: float = 0.005   # best_response only: ties within this go to accepting (Arnaud's)
     decision_noise: float = 0.0    # sigma: accept iff value + N(0, sigma^2) >= value of waiting
     random_declines: float = 0.0   # qlearning, training: P(decline an offer at random) in the first round
     random_declines_decay: float = 0.7   # that probability is multiplied by this after every round

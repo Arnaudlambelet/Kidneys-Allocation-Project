@@ -48,7 +48,7 @@ class ThresholdBandit(Policy):
         self.learning_rate = params.bandit_learning_rate
         self.exploration = params.bandit_exploration if self.algorithm == "exp3" else 0.0
         self.never_share = params.bandit_never_share
-        self.explorers, self.explorers_decay = params.explorers, params.explorers_decay
+        self.set_explorers(params)
         self.min_samples = min_samples
         # start: 90% of the probability on "always" (accept_all) or on "never" (refuse_all)
         k = len(self.arms)

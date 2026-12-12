@@ -40,6 +40,19 @@ break the congestion (lesson 2); the option explore > 0 only declines at random.
 Arnaud's exploration: params.random_declines (p0) sets explore and random_declines_decay its decay, so
 every patient declines an offer at random with probability p0 * decay^round. The explorers' and the
 random decliners' trajectories are samples like any other (every patient of the type is used).
+
+Option qlearning_target = "best_response" (Arnaud's update, ported from his branch `lottery`): W learns
+the value of the BEST response, not of the current greedy rule. For every offer a patient of the type
+declined (after the warm-up), the next thing that happened gives the target:
+  - a next offer worth v' at wait t'      -> target max(v', W(t'))   (one step, best next action)
+  - the patient left the list             -> target 0
+  - still waiting at the horizon          -> dropped (censored)
+Each round W is fitted on the round's transitions until it stops moving (fitted Q-iteration), as
+DOUBLE Q-learning (two tables on the two halves of the patients, each deciding with itself and taking
+the value from the other: plain Q-learning's max of noisy estimates is biased upwards); bins without
+data take the nearest observed bin's value; then W moves `step` towards the result. Decision: accept
+iff u * kappa(d) >= W(wait) - qlearning_tie (ties go to accepting: within the noise, "decline now and
+take the next risky kidney" kept winning and drifted the rule to declining everything).
 """
 import numpy as np
 from .base import Policy
@@ -56,8 +69,7 @@ class QLearning(Policy):
         self.j = type_index
         self.warmup = params.warmup
         self.eta = params.eta
-        self.explorers = params.explorers                # training only, see Policy
-        self.explorers_decay = params.explorers_decay
+        self.set_explorers(params)                      # training only, see Policy
         self.decision_noise = params.decision_noise
         self.nu = params.patient_types[type_index].nu
         self.bin_width = bin_width
@@ -70,6 +82,8 @@ class QLearning(Policy):
         self.step, self.min_visits = step, min_visits
         self.round = 0
         self.mode = "train"
+        self.target = params.qlearning_target           # "greedy_path" or "best_response"
+        self.tie = params.qlearning_tie if self.target == "best_response" else 0.0
 
     def wait_bin(self, wait):
         return np.minimum((np.asarray(wait) / self.bin_width).astype(int), len(self.bins) - 1)
@@ -79,7 +93,7 @@ class QLearning(Policy):
 
     def decide(self, obs, rng):
         accept = self.accepts(self.offer_value(obs["risky"], obs["nu"], obs["d"]),
-                              self.W[self.wait_bin(obs["wait"])], rng)
+                              self.W[self.wait_bin(obs["wait"])] - self.tie, rng)
         if self.mode == "train" and self.explore > 0:
             eps = self.explore * self.explore_decay ** self.round
             accept = accept & ~(rng.random(len(accept)) < eps)   # random declines only
@@ -133,7 +147,77 @@ class QLearning(Policy):
             return np.zeros(0, int), np.zeros(0)
         return np.concatenate(bins_out), np.concatenate(targets)
 
+    def transitions(self, batch):
+        """best_response: (wait bin of the declined offer, has a next offer, its bin and value, patient)
+        for every offer a patient of this type declined after the warm-up; the patient's last offer
+        counts only if they then left the list (target 0), not if censored."""
+        out = {"bin": [], "has_next": [], "next_bin": [], "next_value": [], "patient": []}
+        for inst, raw in batch:
+            o, p = raw["offers"], raw["patients"]
+            available = available_offers(raw) if "position" in o else np.ones(len(o["patient"]), bool)
+            rows = np.flatnonzero((inst.p_type[o["patient"]] == self.j) & available)
+            pat, wait = o["patient"][rows], o["wait"][rows]
+            order = np.lexsort((wait, pat))                    # by patient, then wait
+            rows, pat, wait = rows[order], pat[order], wait[order]
+            b = self.wait_bin(wait)
+            value = self.offer_value(o["risky"][rows], o["nu"][rows], o["d"][rows])
+            same_next = np.append(pat[1:] == pat[:-1], False)
+            declined = ~o["accepted"][rows] & (inst.p_arrival[pat] + wait > self.warmup)
+            keep = declined & (same_next | (p["status"][pat] == EXITED))
+            nxt = np.minimum(np.arange(len(rows)) + 1, max(len(rows) - 1, 0))
+            out["bin"].append(b[keep])
+            out["has_next"].append(same_next[keep])
+            out["next_bin"].append(b[nxt][keep])
+            out["next_value"].append(value[nxt][keep])
+            out["patient"].append(pat[keep])
+        return {f: np.concatenate(v) if v else np.zeros(0) for f, v in out.items()}
+
+    def fitted_q(self, t, tol=1e-7, max_iter=2000, value_bins=400):
+        """best_response: double Q-learning fitted on the round's transitions (see the module docstring).
+        Transitions are grouped by (bin, next bin, next value rounded to 1/value_bins): the targets
+        depend only on those. Returns the mean of the two tables, or None without enough data."""
+        n = len(self.bins)
+
+        def groups(rows):
+            visits = np.bincount(t["bin"][rows], minlength=n)
+            h = rows & t["has_next"]
+            k = np.minimum((t["next_value"][h] * value_bins).astype(int), value_bins - 1)
+            key = (t["bin"][h] * n + t["next_bin"][h]) * value_bins + k
+            keys, inverse, count = np.unique(key, return_inverse=True, return_counts=True)
+            return {"visits": visits, "bin": keys // value_bins // n, "next": keys // value_bins % n,
+                    "count": count, "value": np.bincount(inverse, weights=t["next_value"][h]) / count}
+
+        def fit(g, seen, Q_decide, Q_value):
+            take = g["value"] >= Q_decide[g["next"]]
+            target = np.where(take, g["value"], Q_value[g["next"]]) * g["count"]   # exits add 0
+            mean = np.bincount(g["bin"], weights=target, minlength=n) / np.maximum(g["visits"], 1)
+            return fill_unseen(np.where(seen, mean, np.nan))
+
+        half = t["patient"] % 2 == 0
+        gA, gB = groups(half), groups(~half)
+        seenA, seenB = gA["visits"] >= self.min_visits / 2, gB["visits"] >= self.min_visits / 2
+        if not (seenA.any() and seenB.any()):
+            return None
+        QA, QB = self.W.copy(), self.W.copy()
+        for _ in range(max_iter):
+            newA, newB = fit(gA, seenA, QA, QB), fit(gB, seenB, QB, QA)
+            moved = max(np.max(np.abs(newA - QA)), np.max(np.abs(newB - QB)))
+            QA, QB = newA, newB
+            if moved < tol:
+                break
+        return (QA + QB) / 2
+
     def update(self, batch):
+        if self.target == "best_response":
+            t = self.transitions(batch)
+            t["bin"], t["next_bin"] = t["bin"].astype(int), t["next_bin"].astype(int)
+            t["patient"], t["has_next"] = t["patient"].astype(int), t["has_next"].astype(bool)
+            Q = self.fitted_q(t) if len(t["bin"]) else None
+            self.adapt_explorers(batch)
+            self.round += 1
+            if Q is not None:
+                self.W = (1 - self.step) * self.W + self.step * Q
+            return
         b, target = self.samples(batch)                # targets with this round's explorers
         self.adapt_explorers(batch)
         n = np.bincount(b, minlength=len(self.bins))
@@ -150,7 +234,7 @@ class QLearning(Policy):
 
     def accepts_risky(self):
         """Greedy decision on a risky kidney (d = 0) in every wait bin."""
-        return self.nu >= self.W
+        return self.nu >= self.W - self.tie
 
     def state(self):
         return {"W": self.W.copy(), "accepts_risky": self.accepts_risky()}
@@ -165,3 +249,11 @@ class QLearning(Policy):
         if self.eta == 0:
             return False
         return bool(np.mean(np.abs(self.W - old_state["W"])) > tol)
+
+
+def fill_unseen(q):
+    """Bins without data (NaN) take the value of the nearest observed bin to their right, or of the
+    last observed bin after it (Arnaud's rule)."""
+    seen = np.flatnonzero(~np.isnan(q))
+    idx = np.searchsorted(seen, np.arange(len(q)))
+    return q[seen[np.minimum(idx, len(seen) - 1)]]

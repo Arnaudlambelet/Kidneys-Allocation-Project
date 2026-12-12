@@ -37,7 +37,10 @@ kidney), --train-seed (default 1000; the evaluation worlds are always seeds 0-4,
 accept iff value + N(0, sigma^2) >= value of waiting, in training and evaluation, for threshold, qlearning,
 value_network and the best response of the certification; the bandit ignores it; agreement compares the
 noise-free rules), --random-declines (qlearning: Arnaud's exploration, P(decline an offer at random) in
-the first training round, x 0.7 per round; cell suffix _rdecl<p0>).
+the first training round, x 0.7 per round; cell suffix _rdecl<p0>), --explorers-from arrival (explorers accept
+only fresh safe kidneys from arrival, Arnaud's; suffix _arrival), --explorers-decay (suffix _edecay<x>),
+--qlearning-target best_response (Arnaud's update: max target, fitted Q-iteration, double Q; suffix
+_best_response).
 Yearly kidney supply (--kidney-rate-sd, default 0 = constant rates; --kidney-rate-mode independent / mix;
 --kidney-rate-ar): one log-normal factor per calendar year with mean 1, see base.yaml; in the name as
 _supply<sd>[_mix][_ar<ar>]. Every cell also saves its measures per calendar year and evaluation world
@@ -112,6 +115,9 @@ parser.add_argument("--agent", choices=list(AGENTS), default="threshold")
 parser.add_argument("--train-seed", type=int, default=1000)
 parser.add_argument("--explorers", type=float, default=None)
 parser.add_argument("--decision-noise", type=float, default=0.0, help="sigma, training and evaluation")
+parser.add_argument("--explorers-from", choices=["usual_wait", "arrival"], default="usual_wait")
+parser.add_argument("--explorers-decay", type=float, default=None, help="default base.yaml (0.8)")
+parser.add_argument("--qlearning-target", choices=["greedy_path", "best_response"], default="greedy_path")
 parser.add_argument("--random-declines", type=float, default=0.0,
                     help="qlearning: P(random decline) in round 1, x random_declines_decay (0.7) per round")
 parser.add_argument("--per-round", type=int, default=2)
@@ -142,13 +148,17 @@ EXPLORERS = args.explorers if args.explorers is not None else (0.05 if args.agen
 TRAINING = {"train_seed": args.train_seed, "explorers": EXPLORERS, "per_round": args.per_round,
             "max_rounds": args.rounds, "bandit_learning_rate": args.bandit_learning_rate or LEVEL1.bandit_learning_rate,
             "bandit_algorithm": args.bandit_algorithm, "decision_noise": args.decision_noise,
-            "random_declines": args.random_declines}
+            "random_declines": args.random_declines, "explorers_from": args.explorers_from,
+            "explorers_decay": args.explorers_decay if args.explorers_decay is not None else LEVEL1.explorers_decay,
+            "qlearning_target": args.qlearning_target}
 TRAINING_DEFAULTS = {"train_seed": 1000, "explorers": 0.05 if args.agent == "bandit" else 0.0, "per_round": 2,
                      "max_rounds": 30, "bandit_learning_rate": LEVEL1.bandit_learning_rate, "bandit_algorithm": "hedge",
-                     "decision_noise": 0.0, "random_declines": 0.0}
+                     "decision_noise": 0.0, "random_declines": 0.0,
+                     "explorers_from": "usual_wait", "explorers_decay": LEVEL1.explorers_decay,
+                     "qlearning_target": "greedy_path"}
 TRAINING_SHORT = {"train_seed": "train", "explorers": "expl", "per_round": "perround", "max_rounds": "rounds",
                   "bandit_learning_rate": "lr", "bandit_algorithm": "", "decision_noise": "noise",
-                  "random_declines": "rdecl"}
+                  "random_declines": "rdecl", "explorers_from": "", "explorers_decay": "edecay", "qlearning_target": ""}
 LABEL = ((f"fcfs_first_{args.fcfs_first}" if args.mechanism == "fcfs_first" else args.mechanism)
          + (f"_L{args.random_batch_size}" if args.random_batch_size != 1 else ""))
 EXPIRY = f"cit{args.cit_max:g}" if args.eps is None else f"eps{args.eps:g}"
@@ -190,6 +200,8 @@ def make_params():
         level.update({"expiry_rounds": int(round(args.eps * lambda_p)), "eta": args.eta_paper / lambda_p})
     level.update({"mechanism": name, "policy": AGENTS[args.agent][0 if args.start == "accept" else 1],
                   "explorers": EXPLORERS, "decision_noise": args.decision_noise, "random_declines": args.random_declines,
+                  "explorers_from": args.explorers_from, "explorers_decay": TRAINING["explorers_decay"],
+                  "qlearning_target": args.qlearning_target,
                   "bandit_algorithm": args.bandit_algorithm,
                   "bandit_learning_rate": TRAINING["bandit_learning_rate"], **SUPPLY})
     if hours_per_round is not None:

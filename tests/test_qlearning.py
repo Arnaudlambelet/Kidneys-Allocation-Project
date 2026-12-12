@@ -73,6 +73,44 @@ def test_bootstrap_when_patient_accepted_what_greedy_declines():
     assert np.allclose(pol.W[3:], 0.7)   # beyond the data: flat
 
 
+def test_best_response_target_on_hand_made_round():
+    """Arnaud's update (qlearning_target = best_response): a declined offer's target is max(next offer,
+    W at the next offer), 0 if the patient then left; censored last offers are dropped. 20 patients
+    decline a risky kidney at 0.01 and take a safe one at 0.3, 20 decline and leave: W = 0.5 at bin 0,
+    and every unobserved bin takes the nearest observed value."""
+    p = load_config("configs/level0.yaml")
+    p.qlearning_target = "best_response"
+    t0 = p.warmup + 1
+    took_safe = [(0, t0, 0.3, TRANSPLANTED, [(0.01, True, False), (0.3, False, True)])] * 20
+    left = [(0, t0, 0.2, EXITED, [(0.01, True, False)])] * 20
+    censored = [(0, t0, 20.0, WAITING, [(0.01, True, False)])] * 20
+    pol = QLearning(0, p, step=1.0, min_visits=20)
+    t = pol.transitions(hand_made(p, took_safe + left + censored))
+    print(f"\n  transitions: {len(t['bin'])} (expected 40: the censored are dropped)")
+    assert len(t["bin"]) == 40
+    pol.update(hand_made(p, took_safe + left + censored))
+    print(f"  W on bins 0-7: {np.round(pol.W[:8], 4)}  (expected 0.5 everywhere)")
+    assert np.allclose(pol.W, 0.5)
+    assert not pol.accepts_risky().any()          # 0.4 < 0.5 - tie
+    # the greedy-path default is unchanged by the option
+    assert QLearning(0, load_config("configs/level0.yaml")).tie == 0.0
+
+
+def test_explorers_from_arrival():
+    """explorers_from = arrival (Arnaud's): explorers decline risky kidneys from wait 0, and stay so
+    after a round (explore_from is not moved to the usual acceptance wait)."""
+    p = load_config("configs/level0.yaml")
+    p.explorers, p.explorers_from, p.explorers_decay = 0.5, "arrival", 1.0
+    pol = QLearning(0, p)
+    obs = {"risky": np.ones(4000, bool), "nu": np.full(4000, 0.4), "d": np.zeros(4000, int),
+           "wait": np.full(4000, 0.01), "patient": np.arange(4000)}
+    declined = 1 - pol.decide(obs, np.random.default_rng(0)).mean()
+    pol.adapt_explorers(hand_made(p, [(0, p.warmup + 1, 0.3, TRANSPLANTED, [(0.3, False, True)])]))
+    print(f"\n  explorers 0.5 from arrival: risky declined at wait 0.01 {declined:.3f}; explore_from "
+          f"{pol.explore_from}, share {pol.explorers}")
+    assert 0.45 < declined < 0.55 and pol.explore_from == 0.0 and pol.explorers == 0.5
+
+
 def test_exploration_only_declines():
     p = load_config("configs/level0.yaml")
     rng = np.random.default_rng(0)

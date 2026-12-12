@@ -27,8 +27,7 @@ class LearnedThreshold(Policy):
         self.j = type_index
         self.nu = params.patient_types[type_index].nu
         self.eta = params.eta                            # quality lost per round of declines
-        self.explorers = params.explorers                # training only, see Policy
-        self.explorers_decay = params.explorers_decay
+        self.set_explorers(params)                      # training only, see Policy
         self.decision_noise = params.decision_noise
         self.warmup = params.warmup
         self.bins = np.arange(0, max_wait, bin_width)    # left edge of each bin

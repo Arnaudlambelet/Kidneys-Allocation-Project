@@ -8,6 +8,7 @@ class Policy:
     explorers = 0.0        # share of explorers among this type's patients (learners set it)
     explorers_decay = 1.0  # the share is multiplied by this after every round
     explore_from = np.inf  # wait from which explorers stop following the rule (set each round)
+    explorers_from_arrival = False   # True: explore_from stays 0 (params.explorers_from)
     decision_noise = 0.0   # sigma of the decision noise (learners read it from params)
 
     def decide(self, obs, rng):
@@ -28,6 +29,13 @@ class Policy:
             value = value + self.decision_noise * rng.standard_normal(len(value))
         return value >= wait_value
 
+    def set_explorers(self, params):
+        """Explorer settings from params (learners call it in __init__)."""
+        self.explorers, self.explorers_decay = params.explorers, params.explorers_decay
+        self.explorers_from_arrival = params.explorers_from == "arrival"
+        if self.explorers_from_arrival:
+            self.explore_from = 0.0
+
     def explorers_decline(self, accept, obs):
         """Training only: the explorers, a share of the patients chosen from their id, follow the
         rule until explore_from (the wait at which their type usually gets a kidney), then accept
@@ -35,7 +43,8 @@ class Policy:
         and those still waiting go on to observe the waits their type rarely reaches.
         Explorers only decline, never accept at random (lesson 2), and they decline only late:
         refusing risky kidneys early would congest the list (at level 1, 2.5% of the patients
-        refusing every risky kidney tips it)."""
+        refusing every risky kidney tips it). With explorers_from = "arrival" (Arnaud's) they accept
+        only fresh safe kidneys from their arrival on."""
         if self.mode != "train" or self.explorers == 0 or "patient" not in obs:
             return accept
         # multiplicative hashing of the id: the fractions are spread evenly over [0, 1)
@@ -56,7 +65,7 @@ class Policy:
             mine = (inst.p_type == self.j) & (inst.p_arrival > self.warmup) & (p["status"] == TRANSPLANTED)
             waits.append(p["end"][mine] - inst.p_arrival[mine])
         waits = np.concatenate(waits)
-        if len(waits):
+        if len(waits) and not self.explorers_from_arrival:
             self.explore_from = float(np.median(waits))
         self.explorers *= self.explorers_decay
 

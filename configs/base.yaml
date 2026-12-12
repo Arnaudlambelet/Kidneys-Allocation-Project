@@ -48,6 +48,12 @@ explorers: 0.0         # [ours] share of each learning type's patients who, duri
                        #        safe kidneys, so that waits their type rarely reaches are observed.
                        #        0 = no exploration.
 explorers_decay: 0.8   # [ours] the share of explorers is multiplied by this after every round
+explorers_from: usual_wait   # [ours] usual_wait: explorers follow the rule until their type's usual acceptance
+                       #        wait (above); arrival: they accept only fresh safe kidneys from arrival [Arnaud]
+qlearning_target: greedy_path   # [ours] qlearning's target: greedy_path = the current greedy rule along the
+                       #        patient's offers, Q(lambda = 1); best_response = Arnaud's max target, fitted
+                       #        Q-iteration, double Q (see policies/qlearning.py)
+qlearning_tie: 0.005   # [Arnaud] best_response only: accept iff value >= W - tie (ties go to accepting)
 decision_noise: 0.0    # [ours] sigma: a learner accepts iff value + N(0, sigma^2) >= its value of waiting,
                        #        in training and evaluation (threshold, qlearning, value_network; 0 = the rule)
 random_declines: 0.0   # [Arnaud] qlearning, training only: every patient declines an offer at random with this
