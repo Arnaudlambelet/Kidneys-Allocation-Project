@@ -37,6 +37,9 @@ the patients follow the rule until the usual acceptance wait, then accept only f
 kidneys, and their offers show the greedy rule what waiting brings. Without exploration, the greedy rule is the behaviour, so the target is the
 patient's final utility and W equals LearnedThreshold's V exactly. Random accepts would
 break the congestion (lesson 2); the option explore > 0 only declines at random.
+Arnaud's exploration: params.random_declines (p0) sets explore and random_declines_decay its decay, so
+every patient declines an offer at random with probability p0 * decay^round. The explorers' and the
+random decliners' trajectories are samples like any other (every patient of the type is used).
 """
 import numpy as np
 from .base import Policy
@@ -49,7 +52,7 @@ class QLearning(Policy):
     needs_offers = True
 
     def __init__(self, type_index, params, start="accept_all", bin_width=0.05, max_wait=15.0,
-                 explore=0.0, explore_decay=0.8, step=0.5, min_visits=20):
+                 explore=None, explore_decay=None, step=0.5, min_visits=20):
         self.j = type_index
         self.warmup = params.warmup
         self.eta = params.eta
@@ -62,7 +65,8 @@ class QLearning(Policy):
         # W = Q(decline) per wait bin. Start 0 accepts everything; start 1 refuses every
         # risky kidney (and still accepts safe ones: 1 >= 1)
         self.W = np.full(len(self.bins), 0.0 if start == "accept_all" else 1.0)
-        self.explore, self.explore_decay = explore, explore_decay
+        self.explore = params.random_declines if explore is None else explore
+        self.explore_decay = params.random_declines_decay if explore_decay is None else explore_decay
         self.step, self.min_visits = step, min_visits
         self.round = 0
         self.mode = "train"

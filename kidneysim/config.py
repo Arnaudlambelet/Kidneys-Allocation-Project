@@ -34,6 +34,8 @@ class Params:
     explorers: float = 0.0   # share of explorers among learning patients (training only)
     explorers_decay: float = 0.8   # their share is multiplied by this after every round
     decision_noise: float = 0.0    # sigma: accept iff value + N(0, sigma^2) >= value of waiting
+    random_declines: float = 0.0   # qlearning, training: P(decline an offer at random) in the first round
+    random_declines_decay: float = 0.7   # that probability is multiplied by this after every round
     cit_per_round_by_mechanism: dict = field(default_factory=dict)   # hours per round, by mechanism
     cit_max: Optional[float] = None                # hours; if set, expiry_rounds is derived from it
     quality_loss_per_hour: Optional[float] = None  # if set, eta is derived from it

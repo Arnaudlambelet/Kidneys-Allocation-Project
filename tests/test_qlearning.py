@@ -90,6 +90,36 @@ def test_exploration_only_declines():
     assert (QLearning(0, p, start="refuse_all").decide(obs, rng) == greedy).all()   # default 0
 
 
+def test_random_declines_from_params():
+    """Arnaud's exploration: params.random_declines in round 1, x random_declines_decay per round, train
+    mode only; off by default (a world with the default params equals one with explore = 0)."""
+    p = load_config("configs/level0.yaml")
+    assert p.random_declines == 0.0 and p.random_declines_decay == 0.7
+    obs = {"risky": np.zeros(20000, bool), "nu": np.full(20000, 0.4), "d": np.zeros(20000, int),
+           "wait": np.full(20000, 0.3)}               # safe offers: the rule accepts them all
+    p.random_declines = 0.1
+    pol = QLearning(0, p)
+    declined = [1 - pol.decide(obs, np.random.default_rng(0)).mean()]
+    pol.update([])                                   # no data: W unchanged, one more round
+    declined.append(1 - pol.decide(obs, np.random.default_rng(1)).mean())
+    print(f"\n  random declines: round 1 {declined[0]:.4f} (0.1), round 2 {declined[1]:.4f} (0.07)")
+    assert abs(declined[0] - 0.1) < 0.01 and abs(declined[1] - 0.07) < 0.01
+    pol.set_mode("eval")
+    assert pol.decide(obs, np.random.default_rng(2)).all()
+
+    # off by default: the same world as with explore = 0 given explicitly
+    q = rescale(load_config("configs/level0_eq1.yaml"), 200)
+    q.horizon, q.warmup = 30, 15
+    from kidneysim.setting import make_instance
+    from kidneysim.engine import simulate
+    runs = []
+    for explore in (None, 0.0):
+        pols = [QLearning(j, q, explore=explore) for j in range(2)]
+        runs.append(simulate(q, make_instance(q, 0), make_mechanism(q), pols, np.random.default_rng(0),
+                             record_offers=False))
+    assert all(np.array_equal(runs[0]["patients"][k], runs[1]["patients"][k]) for k in ("end", "status"))
+
+
 def test_train_records_offers_when_a_policy_needs_them():
     p = rescale(load_config("configs/level0.yaml"), 200)
     p.horizon, p.warmup = 30, 15
