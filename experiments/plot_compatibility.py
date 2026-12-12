@@ -39,6 +39,8 @@ def load():
     ended uncongested."""
     files = [f for f in glob.glob("results/compatibility/eps*.csv")]
     t = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    # the calibration check (--patient-blood donor) is not part of the main grid
+    t = t[t["patient_blood"].fillna("list") == "list"] if "patient_blood" in t else t
     t["setting"] = t["abo_rule"].map({"off": "off", "identical": "identical", "compatible": "compatible"})
     numeric = t.select_dtypes("number").columns.drop(["eps", "train_seed"], errors="ignore")
     g = t.groupby(["eps", "mechanism", "setting"])
@@ -92,7 +94,8 @@ def matrix_figure(kidney_shares, patient_shares):
 def heatmap_figure(s):
     """Welfare of the unhealthy, blood group (columns) x mechanism (rows), one panel per setting and eps."""
     eps_values = sorted(s["eps"].unique())
-    fig, axes = plt.subplots(len(eps_values), 3, figsize=(11, 2.9 * len(eps_values)), squeeze=False)
+    fig, axes = plt.subplots(len(eps_values), 3, figsize=(12, 3.6 * len(eps_values)), squeeze=False,
+                             gridspec_kw={"hspace": 0.45})
     mechs = [m for m in MECHANISMS if m in set(s["mechanism"])]
     cols = [f"welfare_unhealthy_blood_{g}" for g in BLOOD_GROUPS]
     vmin, vmax = s[cols].min().min(), s[cols].max().max()
@@ -112,7 +115,7 @@ def heatmap_figure(s):
             ax.set_xticklabels(BLOOD_GROUPS, fontsize=8)
             ax.set_yticks(range(len(mechs)))
             ax.set_yticklabels([MECHANISMS[m][0] for m in mechs] if c == 0 else [], fontsize=8)
-            ax.set_title(f"{SETTINGS[setting][0]}, eps = {eps:g}", fontsize=9)
+            ax.set_title(f"{SETTINGS[setting][0]}\neps = {eps:g}", fontsize=9)
             ax.tick_params(length=0)
     fig.colorbar(image, ax=axes, shrink=0.8, label="welfare of the unhealthy (mean utility)")
     save(fig, "compatibility_welfare_heatmap")
@@ -123,8 +126,8 @@ def groups_figure(s, eps):
     one line per mechanism."""
     measures = [("wait_blood_{}", BLOOD_GROUPS, "wait (years), by blood group"),
                 ("share_transplanted_blood_{}", BLOOD_GROUPS, "share transplanted, by blood group"),
-                ("wait_cpra_{}", CPRA, "wait (years), by cPRA bin (%)"),
-                ("share_transplanted_cpra_{}", CPRA, "share transplanted, by cPRA bin (%)")]
+                ("wait_cpra_{}", CPRA, "wait (years), by cPRA bin"),
+                ("share_transplanted_cpra_{}", CPRA, "share transplanted, by cPRA bin")]
     fig, axes = plt.subplots(len(measures), 3, figsize=(11, 10), sharey="row")
     for r, (pattern, groups, label) in enumerate(measures):
         for c, setting in enumerate(SETTINGS):
@@ -138,6 +141,8 @@ def groups_figure(s, eps):
             ax.set_xticklabels(groups)
             if r == 0:
                 ax.set_title(SETTINGS[setting][0], fontsize=9)
+            if groups is CPRA and r == len(measures) - 1:
+                ax.set_xlabel("cPRA (%)", fontsize=8, color="#555555")
             if c == 0:
                 ax.set_ylabel(label, fontsize=8)
             style(ax)

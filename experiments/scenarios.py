@@ -44,7 +44,8 @@ Compatibility (compatibility.py): --abo-rule off / identical / compatible, --cro
 --permissible (identical only: cPRA >= 0.98 may get any compatible kidney); in the name when on
 (_abo-<rule>, _crossmatch, _permissible). The types are then sub-types (health x blood group x cPRA
 bin): learners, the pooled best response (pooled within the same blood group and cPRA bin) and the
-small group per sub-type; the outcomes also by blood group and cPRA bin.
+small group per sub-type; the outcomes also by blood group and cPRA bin. --patient-blood donor (calibration
+check, name _pbdonor): patients' blood groups drawn with the donor shares instead of the waiting-list shares.
 Each cell is saved in results/<out>/<cell>.txt and .csv (--out, default scenarios); a cell whose CSV
 exists is skipped (resumable). --summary merges the cells matching --cells into <summary-name>.txt and
 .csv, and the mean over training seeds into <summary-name>_by_setting.txt and .csv.
@@ -106,6 +107,8 @@ parser.add_argument("--bandit-algorithm", choices=["hedge", "exp3"], default="he
 parser.add_argument("--abo-rule", choices=["off", "identical", "compatible"], default="off")
 parser.add_argument("--crossmatch", action="store_true", help="a pair needs a negative crossmatch")
 parser.add_argument("--permissible", action="store_true", help="identical: cPRA >= 0.98 get any compatible kidney")
+parser.add_argument("--patient-blood", choices=["list", "donor"], default="list",
+                    help="patients' blood groups: waiting-list shares (default) or the donor shares")
 parser.add_argument("--out", default="scenarios", help="results/<out>/")
 parser.add_argument("--summary", action="store_true", help="merge the saved cells")
 parser.add_argument("--cells", nargs="+", default=["cit*", "eps*"], help="--summary: cell name patterns")
@@ -139,7 +142,7 @@ EXPIRY = f"cit{args.cit_max:g}" if args.eps is None else f"eps{args.eps:g}"
 CELL = (f"{EXPIRY}_eta{args.eta_paper:g}_{LABEL}" + ("_refuse" if args.start == "refuse" else "")
         + "".join(f"_{SHORT[k]}{v:g}" for k, v in CHANGED.items())
         + ("" if args.abo_rule == "off" else f"_abo-{args.abo_rule}") + ("_crossmatch" if args.crossmatch else "")
-        + ("_permissible" if args.permissible else "")
+        + ("_permissible" if args.permissible else "") + ("_pbdonor" if args.patient_blood == "donor" else "")
         + ("" if args.agent == "threshold" else f"_{args.agent}")
         + "".join(f"_{TRAINING_SHORT[k]}{v:g}" if isinstance(v, (int, float)) else f"_{v}"
                   for k, v in TRAINING.items() if v != TRAINING_DEFAULTS[k]))
@@ -172,6 +175,8 @@ def make_params():
     if args.abo_rule != "off" or args.crossmatch:
         level.update({"abo_rule": args.abo_rule, "crossmatch": args.crossmatch,
                       "permissible_for_highly_sensitized": args.permissible})
+    if args.patient_blood == "donor":
+        level["patient_blood_groups"] = dict(base.kidney_blood_groups)
     if hours_per_round is not None:
         level["cit_per_round_by_mechanism"] = {name: hours_per_round}
     if "sr" in CHANGED or "risky_share" in CHANGED:
@@ -241,6 +246,7 @@ def run_cell():
     row = {"cell": CELL, "cit_max": args.cit_max, "eps": args.eps, "eta_paper": args.eta_paper, "mechanism": LABEL,
            "agent": args.agent, "start": args.start, **SETTING, **TRAINING, "biased_targets": biased,
            "abo_rule": args.abo_rule, "crossmatch": args.crossmatch, "permissible": args.permissible,
+           "patient_blood": args.patient_blood,
            "hours_per_round": p.cit_per_round, "expiry_rounds": p.expiry_rounds, "eta_per_round": p.eta,
            "rounds": len(history), "converged": converged, "regime": regime,
            "discards_per_world": " ".join(f"{x:.2f}" for x in discards)}
