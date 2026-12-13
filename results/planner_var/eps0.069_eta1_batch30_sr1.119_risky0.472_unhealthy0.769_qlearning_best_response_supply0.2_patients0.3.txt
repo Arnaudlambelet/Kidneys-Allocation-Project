@@ -1,0 +1,17 @@
+command: python experiments/scenarios.py --eps 0.069 --eta-paper 1 --sr 1.119 --risky-share 0.472 --unhealthy-share 0.769 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 30 --agent qlearning --qlearning-target best_response
+date: 2026-12-13 21:48:41
+commit: 13fba29
+uncommitted changes: yes
+
+cell eps0.069_eta1_batch30_sr1.119_risky0.472_unhealthy0.769_qlearning_best_response_supply0.2_patients0.3: s + r 1.119, r / (s + r) 0.472, unhealthy share 0.769
+mechanism batch, batch size 30, 0.5 h per round, expiry after 34 rounds (CIT 27 h), eta 0.00200 per round, 500 patients/year
+qlearning, start accept, training seed 1000, explorers 0, 2 worlds per round: stopped after 18 rounds
+regime congested (risky discarded per world: 1.00, 1.00, 1.00, 1.00, 1.00)
+CIT of transplanted kidneys: mean 10.0 h, median 10.0 h, 90th percentile 10.0 h
+T_safe 1.333  T_risky nan  risky discarded 100.0%  all discarded 46.9%  kappa of risky nan  welfare healthy 0.818, unhealthy 0.518
+healthy rule: refuses a fresh risky kidney from wait 0; most declined risky kidney accepted (rounds) at waits 0: -1, 0.25: -1, 0.5: -1, 0.75: -1, 1: -1, 1.25: -1, 1.5: -1, 1.75: -1, 2: -1, 2.25: -1, 2.5: -1, 2.75: -1, 3: -1
+unhealthy rule: refuses a fresh risky kidney from wait 0; most declined risky kidney accepted (rounds) at waits 0: -1, 0.25: -1, 0.5: -1, 0.75: -1, 1: -1, 1.25: -1, 1.5: -1, 1.75: -1, 2: -1, 2.25: -1, 2.5: -1, 2.75: -1, 3: -1
+type        small group, pooled BR   CIT boundary at waits [0.0, 0.4, 0.8, 1.2, 1.6] (h; - = refuses a fresh one)
+healthy           -0.0017 +- 0.0265   whole type +0.0000 +- 0.0000   pooled agreement 100.0%   safe [27, 27, 27, 20.5, 16.5]  risky [-, -, -, -, -]
+unhealthy         +0.0145 +- 0.0255   whole type +0.2291 +- 0.0235   pooled agreement 84.4%   safe [27, 27, 27, 27, 25.5]  risky [-, -, -, -, -]
+wall time 302 s

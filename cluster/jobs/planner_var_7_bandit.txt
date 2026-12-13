@@ -1,0 +1,272 @@
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 6 --agent bandit
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 17 --agent bandit
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 25 --agent bandit
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 29 --agent bandit
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 5 --agent bandit
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 27 --agent bandit
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 20 --agent bandit
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 11 --agent bandit
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 15 --agent bandit
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 25 --agent bandit
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 1 --agent bandit
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 0 --agent bandit
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 13 --agent bandit
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 12 --agent bandit
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 21 --agent bandit
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 6 --agent bandit
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 18 --agent bandit
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 12 --agent bandit
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 9 --agent bandit
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 25 --agent bandit
+--eps 0.074 --eta-paper 1 --sr 0.82 --risky-share 0.338 --unhealthy-share 0.219 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.074 --eta-paper 1 --sr 0.82 --risky-share 0.338 --unhealthy-share 0.219 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 21 --agent bandit
+--eps 0.074 --eta-paper 1 --sr 0.82 --risky-share 0.338 --unhealthy-share 0.219 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.074 --eta-paper 1 --sr 0.82 --risky-share 0.338 --unhealthy-share 0.219 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.074 --eta-paper 1 --sr 0.82 --risky-share 0.338 --unhealthy-share 0.219 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.074 --eta-paper 1 --sr 0.82 --risky-share 0.338 --unhealthy-share 0.219 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.074 --eta-paper 1 --sr 0.82 --risky-share 0.338 --unhealthy-share 0.219 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 8 --agent bandit
+--eps 0.468 --eta-paper 1 --sr 0.917 --risky-share 0.847 --unhealthy-share 0.186 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.468 --eta-paper 1 --sr 0.917 --risky-share 0.847 --unhealthy-share 0.186 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 23 --agent bandit
+--eps 0.468 --eta-paper 1 --sr 0.917 --risky-share 0.847 --unhealthy-share 0.186 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.468 --eta-paper 1 --sr 0.917 --risky-share 0.847 --unhealthy-share 0.186 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.468 --eta-paper 1 --sr 0.917 --risky-share 0.847 --unhealthy-share 0.186 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.468 --eta-paper 1 --sr 0.917 --risky-share 0.847 --unhealthy-share 0.186 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.468 --eta-paper 1 --sr 0.917 --risky-share 0.847 --unhealthy-share 0.186 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 38 --agent bandit
+--eps 0.092 --eta-paper 1 --sr 1.179 --risky-share 0.603 --unhealthy-share 0.815 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.092 --eta-paper 1 --sr 1.179 --risky-share 0.603 --unhealthy-share 0.815 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 29 --agent bandit
+--eps 0.092 --eta-paper 1 --sr 1.179 --risky-share 0.603 --unhealthy-share 0.815 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.092 --eta-paper 1 --sr 1.179 --risky-share 0.603 --unhealthy-share 0.815 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.092 --eta-paper 1 --sr 1.179 --risky-share 0.603 --unhealthy-share 0.815 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.092 --eta-paper 1 --sr 1.179 --risky-share 0.603 --unhealthy-share 0.815 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.092 --eta-paper 1 --sr 1.179 --risky-share 0.603 --unhealthy-share 0.815 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 26 --agent bandit
+--eps 0.21 --eta-paper 1 --sr 0.701 --risky-share 0.158 --unhealthy-share 0.846 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.21 --eta-paper 1 --sr 0.701 --risky-share 0.158 --unhealthy-share 0.846 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 29 --agent bandit
+--eps 0.21 --eta-paper 1 --sr 0.701 --risky-share 0.158 --unhealthy-share 0.846 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.21 --eta-paper 1 --sr 0.701 --risky-share 0.158 --unhealthy-share 0.846 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.21 --eta-paper 1 --sr 0.701 --risky-share 0.158 --unhealthy-share 0.846 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.21 --eta-paper 1 --sr 0.701 --risky-share 0.158 --unhealthy-share 0.846 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.21 --eta-paper 1 --sr 0.701 --risky-share 0.158 --unhealthy-share 0.846 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 13 --agent bandit
+--eps 0.295 --eta-paper 1 --sr 0.911 --risky-share 0.583 --unhealthy-share 0.445 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.295 --eta-paper 1 --sr 0.911 --risky-share 0.583 --unhealthy-share 0.445 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 18 --agent bandit
+--eps 0.295 --eta-paper 1 --sr 0.911 --risky-share 0.583 --unhealthy-share 0.445 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.295 --eta-paper 1 --sr 0.911 --risky-share 0.583 --unhealthy-share 0.445 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.295 --eta-paper 1 --sr 0.911 --risky-share 0.583 --unhealthy-share 0.445 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.295 --eta-paper 1 --sr 0.911 --risky-share 0.583 --unhealthy-share 0.445 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.295 --eta-paper 1 --sr 0.911 --risky-share 0.583 --unhealthy-share 0.445 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 43 --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.81 --risky-share 0.116 --unhealthy-share 0.211 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.81 --risky-share 0.116 --unhealthy-share 0.211 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 16 --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.81 --risky-share 0.116 --unhealthy-share 0.211 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.81 --risky-share 0.116 --unhealthy-share 0.211 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.81 --risky-share 0.116 --unhealthy-share 0.211 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.81 --risky-share 0.116 --unhealthy-share 0.211 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.108 --eta-paper 1 --sr 1.138 --risky-share 0.679 --unhealthy-share 0.471 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.108 --eta-paper 1 --sr 1.138 --risky-share 0.679 --unhealthy-share 0.471 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 27 --agent bandit
+--eps 0.108 --eta-paper 1 --sr 1.138 --risky-share 0.679 --unhealthy-share 0.471 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.108 --eta-paper 1 --sr 1.138 --risky-share 0.679 --unhealthy-share 0.471 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.108 --eta-paper 1 --sr 1.138 --risky-share 0.679 --unhealthy-share 0.471 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.108 --eta-paper 1 --sr 1.138 --risky-share 0.679 --unhealthy-share 0.471 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.108 --eta-paper 1 --sr 1.138 --risky-share 0.679 --unhealthy-share 0.471 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 43 --agent bandit
+--eps 0.132 --eta-paper 1 --sr 0.885 --risky-share 0.43 --unhealthy-share 0.55 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.132 --eta-paper 1 --sr 0.885 --risky-share 0.43 --unhealthy-share 0.55 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 14 --agent bandit
+--eps 0.132 --eta-paper 1 --sr 0.885 --risky-share 0.43 --unhealthy-share 0.55 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.132 --eta-paper 1 --sr 0.885 --risky-share 0.43 --unhealthy-share 0.55 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.132 --eta-paper 1 --sr 0.885 --risky-share 0.43 --unhealthy-share 0.55 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.132 --eta-paper 1 --sr 0.885 --risky-share 0.43 --unhealthy-share 0.55 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.132 --eta-paper 1 --sr 0.885 --risky-share 0.43 --unhealthy-share 0.55 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 2 --agent bandit
+--eps 0.172 --eta-paper 1 --sr 0.426 --risky-share 0.385 --unhealthy-share 0.806 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.172 --eta-paper 1 --sr 0.426 --risky-share 0.385 --unhealthy-share 0.806 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 11 --agent bandit
+--eps 0.172 --eta-paper 1 --sr 0.426 --risky-share 0.385 --unhealthy-share 0.806 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.172 --eta-paper 1 --sr 0.426 --risky-share 0.385 --unhealthy-share 0.806 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.172 --eta-paper 1 --sr 0.426 --risky-share 0.385 --unhealthy-share 0.806 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.172 --eta-paper 1 --sr 0.426 --risky-share 0.385 --unhealthy-share 0.806 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.172 --eta-paper 1 --sr 0.426 --risky-share 0.385 --unhealthy-share 0.806 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 4 --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.485 --risky-share 0.517 --unhealthy-share 0.742 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.485 --risky-share 0.517 --unhealthy-share 0.742 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 10 --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.485 --risky-share 0.517 --unhealthy-share 0.742 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.485 --risky-share 0.517 --unhealthy-share 0.742 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.485 --risky-share 0.517 --unhealthy-share 0.742 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.034 --eta-paper 1 --sr 0.485 --risky-share 0.517 --unhealthy-share 0.742 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.232 --eta-paper 1 --sr 1.031 --risky-share 0.421 --unhealthy-share 0.711 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.232 --eta-paper 1 --sr 1.031 --risky-share 0.421 --unhealthy-share 0.711 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 20 --agent bandit
+--eps 0.232 --eta-paper 1 --sr 1.031 --risky-share 0.421 --unhealthy-share 0.711 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.232 --eta-paper 1 --sr 1.031 --risky-share 0.421 --unhealthy-share 0.711 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.232 --eta-paper 1 --sr 1.031 --risky-share 0.421 --unhealthy-share 0.711 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.232 --eta-paper 1 --sr 1.031 --risky-share 0.421 --unhealthy-share 0.711 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.232 --eta-paper 1 --sr 1.031 --risky-share 0.421 --unhealthy-share 0.711 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 20 --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.196 --risky-share 0.854 --unhealthy-share 0.312 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.196 --risky-share 0.854 --unhealthy-share 0.312 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 22 --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.196 --risky-share 0.854 --unhealthy-share 0.312 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.196 --risky-share 0.854 --unhealthy-share 0.312 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.196 --risky-share 0.854 --unhealthy-share 0.312 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.196 --risky-share 0.854 --unhealthy-share 0.312 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.033 --eta-paper 1 --sr 0.941 --risky-share 0.783 --unhealthy-share 0.408 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.033 --eta-paper 1 --sr 0.941 --risky-share 0.783 --unhealthy-share 0.408 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 19 --agent bandit
+--eps 0.033 --eta-paper 1 --sr 0.941 --risky-share 0.783 --unhealthy-share 0.408 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.033 --eta-paper 1 --sr 0.941 --risky-share 0.783 --unhealthy-share 0.408 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.033 --eta-paper 1 --sr 0.941 --risky-share 0.783 --unhealthy-share 0.408 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.033 --eta-paper 1 --sr 0.941 --risky-share 0.783 --unhealthy-share 0.408 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.164 --eta-paper 1 --sr 0.974 --risky-share 0.358 --unhealthy-share 0.197 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.164 --eta-paper 1 --sr 0.974 --risky-share 0.358 --unhealthy-share 0.197 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 6 --agent bandit
+--eps 0.164 --eta-paper 1 --sr 0.974 --risky-share 0.358 --unhealthy-share 0.197 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.164 --eta-paper 1 --sr 0.974 --risky-share 0.358 --unhealthy-share 0.197 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.164 --eta-paper 1 --sr 0.974 --risky-share 0.358 --unhealthy-share 0.197 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.164 --eta-paper 1 --sr 0.974 --risky-share 0.358 --unhealthy-share 0.197 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.164 --eta-paper 1 --sr 0.974 --risky-share 0.358 --unhealthy-share 0.197 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 21 --agent bandit
+--eps 0.069 --eta-paper 1 --sr 1.119 --risky-share 0.472 --unhealthy-share 0.769 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.069 --eta-paper 1 --sr 1.119 --risky-share 0.472 --unhealthy-share 0.769 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 10 --agent bandit
+--eps 0.069 --eta-paper 1 --sr 1.119 --risky-share 0.472 --unhealthy-share 0.769 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.069 --eta-paper 1 --sr 1.119 --risky-share 0.472 --unhealthy-share 0.769 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.069 --eta-paper 1 --sr 1.119 --risky-share 0.472 --unhealthy-share 0.769 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.069 --eta-paper 1 --sr 1.119 --risky-share 0.472 --unhealthy-share 0.769 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.069 --eta-paper 1 --sr 1.119 --risky-share 0.472 --unhealthy-share 0.769 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 9 --agent bandit
+--eps 0.249 --eta-paper 1 --sr 1.015 --risky-share 0.509 --unhealthy-share 0.858 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.249 --eta-paper 1 --sr 1.015 --risky-share 0.509 --unhealthy-share 0.858 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 19 --agent bandit
+--eps 0.249 --eta-paper 1 --sr 1.015 --risky-share 0.509 --unhealthy-share 0.858 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.249 --eta-paper 1 --sr 1.015 --risky-share 0.509 --unhealthy-share 0.858 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.249 --eta-paper 1 --sr 1.015 --risky-share 0.509 --unhealthy-share 0.858 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.249 --eta-paper 1 --sr 1.015 --risky-share 0.509 --unhealthy-share 0.858 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.249 --eta-paper 1 --sr 1.015 --risky-share 0.509 --unhealthy-share 0.858 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 39 --agent bandit
+--eps 0.383 --eta-paper 1 --sr 0.746 --risky-share 0.287 --unhealthy-share 0.554 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.383 --eta-paper 1 --sr 0.746 --risky-share 0.287 --unhealthy-share 0.554 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 26 --agent bandit
+--eps 0.383 --eta-paper 1 --sr 0.746 --risky-share 0.287 --unhealthy-share 0.554 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.383 --eta-paper 1 --sr 0.746 --risky-share 0.287 --unhealthy-share 0.554 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.383 --eta-paper 1 --sr 0.746 --risky-share 0.287 --unhealthy-share 0.554 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.383 --eta-paper 1 --sr 0.746 --risky-share 0.287 --unhealthy-share 0.554 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.383 --eta-paper 1 --sr 0.746 --risky-share 0.287 --unhealthy-share 0.554 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 48 --agent bandit
+--eps 0.127 --eta-paper 1 --sr 1.109 --risky-share 0.197 --unhealthy-share 0.504 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.127 --eta-paper 1 --sr 1.109 --risky-share 0.197 --unhealthy-share 0.504 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 6 --agent bandit
+--eps 0.127 --eta-paper 1 --sr 1.109 --risky-share 0.197 --unhealthy-share 0.504 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.127 --eta-paper 1 --sr 1.109 --risky-share 0.197 --unhealthy-share 0.504 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.127 --eta-paper 1 --sr 1.109 --risky-share 0.197 --unhealthy-share 0.504 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.127 --eta-paper 1 --sr 1.109 --risky-share 0.197 --unhealthy-share 0.504 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.127 --eta-paper 1 --sr 1.109 --risky-share 0.197 --unhealthy-share 0.504 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 24 --agent bandit
+--eps 0.185 --eta-paper 1 --sr 0.474 --risky-share 0.561 --unhealthy-share 0.586 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.185 --eta-paper 1 --sr 0.474 --risky-share 0.561 --unhealthy-share 0.586 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 27 --agent bandit
+--eps 0.185 --eta-paper 1 --sr 0.474 --risky-share 0.561 --unhealthy-share 0.586 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.185 --eta-paper 1 --sr 0.474 --risky-share 0.561 --unhealthy-share 0.586 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.185 --eta-paper 1 --sr 0.474 --risky-share 0.561 --unhealthy-share 0.586 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.185 --eta-paper 1 --sr 0.474 --risky-share 0.561 --unhealthy-share 0.586 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.185 --eta-paper 1 --sr 0.474 --risky-share 0.561 --unhealthy-share 0.586 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 45 --agent bandit
+--eps 0.045 --eta-paper 1 --sr 0.869 --risky-share 0.455 --unhealthy-share 0.824 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.045 --eta-paper 1 --sr 0.869 --risky-share 0.455 --unhealthy-share 0.824 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 9 --agent bandit
+--eps 0.045 --eta-paper 1 --sr 0.869 --risky-share 0.455 --unhealthy-share 0.824 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.045 --eta-paper 1 --sr 0.869 --risky-share 0.455 --unhealthy-share 0.824 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.045 --eta-paper 1 --sr 0.869 --risky-share 0.455 --unhealthy-share 0.824 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.045 --eta-paper 1 --sr 0.869 --risky-share 0.455 --unhealthy-share 0.824 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.051 --eta-paper 1 --sr 0.849 --risky-share 0.224 --unhealthy-share 0.702 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.051 --eta-paper 1 --sr 0.849 --risky-share 0.224 --unhealthy-share 0.702 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 3 --agent bandit
+--eps 0.051 --eta-paper 1 --sr 0.849 --risky-share 0.224 --unhealthy-share 0.702 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.051 --eta-paper 1 --sr 0.849 --risky-share 0.224 --unhealthy-share 0.702 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.051 --eta-paper 1 --sr 0.849 --risky-share 0.224 --unhealthy-share 0.702 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.051 --eta-paper 1 --sr 0.849 --risky-share 0.224 --unhealthy-share 0.702 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.051 --eta-paper 1 --sr 0.849 --risky-share 0.224 --unhealthy-share 0.702 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 21 --agent bandit
+--eps 0.137 --eta-paper 1 --sr 1.127 --risky-share 0.829 --unhealthy-share 0.604 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.137 --eta-paper 1 --sr 1.127 --risky-share 0.829 --unhealthy-share 0.604 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 8 --agent bandit
+--eps 0.137 --eta-paper 1 --sr 1.127 --risky-share 0.829 --unhealthy-share 0.604 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.137 --eta-paper 1 --sr 1.127 --risky-share 0.829 --unhealthy-share 0.604 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.137 --eta-paper 1 --sr 1.127 --risky-share 0.829 --unhealthy-share 0.604 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.137 --eta-paper 1 --sr 1.127 --risky-share 0.829 --unhealthy-share 0.604 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.137 --eta-paper 1 --sr 1.127 --risky-share 0.829 --unhealthy-share 0.604 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 36 --agent bandit
+--eps 0.097 --eta-paper 1 --sr 0.403 --risky-share 0.743 --unhealthy-share 0.122 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.097 --eta-paper 1 --sr 0.403 --risky-share 0.743 --unhealthy-share 0.122 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 15 --agent bandit
+--eps 0.097 --eta-paper 1 --sr 0.403 --risky-share 0.743 --unhealthy-share 0.122 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.097 --eta-paper 1 --sr 0.403 --risky-share 0.743 --unhealthy-share 0.122 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.097 --eta-paper 1 --sr 0.403 --risky-share 0.743 --unhealthy-share 0.122 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.097 --eta-paper 1 --sr 0.403 --risky-share 0.743 --unhealthy-share 0.122 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.097 --eta-paper 1 --sr 0.403 --risky-share 0.743 --unhealthy-share 0.122 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 28 --agent bandit
+--eps 0.354 --eta-paper 1 --sr 0.639 --risky-share 0.587 --unhealthy-share 0.884 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.354 --eta-paper 1 --sr 0.639 --risky-share 0.587 --unhealthy-share 0.884 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 13 --agent bandit
+--eps 0.354 --eta-paper 1 --sr 0.639 --risky-share 0.587 --unhealthy-share 0.884 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.354 --eta-paper 1 --sr 0.639 --risky-share 0.587 --unhealthy-share 0.884 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.354 --eta-paper 1 --sr 0.639 --risky-share 0.587 --unhealthy-share 0.884 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.354 --eta-paper 1 --sr 0.639 --risky-share 0.587 --unhealthy-share 0.884 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.354 --eta-paper 1 --sr 0.639 --risky-share 0.587 --unhealthy-share 0.884 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 27 --agent bandit
+--eps 0.145 --eta-paper 1 --sr 0.723 --risky-share 0.268 --unhealthy-share 0.561 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.145 --eta-paper 1 --sr 0.723 --risky-share 0.268 --unhealthy-share 0.561 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 24 --agent bandit
+--eps 0.145 --eta-paper 1 --sr 0.723 --risky-share 0.268 --unhealthy-share 0.561 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.145 --eta-paper 1 --sr 0.723 --risky-share 0.268 --unhealthy-share 0.561 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.145 --eta-paper 1 --sr 0.723 --risky-share 0.268 --unhealthy-share 0.561 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.145 --eta-paper 1 --sr 0.723 --risky-share 0.268 --unhealthy-share 0.561 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.145 --eta-paper 1 --sr 0.723 --risky-share 0.268 --unhealthy-share 0.561 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 49 --agent bandit
+--eps 0.04 --eta-paper 1 --sr 0.63 --risky-share 0.492 --unhealthy-share 0.635 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.04 --eta-paper 1 --sr 0.63 --risky-share 0.492 --unhealthy-share 0.635 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 27 --agent bandit
+--eps 0.04 --eta-paper 1 --sr 0.63 --risky-share 0.492 --unhealthy-share 0.635 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.04 --eta-paper 1 --sr 0.63 --risky-share 0.492 --unhealthy-share 0.635 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.04 --eta-paper 1 --sr 0.63 --risky-share 0.492 --unhealthy-share 0.635 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.04 --eta-paper 1 --sr 0.63 --risky-share 0.492 --unhealthy-share 0.635 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.316 --eta-paper 1 --sr 1.193 --risky-share 0.25 --unhealthy-share 0.2 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.316 --eta-paper 1 --sr 1.193 --risky-share 0.25 --unhealthy-share 0.2 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 28 --agent bandit
+--eps 0.316 --eta-paper 1 --sr 1.193 --risky-share 0.25 --unhealthy-share 0.2 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.316 --eta-paper 1 --sr 1.193 --risky-share 0.25 --unhealthy-share 0.2 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.316 --eta-paper 1 --sr 1.193 --risky-share 0.25 --unhealthy-share 0.2 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.316 --eta-paper 1 --sr 1.193 --risky-share 0.25 --unhealthy-share 0.2 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.316 --eta-paper 1 --sr 1.193 --risky-share 0.25 --unhealthy-share 0.2 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 30 --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.101 --risky-share 0.639 --unhealthy-share 0.114 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.101 --risky-share 0.639 --unhealthy-share 0.114 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 30 --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.101 --risky-share 0.639 --unhealthy-share 0.114 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.101 --risky-share 0.639 --unhealthy-share 0.114 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.101 --risky-share 0.639 --unhealthy-share 0.114 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.028 --eta-paper 1 --sr 1.101 --risky-share 0.639 --unhealthy-share 0.114 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.021 --eta-paper 1 --sr 1.164 --risky-share 0.306 --unhealthy-share 0.337 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.021 --eta-paper 1 --sr 1.164 --risky-share 0.306 --unhealthy-share 0.337 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 12 --agent bandit
+--eps 0.021 --eta-paper 1 --sr 1.164 --risky-share 0.306 --unhealthy-share 0.337 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.021 --eta-paper 1 --sr 1.164 --risky-share 0.306 --unhealthy-share 0.337 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.021 --eta-paper 1 --sr 1.164 --risky-share 0.306 --unhealthy-share 0.337 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.021 --eta-paper 1 --sr 1.164 --risky-share 0.306 --unhealthy-share 0.337 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.342 --eta-paper 1 --sr 0.88 --risky-share 0.895 --unhealthy-share 0.415 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs --agent bandit
+--eps 0.342 --eta-paper 1 --sr 0.88 --risky-share 0.895 --unhealthy-share 0.415 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism batch --batch-size 28 --agent bandit
+--eps 0.342 --eta-paper 1 --sr 0.88 --risky-share 0.895 --unhealthy-share 0.415 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism oracle --agent bandit
+--eps 0.342 --eta-paper 1 --sr 0.88 --risky-share 0.895 --unhealthy-share 0.415 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent bandit
+--eps 0.342 --eta-paper 1 --sr 0.88 --risky-share 0.895 --unhealthy-share 0.415 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism pi --agent bandit
+--eps 0.342 --eta-paper 1 --sr 0.88 --risky-share 0.895 --unhealthy-share 0.415 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_random_0 --agent bandit
+--eps 0.342 --eta-paper 1 --sr 0.88 --risky-share 0.895 --unhealthy-share 0.415 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 4 --agent bandit

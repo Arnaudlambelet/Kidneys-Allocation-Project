@@ -46,6 +46,8 @@ Yearly kidney supply (--kidney-rate-sd, default 0 = constant rates; --kidney-rat
 _supply<sd>[_mix][_ar<ar>]. Every cell also saves its measures per calendar year and evaluation world
 (supply factors, list size, risky and safe discards, T_safe, welfare of the patients arriving that year) in
 results/<out>/years/<cell>.csv.
+Yearly patient mix (--patient-share-sd, default 0 = constant shares): each type's share is multiplied by a
+log-normal factor per calendar year and renormalised (lambda_p fixed), see base.yaml; suffix _patients<sd>.
 Light certification on 5 evaluation worlds: the outcomes, the regime per world, and per type the gain of
 a 3% group playing the pooled Bellman best response (own offers where the order depends on the type; two
 states under Pi; the group is a copy of the type, its nu spread included), the gain when the WHOLE type
@@ -125,6 +127,8 @@ parser.add_argument("--scale", type=float, default=None, help="patients per year
 parser.add_argument("--kidney-rate-sd", type=float, default=0.0, help="sd of the log of the yearly supply factor")
 parser.add_argument("--kidney-rate-mode", choices=["independent", "mix"], default="independent")
 parser.add_argument("--kidney-rate-ar", type=float, default=0.0, help="AR(1) correlation between years")
+parser.add_argument("--patient-share-sd", type=float, default=0.0,
+                    help="sd of the log of each patient type's yearly share factor (0 = constant mix)")
 parser.add_argument("--agent", choices=list(AGENTS), default="threshold")
 parser.add_argument("--train-seed", type=int, default=1000)
 parser.add_argument("--explorers", type=float, default=None)
@@ -191,11 +195,14 @@ def cell_name(label):
 CELL = (cell_name(LABEL) + (f"_frozen_{args.frozen_from}" if args.frozen_from else "")
         + (f"_mechanism_from_{args.mechanism_from}" if args.mechanism_from else ""))
 SUPPLY = {"kidney_rate_sd": args.kidney_rate_sd, "kidney_rate_mode": args.kidney_rate_mode,
-          "kidney_rate_ar": args.kidney_rate_ar}
-SUPPLY_DEFAULTS = {"kidney_rate_sd": 0.0, "kidney_rate_mode": "independent", "kidney_rate_ar": 0.0}
-if args.kidney_rate_sd > 0:
-    CELL += (f"_supply{args.kidney_rate_sd:g}" + ("_mix" if args.kidney_rate_mode == "mix" else "")
-             + (f"_ar{args.kidney_rate_ar:g}" if args.kidney_rate_ar else ""))
+          "kidney_rate_ar": args.kidney_rate_ar, "patient_share_sd": args.patient_share_sd}
+SUPPLY_DEFAULTS = {"kidney_rate_sd": 0.0, "kidney_rate_mode": "independent", "kidney_rate_ar": 0.0,
+                   "patient_share_sd": 0.0}
+# yearly variability: the same suffix on every cell of a run, also on the policies a frozen cell reads
+VARIABILITY = ((f"_supply{args.kidney_rate_sd:g}" + ("_mix" if args.kidney_rate_mode == "mix" else "")
+                + (f"_ar{args.kidney_rate_ar:g}" if args.kidney_rate_ar else "")) if args.kidney_rate_sd > 0 else "")
+VARIABILITY += f"_patients{args.patient_share_sd:g}" if args.patient_share_sd > 0 else ""
+CELL += VARIABILITY
 OUT = Path("results") / args.out
 
 
@@ -310,7 +317,7 @@ def run_cell():
         mech.next_round_scores = []                  # scores of its own training (saved by that cell)
         print(f"mechanism frozen from {args.mechanism_from}")
     if args.frozen_from:
-        source = OUT / "policies" / f"{cell_name(args.frozen_from)}.pkl"
+        source = OUT / "policies" / f"{cell_name(args.frozen_from)}{VARIABILITY}.pkl"
         with open(source, "rb") as f:
             pols = [Frozen(pol) for pol in pickle.load(f)]
         print(f"frozen policies from {source.name} (trained under {args.frozen_from}), evaluated under {LABEL}")

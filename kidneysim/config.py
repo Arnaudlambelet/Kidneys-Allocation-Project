@@ -56,6 +56,7 @@ class Params:
     kidney_rate_sd: float = 0.0         # sd of the log of the yearly kidney-supply factor (0 = constant rates)
     kidney_rate_mode: str = "independent"   # independent (safe and risky factors) or mix (total fixed)
     kidney_rate_ar: float = 0.0         # AR(1) correlation of the factors between consecutive years
+    patient_share_sd: float = 0.0       # sd of the log of each patient type's yearly share factor (0 = constant mix)
 
 
 def load_config(path=None, base="configs/base.yaml"):

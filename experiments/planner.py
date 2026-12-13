@@ -6,6 +6,12 @@ learned before (naive planner).
     python experiments/planner.py --report    # surrogates, best mechanism per context, REPORT.md
     python experiments/planner.py --verify-jobs   # 5 new contexts: the predicted best design and FCFS, 3 seeds
 
+Yearly variability (same study, separate folder): the same three commands with
+    --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3
+add these two arguments to every cell (kidney supply and patient mix drawn again each calendar year,
+see configs/base.yaml) and use results/planner_var/. Both sd are free: any other value works, and 0
+(the default) gives exactly the cells of the study without variability.
+
 Every job is one cell of experiments/scenarios.py (--out planner), so the study is resumable and every
 cell is saved like the other grids. Design of the study:
   - contexts: a Latin hypercube of N_POINTS points over the unhealthy share, the risky share
@@ -35,7 +41,6 @@ from kidneysim.sweep import latin_hypercube
 from kidneysim.surrogate import Ridge, Logistic, choose_by_cv, rmse, r2, error_rate
 from kidneysim.output import recorded_output, save_result
 
-OUT = Path("results/planner")
 N_POINTS, SEED = 120, 2026
 LAMBDA_P = 500                       # patients per year (expiry rounds = eps * LAMBDA_P)
 BOUNDS = {"unhealthy": (0.1, 0.9), "risky": (0.1, 0.9), "sr": (0.4, 1.2),
@@ -53,7 +58,13 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--jobs", action="store_true")
 parser.add_argument("--report", action="store_true")
 parser.add_argument("--verify-jobs", action="store_true")
+parser.add_argument("--out", default="planner", help="results/<out>/ (cells, jobs and report)")
+parser.add_argument("--kidney-rate-sd", type=float, default=0.0,
+                    help="yearly kidney-supply variability passed to every cell (0 = constant)")
+parser.add_argument("--patient-share-sd", type=float, default=0.0,
+                    help="yearly patient-mix variability passed to every cell (0 = constant)")
 args = parser.parse_args()
+OUT = Path("results") / args.out
 
 
 def contexts():
@@ -74,7 +85,9 @@ def expiry(eps):
 
 def context_args(c):
     return (f"--eps {c.eps:g} --eta-paper 1 --sr {c.sr:g} --risky-share {c.risky:g} "
-            f"--unhealthy-share {c.unhealthy:g} --out planner")
+            f"--unhealthy-share {c.unhealthy:g} --out {args.out}"
+            + (f" --kidney-rate-sd {args.kidney_rate_sd:g}" if args.kidney_rate_sd > 0 else "")
+            + (f" --patient-share-sd {args.patient_share_sd:g}" if args.patient_share_sd > 0 else ""))
 
 
 def mechanism_args(name, m=None, k=None):

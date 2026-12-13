@@ -1,0 +1,15 @@
+command: python experiments/scenarios.py --eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 0 --agent qlearning --qlearning-target best_response --no-checks --frozen-from fcfs
+date: 2026-12-13 21:56:45
+commit: 13fba29
+uncommitted changes: yes
+
+frozen policies from eps0.157_eta1_fcfs_sr0.495_risky0.734_unhealthy0.864_qlearning_best_response_supply0.2_patients0.3.pkl (trained under fcfs), evaluated under fcfs_first_0
+cell eps0.157_eta1_fcfs_first_0_sr0.495_risky0.734_unhealthy0.864_qlearning_best_response_frozen_fcfs_supply0.2_patients0.3: s + r 0.495, r / (s + r) 0.734, unhealthy share 0.864
+mechanism fcfs_then_random (first 0 patients in FCFS order), batch size 1, 0.5 h per round, expiry after 78 rounds (CIT 49 h), eta 0.00200 per round, 500 patients/year
+qlearning, start accept, training seed 1000, explorers 0, 2 worlds per round: stopped after 0 rounds
+regime uncongested (risky discarded per world: 0.31, 0.32, 0.30, 0.35, 0.33)
+CIT of transplanted kidneys: mean 11.3 h, median 10.5 h, 90th percentile 14.0 h
+T_safe 2.333  T_risky 1.760  risky discarded 32.2%  all discarded 23.7%  kappa of risky 0.992  welfare healthy 0.325, unhealthy 0.270
+healthy rule: refuses a fresh risky kidney from wait 0; most declined risky kidney accepted (rounds) at waits 0: -1, 0.25: -1, 0.5: -1, 0.75: -1, 1: -1, 1.25: -1, 1.5: -1, 1.75: -1, 2: -1, 2.25: -1, 2.5: -1, 2.75: -1, 3: -1
+unhealthy rule: refuses a fresh risky kidney from wait 0; most declined risky kidney accepted (rounds) at waits 0: -1, 0.25: -1, 0.5: -1, 0.75: -1, 1: -1, 1.25: 1, 1.5: 13, 1.75: 9, 2: 4, 2.25: -1, 2.5: -1, 2.75: -1, 3: -1
+checks skipped; wall time 10 s

@@ -61,20 +61,39 @@ def supply_factors(params, rng):
     raise ValueError(f"unknown kidney_rate_mode {params.kidney_rate_mode!r}: use 'independent' or 'mix'")
 
 
+def yearly_patient_shares(params, rng):
+    """Share of each patient type per calendar year (patient_share_sd > 0). Year y: shares proportional
+    to share_j * exp(sd * z_jy - sd^2 / 2), z_jy standard normal, renormalised to sum to 1. The total
+    arrival rate lambda_p stays fixed; only the mix of types moves from year to year."""
+    n_years = int(np.ceil(params.horizon))
+    base = np.array([t.share for t in params.patient_types], float)
+    sd = params.patient_share_sd
+    w = base * np.exp(sd * rng.standard_normal((n_years, len(base))) - sd ** 2 / 2)
+    return w / w.sum(axis=1, keepdims=True)
+
+
 def make_instance(params, seed):
     """Everything exogenous, drawn before any mechanism runs."""
     # one random stream per component, so changing one does not shift the others. The 4th
     # stream (nu per patient) was added later: the first three children of spawn() do not depend
     # on how many are spawned, so the other draws are the same as before it existed. The 5th (yearly
-    # kidney supply) likewise: the factors are the same under every mechanism and policy
-    rng_p, rng_s, rng_r, rng_nu, rng_supply = [np.random.default_rng(s)
-                                               for s in np.random.SeedSequence(seed).spawn(5)]
+    # kidney supply) likewise: the factors are the same under every mechanism and policy. The 6th
+    # (yearly patient mix) too
+    rng_p, rng_s, rng_r, rng_nu, rng_supply, rng_mix = [np.random.default_rng(s)
+                                                        for s in np.random.SeedSequence(seed).spawn(6)]
     types = params.patient_types
 
     # patients
     p_arrival = poisson_times(params.lambda_p, params.horizon, rng_p)
     shares = [t.share for t in types]
     p_type = rng_p.choice(len(types), size=len(p_arrival), p=shares)
+    if params.patient_share_sd > 0:
+        # yearly patient mix: each patient's type is redrawn with the shares of its arrival year
+        # (rng_p is still used above, so the deadlines below come from the same draws as with sd 0)
+        mix = yearly_patient_shares(params, rng_mix)
+        year = np.minimum(p_arrival.astype(int), len(mix) - 1)
+        u = rng_mix.random(len(p_arrival))[:, None]
+        p_type = np.minimum((u > np.cumsum(mix[year], axis=1)).sum(axis=1), len(types) - 1)
     # nu per patient: Uniform(nu - nu_spread, nu + nu_spread) of the type; spread 0 (default) gives
     # exactly the type's nu. Utilities must stay in [0, 1]
     for t in types:

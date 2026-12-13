@@ -1,0 +1,28 @@
+command: python experiments/scenarios.py --eps 0.468 --eta-paper 1 --sr 0.917 --risky-share 0.847 --unhealthy-share 0.186 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent qlearning --qlearning-target best_response --no-checks --frozen-from fcfs
+date: 2026-12-13 22:27:53
+commit: 13fba29
+uncommitted changes: yes
+
+Predictor, scored on the next round's offers:
+ round  patient_type  risky       n  share_yes  auc  accuracy  brier
+     2             0  False    6830        1.0  NaN       1.0  0.000
+     2             0   True 6749497        0.0  NaN       1.0  0.000
+     2             1   True    9577        1.0  1.0       1.0  0.032
+     3             0  False    6993        1.0  NaN       1.0  0.000
+     3             0   True 6763080        0.0  NaN       1.0  0.000
+     3             1   True    8938        1.0  NaN       1.0  0.000
+     4             0  False    7039        1.0  NaN       1.0  0.000
+     4             0   True 6801210        0.0  NaN       1.0  0.000
+     4             1   True    9435        1.0  NaN       1.0  0.000
+     5             0  False    6937        1.0  NaN       1.0  0.000
+     5             0   True 7159333        0.0  NaN       1.0  0.000
+     5             1   True    9245        1.0  0.5       1.0  0.000
+     6             0  False    7088        1.0  NaN       1.0  0.000
+     6             0   True 6599295        0.0  NaN       1.0  0.000
+     6             1   True    9490        1.0  1.0       1.0  0.000
+     7             0  False    6764        1.0  NaN       1.0  0.000
+     7             0   True 6427843        0.0  NaN       1.0  0.000
+     7             1   True    9749        1.0  1.0       1.0  0.000
+     8             0  False    6940        1.0  NaN       1.0  0.000
+     8             0   True 6588139        0.0  NaN       1.0  0.000
+     8             1   True   10117        1.0  NaN       1.0  0.000

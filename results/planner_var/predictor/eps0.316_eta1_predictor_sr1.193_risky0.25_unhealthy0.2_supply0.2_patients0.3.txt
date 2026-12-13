@@ -1,0 +1,59 @@
+command: python experiments/scenarios.py --eps 0.316 --eta-paper 1 --sr 1.193 --risky-share 0.25 --unhealthy-share 0.2 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism predictor --agent threshold
+date: 2026-12-13 21:56:40
+commit: 13fba29
+uncommitted changes: yes
+
+Predictor, scored on the next round's offers:
+ round  patient_type  risky       n  share_yes   auc  accuracy  brier
+     2             0  False   38831      1.000   NaN     1.000  0.000
+     2             0   True  517378      0.000   NaN     0.000  1.000
+     2             1  False    2080      1.000   NaN     1.000  0.000
+     2             1   True    8276      0.979 0.500     0.979  0.021
+     3             0  False   39501      1.000   NaN     1.000  0.000
+     3             0   True  223866      0.000   NaN     1.000  0.000
+     3             1  False    1800      1.000   NaN     1.000  0.000
+     3             1   True    7990      0.970 0.746     0.971  0.029
+     4             0  False   39126      1.000   NaN     1.000  0.000
+     4             0   True  185907      0.000   NaN     1.000  0.000
+     4             1  False    2402      1.000   NaN     1.000  0.000
+     4             1   True    8597      0.889 0.935     0.936  0.063
+     5             0  False   39061      1.000   NaN     1.000  0.000
+     5             0   True  334960      0.000   NaN     1.000  0.000
+     5             1  False    3921      1.000   NaN     1.000  0.000
+     5             1   True   38243      0.149 0.991     0.259  0.665
+     6             0  False   36550      1.000   NaN     1.000  0.000
+     6             0   True 1370009      0.000   NaN     1.000  0.000
+     6             1  False    8300      1.000   NaN     1.000  0.000
+     6             1   True  469002      0.000   NaN     0.746  0.240
+     7             0  False   35350      1.000   NaN     1.000  0.000
+     7             0   True 1609590      0.000   NaN     1.000  0.000
+     7             1  False    7681      1.000   NaN     1.000  0.000
+     7             1   True  362125      0.000   NaN     1.000  0.000
+     8             0  False   35399      1.000   NaN     1.000  0.000
+     8             0   True 1643877      0.000   NaN     1.000  0.000
+     8             1  False    8322      1.000   NaN     1.000  0.000
+     8             1   True  384638      0.000   NaN     1.000  0.000
+     9             0  False   35607      1.000   NaN     1.000  0.000
+     9             0   True 1642890      0.000   NaN     1.000  0.000
+     9             1  False    8281      1.000   NaN     1.000  0.000
+     9             1   True  392243      0.000   NaN     1.000  0.000
+    10             0  False   36115      1.000   NaN     1.000  0.000
+    10             0   True 1499747      0.000   NaN     1.000  0.000
+    10             1  False    8501      1.000   NaN     1.000  0.000
+    10             1   True  372704      0.000   NaN     1.000  0.000
+    11             0  False   36403      1.000   NaN     1.000  0.000
+    11             0   True 1603000      0.000   NaN     1.000  0.000
+    11             1  False    8496      1.000   NaN     1.000  0.000
+    11             1   True  382826      0.000   NaN     1.000  0.000
+    12             0  False   36134      1.000   NaN     1.000  0.000
+    12             0   True 1640328      0.000   NaN     1.000  0.000
+    12             1  False    8384      1.000   NaN     1.000  0.000
+    12             1   True  386173      0.000   NaN     1.000  0.000
+    13             0  False   35935      1.000   NaN     1.000  0.000
+    13             0   True 1580942      0.000   NaN     1.000  0.000
+    13             1  False    8158      1.000   NaN     1.000  0.000
+    13             1   True  366447      0.000   NaN     1.000  0.000
+    14             0  False   35645      1.000   NaN     1.000  0.000
+    14             0   True 1815659      0.000   NaN     1.000  0.000
+    14             1  False    7459      1.000   NaN     1.000  0.000
+    14             1   True  399187      0.000   NaN     1.000  0.000

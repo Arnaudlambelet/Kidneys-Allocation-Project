@@ -1,0 +1,17 @@
+command: python experiments/scenarios.py --eps 0.132 --eta-paper 1 --sr 0.885 --risky-share 0.43 --unhealthy-share 0.55 --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3 --mechanism fcfs_first --fcfs-first 2 --agent bandit
+date: 2026-12-13 22:37:57
+commit: 13fba29
+uncommitted changes: yes
+
+cell eps0.132_eta1_fcfs_first_2_sr0.885_risky0.43_unhealthy0.55_bandit_supply0.2_patients0.3: s + r 0.885, r / (s + r) 0.43, unhealthy share 0.55
+mechanism fcfs_then_random (first 2 patients in FCFS order), batch size 1, 0.5 h per round, expiry after 66 rounds (CIT 43 h), eta 0.00200 per round, 500 patients/year
+bandit, start accept, training seed 1000, explorers 0.05, 2 worlds per round: did not converge within 30 rounds
+regime uncongested (risky discarded per world: 0.02, 0.00, 0.01, 0.02, 0.00)
+CIT of transplanted kidneys: mean 10.9 h, median 10.0 h, 90th percentile 12.5 h
+T_safe 0.583  T_risky 0.270  risky discarded 0.9%  all discarded 0.4%  kappa of risky 0.992  welfare healthy 0.915, unhealthy 0.568
+healthy rule: refuses a fresh risky kidney from wait 0; most declined risky kidney accepted (rounds) at waits 0: -1, 0.25: -1, 0.5: -1, 0.75: -1, 1: -1, 1.25: -1, 1.5: -1, 1.75: -1, 2: -1, 2.25: -1, 2.5: -1, 2.75: -1, 3: -1
+unhealthy rule: refuses a fresh risky kidney from wait inf; most declined risky kidney accepted (rounds) at waits 0: 66, 0.25: 66, 0.5: 66, 0.75: 66, 1: 66, 1.25: 66, 1.5: 66, 1.75: 66, 2: 66, 2.25: 66, 2.5: 66, 2.75: 66, 3: 66
+type        small group, pooled BR   CIT boundary at waits [0.0, 0.4, 0.8, 1.2, 1.6] (h; - = refuses a fresh one)
+healthy           +0.0003 +- 0.0299   whole type +0.0000 +- 0.0000   pooled agreement 100.0%   safe [43, 43, 43, 43, 43]  risky [-, -, -, -, -]
+unhealthy         +0.1851 +- 0.0181   whole type -0.2466 +- 0.0188   pooled agreement 0.0%   safe [43, 43, 43, 43, 43]  risky [43, 43, 43, 43, 43]
+wall time 352 s

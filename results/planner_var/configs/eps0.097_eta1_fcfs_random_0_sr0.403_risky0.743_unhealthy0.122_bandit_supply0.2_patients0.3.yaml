@@ -1,0 +1,28 @@
+policy: bandit
+patient_types:
+- name: healthy
+  share: 0.878
+  delta: 0.15
+  nu: 0.4
+- name: unhealthy
+  share: 0.122
+  delta: 0.5
+  nu: 0.6
+fcfs_share: 0.0
+expiry_rounds: 48
+eta: 0.002
+mechanism: fcfs_then_random
+explorers: 0.05
+decision_noise: 0.0
+random_declines: 0.0
+explorers_from: usual_wait
+explorers_decay: 0.8
+qlearning_target: greedy_path
+bandit_algorithm: hedge
+bandit_learning_rate: 5.0
+kidney_rate_sd: 0.2
+kidney_rate_mode: independent
+kidney_rate_ar: 0.0
+patient_share_sd: 0.3
+lambda_s: 51.7855
+lambda_r: 149.7145

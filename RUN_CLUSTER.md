@@ -133,3 +133,25 @@ These are new cells (new names) that extend the study without replacing anything
 
 Then submit them like any block, for example with `BLOCK=extra_seeds`. On the Mac, `planner.py --report`
 uses the training-seed-1000 cells for the surrogate, and the other seeds for the noise estimate.
+
+## 7. Same study with yearly variability (`planner_var_*` blocks)
+
+The same cells with the kidney supply and the patient mix drawn again each calendar year:
+
+| Parameter | Value used | Meaning |
+|---|---|---|
+| `--kidney-rate-sd` | 0.2 | sd of the log of the yearly factor of the safe and of the risky kidney rate (independent factors, mean 1) |
+| `--patient-share-sd` | 0.3 | sd of the log of each patient type's yearly share factor (renormalised, lambda_p fixed, mean shares unchanged) |
+
+Both are ordinary arguments of `experiments/scenarios.py` (defaults 0 = constant, see `configs/base.yaml`).
+The job lists `cluster/jobs/planner_var_<block>.txt` were written with
+
+```bash
+python experiments/planner.py --jobs --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3
+cp results/planner_var/jobs_<block>.txt cluster/jobs/planner_var_<block>.txt
+```
+
+To use other values, run the same command with other sd (cell names carry them: `_supply<sd>_patients<sd>`).
+Cells write to `results/planner_var/`, so they never mix with the study without variability. Submit a
+block like the others (`BLOCK=planner_var_1_best_response`), and report with
+`python experiments/planner.py --report --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3`.
