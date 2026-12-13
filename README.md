@@ -86,6 +86,10 @@ python experiments/scenarios.py --eps 0.1 --mechanism oracle --agent qlearning -
 python experiments/scenarios.py --summary --out market --cells "*" --summary-name summary    # merge cells
 python experiments/plot_scenarios.py                 # welfare and discards against eps, per eta
 
+# Blood-group (ABO) and crossmatch compatibility (compatibility.py; off by default): one cell, then figures
+python experiments/scenarios.py --eps 0.46 --eta-paper 1 --mechanism fcfs --scale 2000 --abo-rule identical --crossmatch --permissible --out compatibility
+python experiments/plot_compatibility.py               # summary table and figures of results/compatibility/
+
 # Redo the sweeps (slow, resumable; outputs in results/)
 python experiments/run_sweep.py --jobs 4                                       # level 0, 200 settings
 python experiments/run_sweep.py --config configs/sweep_level1.yaml --jobs 4    # level 1, 120 settings

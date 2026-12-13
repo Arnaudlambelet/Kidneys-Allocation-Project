@@ -4,6 +4,9 @@
 # Task i runs line i of cluster/jobs/$BLOCK.txt. Timings on a laptop core: median 1.5-2.5 min, max 12 min per
 # cell; memory up to 2.5 GB on the Mac, but some cells were killed at 4 GB on the cluster (exit 137): 8 GB.
 #SBATCH --job-name=kidneysim
+#SBATCH --account=cs-433
+#SBATCH --qos=academic
+#SBATCH --partition=academic
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=8G
 #SBATCH --time=03:00:00

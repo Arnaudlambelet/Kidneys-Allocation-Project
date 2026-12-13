@@ -54,6 +54,12 @@ learned rule with that best response on risky offers (diagnostics.decision_agree
 value network assume that a patient's offers do not depend on her own declines: under oracle and Pi their
 targets are biased (column biased_targets). The learned acceptance boundary is the CIT (hours) of the
 most declined kidney accepted at a few waits.
+Compatibility (compatibility.py): --abo-rule off / identical / compatible, --crossmatch,
+--permissible (identical only: cPRA >= 0.98 may get any compatible kidney); in the name when on
+(_abo-<rule>, _crossmatch, _permissible). The types are then sub-types (health x blood group x cPRA
+bin): learners, the pooled best response (pooled within the same blood group and cPRA bin) and the
+small group per sub-type; the outcomes also by blood group and cPRA bin. --patient-blood donor (calibration
+check, name _pbdonor): patients' blood groups drawn with the donor shares instead of the waiting-list shares.
 Each cell is saved in results/<out>/<cell>.txt and .csv (--out, default scenarios); a cell whose CSV
 exists is skipped (resumable). --summary merges the cells matching --cells into <summary-name>.txt and
 .csv, and the mean over training seeds into <summary-name>_by_setting.txt and .csv.
@@ -142,6 +148,11 @@ parser.add_argument("--no-early-stop", action="store_true",
                          "results/<out>/rounds/")
 parser.add_argument("--bandit-learning-rate", type=float, default=None)
 parser.add_argument("--bandit-algorithm", choices=["hedge", "exp3"], default="hedge")
+parser.add_argument("--abo-rule", choices=["off", "identical", "compatible"], default="off")
+parser.add_argument("--crossmatch", action="store_true", help="a pair needs a negative crossmatch")
+parser.add_argument("--permissible", action="store_true", help="identical: cPRA >= 0.98 get any compatible kidney")
+parser.add_argument("--patient-blood", choices=["list", "donor"], default="list",
+                    help="patients' blood groups: waiting-list shares (default) or the donor shares")
 parser.add_argument("--out", default="scenarios", help="results/<out>/")
 parser.add_argument("--summary", action="store_true", help="merge the saved cells")
 parser.add_argument("--cells", nargs="+", default=["cit*", "eps*"], help="--summary: cell name patterns")
@@ -187,6 +198,8 @@ def cell_name(label):
     """Name of the cell with this run's arguments under the mechanism label `label`."""
     return (f"{EXPIRY}_eta{args.eta_paper:g}_{label}" + ("_refuse" if args.start == "refuse" else "")
             + "".join(f"_{SHORT[k]}{v:g}" for k, v in CHANGED.items())
+            + ("" if args.abo_rule == "off" else f"_abo-{args.abo_rule}") + ("_crossmatch" if args.crossmatch else "")
+            + ("_permissible" if args.permissible else "") + ("_pbdonor" if args.patient_blood == "donor" else "")
             + ("" if args.agent == "threshold" else f"_{args.agent}")
             + "".join(f"_{TRAINING_SHORT[k]}{v:g}" if isinstance(v, (int, float)) else f"_{v}"
                       for k, v in TRAINING.items() if v != TRAINING_DEFAULTS[k]))
@@ -233,6 +246,11 @@ def make_params():
                   "qlearning_target": args.qlearning_target,
                   "bandit_algorithm": args.bandit_algorithm,
                   "bandit_learning_rate": TRAINING["bandit_learning_rate"], **SUPPLY})
+    if args.abo_rule != "off" or args.crossmatch:
+        level.update({"abo_rule": args.abo_rule, "crossmatch": args.crossmatch,
+                      "permissible_for_highly_sensitized": args.permissible})
+    if args.patient_blood == "donor":
+        level["patient_blood_groups"] = dict(base.kidney_blood_groups)
     if hours_per_round is not None:
         level["cit_per_round_by_mechanism"] = {name: hours_per_round}
     if "sr" in CHANGED or "risky_share" in CHANGED:
@@ -399,20 +417,24 @@ def run_cell():
     row = {"cell": CELL, "frozen_from": args.frozen_from or "", "batch_size": mech.batch_size,
            "fcfs_first": mech.q if p.mechanism == "fcfs_then_random" else np.nan, "cit_max": args.cit_max, "eps": args.eps, "eta_paper": args.eta_paper, "mechanism": LABEL,
            "agent": args.agent, "start": args.start, **SETTING, **SUPPLY, **TRAINING, "biased_targets": biased,
+           "abo_rule": args.abo_rule, "crossmatch": args.crossmatch, "permissible": args.permissible,
+           "patient_blood": args.patient_blood,
            "hours_per_round": p.cit_per_round, "expiry_rounds": p.expiry_rounds, "eta_per_round": p.eta,
            "rounds": len(history), "converged": converged, "regime": regime,
            "discards_per_world": " ".join(f"{x:.2f}" for x in discards)}
     row.update({k: v for k, v in o.items() if k.startswith(("cit_", "wait_", "discard_", "kappa_", "welfare_",
                                                              "share_transplanted_", "risky_to_", "rounds_",
                                                              "n_expired", "n_exhausted", "n_discarded",
-                                                             "recipient_rank_", "share_lottery"))})
+                                                             "recipient_rank_", "share_lottery", "gap_",
+                                                             "offers_per_kidney", "o_kidneys"))})
     for j, t in enumerate(p.patient_types):
         rule = learned_rule(pols[j], p, j, t.name, RULE_WAITS)
         row.update(rule)
         print(f"{t.name} rule: refuses a fresh risky kidney from wait {rule[f'refuses_fresh_risky_from_{t.name}']:g}; "
               "most declined risky kidney accepted (rounds) at waits " + ", ".join(
                   f"{w:g}: {rule[f'frontier_risky_{t.name}_{w:g}']:.0f}" for w in RULE_WAITS))
-    if p.eta == 0 and not CHANGED and not args.kidney_rate_sd and p.mechanism == "fcfs":
+    if (p.eta == 0 and not CHANGED and not args.kidney_rate_sd and p.mechanism == "fcfs"
+            and args.abo_rule == "off" and not args.crossmatch):
         # level 0 = AJQ Example 1: the profile played, and the simulated outcomes next to the fluid limit
         profile = level0_profile(o)
         row["ajq_profile"] = profile
@@ -435,7 +457,8 @@ def run_cell():
                                                              & raw["offers"]["risky"]] for inst, raw in batch])
         row[f"risky_offers_accepted_{t.name}"] = float(accepted.mean()) if len(accepted) else np.nan
         print(f"{t.name}: {row[f'risky_offers_accepted_{t.name}']:.4f} of {len(accepted)} risky offers accepted")
-    print(f"{'type':<10}{'small group, pooled BR':>24}   CIT boundary at waits {WAITS} (h; - = refuses a fresh one)")
+    width = max(10, max(len(t.name) for t in p.patient_types) + 2)
+    print(f"{'type':<{width}}{'small group, pooled BR':>24}   CIT boundary at waits {WAITS} (h; - = refuses a fresh one)")
     for j, t in enumerate(p.patient_types):
         pooled = best_response(batch, j, p, pooled=mech.type_blind, two_states=mech.excludes_risky_decliners)
         g = small_group_deviation(p, mech, pols, j, pooled, EVAL_SEEDS)
@@ -445,7 +468,7 @@ def run_cell():
         agree = decision_agreement(pols[j], pooled, grid, path_weights(offer_data(batch, j, p), grid)[0])
         safe, risky = boundary_hours(pols[j], p, j)
         text = lambda hours: "[" + ", ".join("-" if np.isnan(h) else f"{h:g}" for h in hours) + "]"
-        print(f"{t.name:<10}{g['mean']:>+15.4f} +- {g['ci95']:.4f}   whole type {whole['mean']:+.4f} +- "
+        print(f"{t.name:<{width}}{g['mean']:>+15.4f} +- {g['ci95']:.4f}   whole type {whole['mean']:+.4f} +- "
               f"{whole['ci95']:.4f}   pooled agreement {agree:.1%}   safe {text(safe)}  risky {text(risky)}")
         row.update({f"group_pooled_{t.name}": g["mean"], f"group_pooled_{t.name}_ci95": g["ci95"],
                     f"whole_type_pooled_{t.name}": whole["mean"], f"whole_type_pooled_{t.name}_ci95": whole["ci95"],

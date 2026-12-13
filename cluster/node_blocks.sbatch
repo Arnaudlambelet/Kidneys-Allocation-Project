@@ -4,6 +4,9 @@
 #   sbatch --export=ALL,BLOCKS="report_C_convergence report_B_level0 report_A_core report_D_market report_F_robustness report_E_planner" cluster/node_blocks.sbatch
 # Memory: 8 GB per cell (some cells were killed at 4 GB), so CELLS <= memory of the job / 8 GB.
 #SBATCH --job-name=kidneysim-report
+#SBATCH --account=cs-433
+#SBATCH --qos=academic
+#SBATCH --partition=academic
 #SBATCH --nodes=1
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=20

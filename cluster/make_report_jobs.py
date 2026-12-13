@@ -37,12 +37,15 @@ blocks["D_market"] = [
     f"--eps 0.1 --eta-paper 1 {m} --risky-share {r:g} --unhealthy-share {u:g} {a} --out report_D{seed_flag(s)}"
     for s in SEEDS[:3] for r in (0.1, 0.3, 0.5, 0.7, 0.9) for u in (0.1, 0.3, 0.5, 0.7, 0.9)
     for a in AGENTS.values() for m in MECHANISMS]
-# F. robustness: decision noise, or a yearly supply factor (log-normal, independent per kidney type)
+# F. robustness: decision noise; a yearly supply factor (log-normal, independent per kidney type); blood-group
+# and crossmatch compatibility (identical groups, permissible for the highly sensitized, patients' groups with
+# the donor shares)
 blocks["F_robustness"] = [
     f"--eps 0.1 --eta-paper 1 {m} {a} {variant} --out report_F{seed_flag(s)}"
-    for s in SEEDS[:5] for variant in ("--decision-noise 0.1", "--kidney-rate-sd 0.2")
-    for a in (AGENTS["best_response"], AGENTS["threshold"])
-    for m in ["--mechanism fcfs", "--mechanism pi", "--mechanism fcfs_first --fcfs-first 10", "--mechanism batch10"]]
+    for s in SEEDS[:5]
+    for variant in ("--decision-noise 0.1", "--kidney-rate-sd 0.2",
+                    "--abo-rule identical --crossmatch --permissible --patient-blood donor")
+    for a in AGENTS.values() for m in MECHANISMS]
 # E. planner completed: value network and Q(lambda) on points 0-39 (same cells as the threshold block),
 # threshold and bandit on points 40-119 (same cells as the best-response blocks 2 and 3)
 threshold_0_39 = (JOBS / "planner_6_threshold.txt").read_text().splitlines()

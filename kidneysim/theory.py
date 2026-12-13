@@ -13,7 +13,10 @@ def fcfs_wait(patient_types, supply):
     """Waiting time T at which the patients still on an FCFS list equal the kidney supply,
     when everybody accepts the kidneys counted in `supply` (kidneys per arriving patient):
     sum over types of share * exp(-delta T) = supply (AJQ, fluid limit).
-    One type: T = ln(share / supply) / delta."""
+    One type: T = ln(share / supply) / delta. If the supply covers every arriving patient
+    (supply >= sum of shares) there is no queue in the fluid limit: T = 0."""
+    if sum(t.share for t in patient_types) <= supply:
+        return 0.0
     return brentq(lambda T: sum(t.share * np.exp(-t.delta * T) for t in patient_types) - supply,
                   0, 100)
 

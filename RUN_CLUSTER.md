@@ -133,3 +133,34 @@ These are new cells (new names) that extend the study without replacing anything
 
 Then submit them like any block, for example with `BLOCK=extra_seeds`. On the Mac, `planner.py --report`
 uses the training-seed-1000 cells for the surrogate, and the other seeds for the noise estimate.
+
+## 7. The report run (tag `report-v1`)
+
+Every number in the report comes from this tag. Each result file's header must say
+`commit: <report-v1 hash>` and `uncommitted changes: no`. So nothing may be added to the checkout except
+under `results/` and `.venv/` (both ignored by git).
+
+| Block | Cells | Content |
+|---|---|---|
+| `report_C_convergence` | 30 | 5 agents × fcfs, pi, fcfs_first_10, eps 0.1, 2 seeds, 100 rounds without early stopping (`--no-early-stop`); per round in `results/report_C/rounds/`: welfare, discards, mean abs(dV), frontier d*(wait) |
+| `report_B_level0` | 100 | level 0 (eta 0, eps 0.46, FCFS), 5 agents × 2 starts × 10 seeds; checks, risky offers accepted per type, AJQ profile played and fluid-limit values |
+| `report_A_core` | 1400 | 5 agents × 7 mechanisms × eps 0.1 and 0.46 × 2 starts × 10 seeds, with the checks |
+| `report_D_market` | 2625 | 5 agents × 7 mechanisms × 25 markets (risky share × unhealthy share) × eps 0.1 × 3 seeds |
+| `report_F_robustness` | 525 | 5 agents × 7 mechanisms × eps 0.1 × 5 seeds × 3 scenarios: decision noise 0.1; supply sd 0.2; blood groups (identical + crossmatch + permissible, donor-share patients) |
+| `report_E_planner` | 1618 | value network and Q(lambda) on points 0-39, threshold and bandit on points 40-119 (`results/planner/`) |
+
+The 5 agents are threshold, bandit, value network, Q(lambda) (`--agent qlearning`) and best-response Q
+(`--agent qlearning --qlearning-target best_response`, Arnaud's class). `cluster/make_report_jobs.py`
+writes the job lists.
+
+On Jed (account cs-433, partition and qos `academic`, 7 GB per core, at most 1801 queued jobs per user),
+4 cells per array task:
+
+```bash
+B=report_A_core; N=$(wc -l < cluster/jobs/$B.txt)
+sbatch --array=1-$(( (N + 3) / 4 ))%150 --export=ALL,BLOCK=$B,CHUNK=4 cluster/slurm_chunk.sbatch
+# afterwards: failed cells (e.g. exit 137, memory), rerun with more memory
+sh cluster/failed_cells.sh $B
+N=$(wc -l < results/rerun_$B.txt)
+sbatch -c 5 --mem=34G --array=1-$N --export=ALL,BLOCK=$B,CHUNK=1,JOBFILE=results/rerun_$B.txt cluster/slurm_chunk.sbatch
+```

@@ -3,8 +3,8 @@
 Decision, as in QLearning: accept iff u * kappa(d) >= W(features), u = 1 (safe) or nu (risky).
 W is an afterstate value: the patient's situation after declining, whatever kidney was declined.
 So its features describe the patient, never the offer (no d, no organ): here the wait, delta and
-nu. A new patient feature (blood group, cPRA, a Pi declaration, nu drawn per patient) is one
-function in FEATURES, once the engine puts the field in obs.
+nu, and with compatibility on the blood group (one-hot) and the cPRA (obs fields put by the
+engine). A new patient feature (a Pi declaration, ...) is one function in FEATURES.
 
 Targets: exactly QLearning's (Watkins's Q(lambda = 1) along each patient's actual offers, one
 sample per wait bin started while waiting; see qlearning.py), with W read from the network
@@ -32,13 +32,25 @@ from .base import Policy
 from ..setting import kappa
 from ..engine import EXITED
 from ..offers import available_offers
+from ..compatibility import BLOOD_GROUPS, is_on, type_fields
 
-# feature name -> column, from an obs-like dict (wait, nu, patient_type) and delta of each type
+# feature name -> column, from an obs-like dict (wait, nu, patient_type; with compatibility on,
+# blood_group and cpra) and delta of each type
 FEATURES = {
     "wait": lambda obs, delta: np.asarray(obs["wait"], float),
     "delta": lambda obs, delta: delta[np.asarray(obs["patient_type"])],
     "nu": lambda obs, delta: np.asarray(obs["nu"], float),
+    "cpra": lambda obs, delta: np.asarray(obs["cpra"], float),
+    **{f"blood_{g}": (lambda obs, delta, k=k: (np.asarray(obs["blood_group"]) == k).astype(float))
+       for k, g in enumerate(BLOOD_GROUPS)},
 }
+PATIENT_FIELDS = ["nu", "blood_group", "cpra"]     # per-patient obs fields the features may read
+
+
+def default_features(params):
+    """wait, delta and nu; with compatibility on, also the blood group (one-hot) and the cPRA."""
+    extra = [f"blood_{g}" for g in BLOOD_GROUPS] + ["cpra"] if is_on(params) else []
+    return tuple(["wait", "delta", "nu"] + extra)
 
 
 class ValueModel:
@@ -118,7 +130,7 @@ class ValueModel:
 class ValueNetwork(Policy):
     needs_offers = True
 
-    def __init__(self, type_index, params, start="accept_all", features=("wait", "delta", "nu"),
+    def __init__(self, type_index, params, start="accept_all", features=None,
                  model=None, bin_width=0.05, max_wait=15.0, min_visits=20, tol=0.01, **model_options):
         self.j = type_index
         self.warmup, self.eta = params.warmup, params.eta
@@ -126,7 +138,8 @@ class ValueNetwork(Policy):
         self.decision_noise = params.decision_noise
         self.nu = params.patient_types[type_index].nu
         self.delta = np.array([t.delta for t in params.patient_types])
-        self.features = list(features)
+        self.features = list(features or default_features(params))
+        self.typical = type_fields(params, type_index, 1)   # blood group and cPRA of a typical patient
         self.bin_width, self.min_visits = bin_width, min_visits
         self.tol = tol                                   # stopping tolerance on W, see changed()
         self.bins = np.arange(0, max_wait, bin_width)
@@ -155,7 +168,7 @@ class ValueNetwork(Policy):
     def samples(self, batch):
         """(wait bin, obs at the start of the bin, target) of every sample of the round:
         QLearning.samples with W(features) in place of the table (see qlearning.py)."""
-        bins_out, nus, targets = [], [], []
+        bins_out, fields, targets = [], [], []
         for inst, raw in batch:
             o, p = raw["offers"], raw["patients"]
             mine = np.flatnonzero((inst.p_type == self.j) & (inst.p_arrival > self.warmup))
@@ -168,7 +181,8 @@ class ValueNetwork(Policy):
             rows = rows[np.lexsort((o["wait"][rows], o["patient"][rows]))]
             pat, wait = o["patient"][rows], o["wait"][rows]
             x = self.offer_value(o["risky"][rows], o["nu"][rows], o["d"][rows])
-            w_here = self.W({"wait": wait, "nu": o["nu"][rows], "patient_type": o["patient_type"][rows]})
+            w_here = self.W({"wait": wait, "patient_type": o["patient_type"][rows],
+                             **{f: o[f][rows] for f in PATIENT_FIELDS if f in o}})
             greedy = x >= w_here                                # would the greedy rule accept?
             actual = o["accepted"][rows]
             last = np.r_[pat[1:] != pat[:-1], True]             # last offer of each patient
@@ -197,16 +211,20 @@ class ValueNetwork(Policy):
             target = np.where(np.isnan(target) & fate_known, 0.0, target)
             ok = ~np.isnan(target)
             bins_out.append(b[ok])
-            nus.append(inst.p_nu[pid][ok])
+            per_patient = {"nu": inst.p_nu, "blood_group": getattr(inst, "p_blood", None),
+                           "cpra": getattr(inst, "p_cpra", None)}     # hand-made instances: nu only
+            fields.append({f: v[pid][ok] for f, v in per_patient.items() if v is not None})
             targets.append(target[ok])
         if not bins_out:
-            return np.zeros(0, int), self.sample_obs(np.zeros(0, int), np.zeros(0)), np.zeros(0)
+            empty = {"nu": np.zeros(0), "blood_group": np.zeros(0, int), "cpra": np.zeros(0)}
+            return np.zeros(0, int), self.sample_obs(np.zeros(0, int), empty), np.zeros(0)
         b = np.concatenate(bins_out)
-        return b, self.sample_obs(b, np.concatenate(nus)), np.concatenate(targets)
+        merged = {f: np.concatenate([x[f] for x in fields]) for f in fields[0]}
+        return b, self.sample_obs(b, merged), np.concatenate(targets)
 
-    def sample_obs(self, b, nu):
-        """The patient's situation at the start of wait bin b."""
-        return {"wait": self.bins[b], "nu": nu, "patient_type": np.full(len(b), self.j)}
+    def sample_obs(self, b, patient):
+        """The patient's situation at the start of wait bin b (patient: her nu, blood group, cPRA)."""
+        return {"wait": self.bins[b], "patient_type": np.full(len(b), self.j), **patient}
 
     def update(self, batch):
         b, obs, target = self.samples(batch)           # targets with this round's explorers
@@ -223,7 +241,9 @@ class ValueNetwork(Policy):
     def grid_W(self):
         """W in the middle of every wait bin, for this type's nu."""
         mid = self.bins + self.bin_width / 2
-        return self.W({"wait": mid, "nu": np.full(len(mid), self.nu), "patient_type": np.full(len(mid), self.j)})
+        typical = {f: np.repeat(v, len(mid)) for f, v in self.typical.items()}
+        return self.W({"wait": mid, "nu": np.full(len(mid), self.nu), "patient_type": np.full(len(mid), self.j),
+                       **typical})
 
     def accepts_risky(self):
         """Greedy decision on a risky kidney (d = 0) in every wait bin."""
@@ -245,12 +265,14 @@ class ValueNetwork(Policy):
 
 def shared_value_network(start):
     """Registry factory: one network shared by all the types that use this policy, with delta
-    and nu as inputs. make_policies builds the types in order, so a new model starts whenever
-    the type index does not increase (a new make_policies call)."""
+    and nu as inputs (and blood group and cPRA with compatibility on). make_policies builds the
+    types in order, so a new model starts whenever the type index does not increase (a new
+    make_policies call)."""
     def make(j, params):
+        features = default_features(params)
         if make.model is None or j <= make.last:
-            make.model = ValueModel(3, 0.0 if start == "accept_all" else 1.0, seed=0)
+            make.model = ValueModel(len(features), 0.0 if start == "accept_all" else 1.0, seed=0)
         make.last = j
-        return ValueNetwork(j, params, start=start, features=("wait", "delta", "nu"), model=make.model, tol=0.02)
+        return ValueNetwork(j, params, start=start, features=features, model=make.model, tol=0.02)
     make.model, make.last = None, -1
     return make

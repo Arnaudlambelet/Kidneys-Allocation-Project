@@ -43,6 +43,20 @@ kidney_rate_sd: 0.0    # [ours] yearly kidney supply: rate of year y = lambda * 
 kidney_rate_mode: independent  # [ours] independent: safe and risky get separate factors; mix: the total
                        #        lambda_s + lambda_r is fixed and only the risky share varies
 kidney_rate_ar: 0.0    # [ours] AR(1) correlation of the yearly factors between consecutive years
+abo_rule: "off"        # [ours] blood-group compatibility (compatibility.py): "off" (every pair), identical
+                       #        (same group only: Eurotransplant since 2010, mostly the US) or compatible
+                       #        (any biologically compatible pair, counterfactual). Quoted: YAML reads off as False
+permissible_for_highly_sensitized: false  # [ours] identical only: cPRA >= 0.98 may also get any compatible kidney
+crossmatch: false      # [ours] a pair also needs a negative crossmatch: a fixed per-pair uniform draw > cPRA
+patient_blood_groups: {O: 0.55, A: 0.27, B: 0.16, AB: 0.02}   # US waiting list, end 2023
+kidney_blood_groups: {O: 0.45, A: 0.36, B: 0.14, AB: 0.05}    # [placeholder] deceased donors
+cpra_mixture:          # US waiting list, end 2023: [low, high, probability], cPRA uniform on [low, high)
+  - [0.0, 0.0, 0.60]
+  - [0.01, 0.20, 0.105]
+  - [0.20, 0.80, 0.19]
+  - [0.80, 0.98, 0.05]
+  - [0.98, 0.995, 0.055]
+cpra_sensitized: 0.8   # [ours] with compatibility on, types are split by cPRA below / from this value
 policy: accept_all     # [ours] default rule of the patients (overridden by level files)
 explorers: 0.0         # [ours] share of each learning type's patients who, during training, follow
                        #        the rule until their type's usual acceptance wait, then accept only fresh

@@ -36,7 +36,8 @@ def offer_data(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False, el
     Only patients arriving after the warm-up count. Censored patients count until the
     horizon: the rates stay unbiased (unlike a Monte Carlo average of final utilities).
 
-    pooled=True: exposure and offers of patients of EVERY type, valued with type j's nu.
+    pooled=True: exposure and offers of patients of EVERY type, valued with type j's nu (with
+    compatibility on, every sub-type of the same blood group and cPRA bin as j).
     Under FCFS the offers a patient gets at a given wait depend on who waits longer, not on
     her own type, so other types show what type j would be offered at waits it rarely
     reaches (at level 1 no unhealthy patient waits until the safe kidneys come; the healthy
@@ -50,11 +51,15 @@ def offer_data(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False, el
     exposure = np.zeros(len(bins))
     exposure_eligible = np.zeros(len(bins))
     off_bin, off_x, off_risky, off_acc, declines = [], [], [], [], []
+    # pooled: only the types facing the same offers, i.e. with compatibility on the sub-types of
+    # the same blood group and cPRA bin (every type when compatibility is off)
+    tj = params.patient_types[j]
+    same = np.array([(t.blood_group, t.cpra_bin) == (tj.blood_group, tj.cpra_bin) for t in params.patient_types])
     for inst, raw in batch:
         o = raw["offers"]
         if not o:
             raise ValueError("offer_data needs worlds simulated with record_offers=True")
-        mine = ((inst.p_type == j) | pooled) & (inst.p_arrival > params.warmup)
+        mine = (same[inst.p_type] if pooled else inst.p_type == j) & (inst.p_arrival > params.warmup)
         stay = raw["patients"]["end"][mine] - inst.p_arrival[mine]
         exposure += time_in_bins(stay, bins, bin_width)
         if eligibility:            # eligible until the first decline of a risky kidney

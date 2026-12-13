@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from .compatibility import BLOOD_GROUPS
 from .engine import WAITING, TRANSPLANTED, EXITED, KIDNEY_TRANSPLANTED, EXPIRED, EXHAUSTED
 
 PATIENT_OUTCOME = {WAITING: "censored", TRANSPLANTED: "transplanted", EXITED: "exited"}
@@ -16,11 +17,16 @@ KIDNEY_OUTCOME = {KIDNEY_TRANSPLANTED: "transplanted", EXPIRED: "expired", EXHAU
 def make_tables(raw, inst, params):
     """Turn the raw arrays returned by simulate() into three DataFrames."""
     names = np.array([t.name for t in params.patient_types])
+    health = np.array([t.health or t.name for t in params.patient_types])   # sub-types: their health type
     p, k, o = raw["patients"], raw["kidneys"], raw["offers"]
+    groups = np.array(BLOOD_GROUPS)
 
     patients = pd.DataFrame({
         "patient_id": np.arange(len(inst.p_arrival)),
         "patient_type": names[inst.p_type],
+        "health_type": health[inst.p_type],
+        "blood_group": groups[inst.p_blood],
+        "cpra": inst.p_cpra,
         "nu": inst.p_nu,
         "arrival": inst.p_arrival,
         "end": p["end"],
@@ -31,6 +37,7 @@ def make_tables(raw, inst, params):
     kidneys = pd.DataFrame({
         "kidney_id": np.arange(len(inst.k_arrival)),
         "organ_type": np.where(inst.k_risky, "risky", "safe"),
+        "blood_group": groups[inst.k_blood],
         "arrival": inst.k_arrival,
         "outcome": pd.Series(k["outcome"]).map(KIDNEY_OUTCOME),
         "rounds": k["rounds"],
