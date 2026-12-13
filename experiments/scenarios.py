@@ -72,14 +72,15 @@ from kidneysim.config import load_config
 from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
 from kidneysim.training import train
-from kidneysim.output import recorded_output, save_result
-from kidneysim.metrics import aggregate
+from kidneysim.output import recorded_output, save_result, make_tables
+from kidneysim.metrics import aggregate, summarize
 from kidneysim.training import evaluate
 from kidneysim.diagnostics import (environment_batch, small_group_deviation, probe_grid,
                                    acceptance_boundary, deviation_test, path_weights, decision_agreement,
                                    learned_rule)
 from kidneysim.policies.bellman import best_response, offer_data
 from kidneysim.mechanisms.base import Mechanism
+from kidneysim.theory import level0_fluid_values, level0_profile
 from kidneysim.policies.base import Policy
 
 # name -> (registry name, parameters, hours per round of this mechanism or None for the default c)
@@ -136,6 +137,9 @@ parser.add_argument("--random-declines", type=float, default=0.0,
                     help="qlearning: P(random decline) in round 1, x random_declines_decay (0.7) per round")
 parser.add_argument("--per-round", type=int, default=2)
 parser.add_argument("--rounds", type=int, default=30)
+parser.add_argument("--no-early-stop", action="store_true",
+                    help="train exactly --rounds rounds; outcomes of every round's training worlds go to "
+                         "results/<out>/rounds/")
 parser.add_argument("--bandit-learning-rate", type=float, default=None)
 parser.add_argument("--bandit-algorithm", choices=["hedge", "exp3"], default="hedge")
 parser.add_argument("--out", default="scenarios", help="results/<out>/")
@@ -295,9 +299,35 @@ class Frozen(Policy):
         return False
 
 
+ROUNDS_LOG = []    # --no-early-stop: one row per training round
+CELL_PARAMS = []   # the cell's parameters, for log_round
+
+
+def log_round(r, batch, policies):
+    """One row per training round: outcomes of the round's training worlds (what the patients did while
+    learning), then the rule after the round's update: frontier d*(wait) and value of waiting per type, and
+    the mean |change| of that value since the previous round (NaN for the bandit, which has no value)."""
+    p = CELL_PARAMS[0]
+    runs = [summarize(make_tables(raw, inst, p), p) for inst, raw in batch]
+    entry = {"round": r + 1}
+    for key in ["welfare_all", "welfare_healthy", "welfare_unhealthy", "discard_risky", "wait_safe", "wait_risky"]:
+        entry[key] = float(np.nanmean([run.get(key, np.nan) for run in runs]))
+    for j, t in enumerate(p.patient_types):
+        policies[j].set_mode("eval")                 # the rule itself, without training exploration
+        rule = learned_rule(policies[j], p, j, t.name, RULE_WAITS)
+        policies[j].set_mode("train")
+        values = np.array([rule[f"value_{t.name}_{w:g}"] for w in RULE_WAITS])
+        previous = ROUNDS_LOG[-1][f"values_{t.name}"] if ROUNDS_LOG else np.full(len(values), np.nan)
+        entry[f"mean_abs_dV_{t.name}"] = float(np.mean(np.abs(values - previous)))
+        entry.update({k: v for k, v in rule.items() if k.startswith(("frontier_", "refuses_"))})
+        entry[f"values_{t.name}"] = values
+    ROUNDS_LOG.append(entry)
+
+
 def run_cell():
     started = time.time()
     p = make_params()
+    CELL_PARAMS.append(p)
     mech = make_mechanism(p)
     if args.mechanism_from:
         # the mechanism trained in another cell, frozen: same models, no more learning, no exploration
@@ -326,7 +356,9 @@ def run_cell():
         history = []                     # nothing learns: no training rounds
         mech.set_mode("eval")
     else:                                # (frozen policies: only a learning mechanism, the predictor, trains)
-        history = train(p, mech, pols, rounds=args.rounds, per_round=args.per_round, seed=args.train_seed)
+        history = train(p, mech, pols, rounds=args.rounds, per_round=args.per_round, seed=args.train_seed,
+                        min_rounds=args.rounds if args.no_early_stop else 8,
+                        on_round=log_round if args.no_early_stop else None)
     converged = len(history) < args.rounds
     if not args.frozen_from:
         path = OUT / "policies" / f"{CELL}.pkl"
@@ -380,12 +412,29 @@ def run_cell():
         print(f"{t.name} rule: refuses a fresh risky kidney from wait {rule[f'refuses_fresh_risky_from_{t.name}']:g}; "
               "most declined risky kidney accepted (rounds) at waits " + ", ".join(
                   f"{w:g}: {rule[f'frontier_risky_{t.name}_{w:g}']:.0f}" for w in RULE_WAITS))
+    if p.eta == 0 and not CHANGED and not args.kidney_rate_sd and p.mechanism == "fcfs":
+        # level 0 = AJQ Example 1: the profile played, and the simulated outcomes next to the fluid limit
+        profile = level0_profile(o)
+        row["ajq_profile"] = profile
+        theory = level0_fluid_values(p)
+        print(f"AJQ Example 1: the cell plays {profile}")
+        for key in ["wait_safe", "wait_risky", "discard_risky", "welfare_healthy", "welfare_unhealthy"]:
+            for name in ["eq1", "eq2"]:
+                row[f"ajq_{name}_{key}"] = theory[name][key]
+            print(f"  {key:<18} simulated {o[key]:.3f}   AJQ eq 1 {theory['eq1'][key]:.3f}   "
+                  f"eq 2 {theory['eq2'][key]:.3f}")
     if args.no_checks:
         row["seconds"] = round(time.time() - started)
         print(f"checks skipped; wall time {row['seconds']} s")
         return row, pd.concat(years, ignore_index=True)
     # the offers log grows with the scale: one environment world above 500 patients/year
     batch = environment_batch(p, mech, pols, ENV_SEEDS if p.lambda_p <= 500 else ENV_SEEDS[:1])
+    for j, t in enumerate(p.patient_types):
+        # share of the risky offers shown to this type that were accepted (environment worlds)
+        accepted = np.concatenate([raw["offers"]["accepted"][(inst.p_type[raw["offers"]["patient"]] == j)
+                                                             & raw["offers"]["risky"]] for inst, raw in batch])
+        row[f"risky_offers_accepted_{t.name}"] = float(accepted.mean()) if len(accepted) else np.nan
+        print(f"{t.name}: {row[f'risky_offers_accepted_{t.name}']:.4f} of {len(accepted)} risky offers accepted")
     print(f"{'type':<10}{'small group, pooled BR':>24}   CIT boundary at waits {WAITS} (h; - = refuses a fresh one)")
     for j, t in enumerate(p.patient_types):
         pooled = best_response(batch, j, p, pooled=mech.type_blind, two_states=mech.excludes_risky_decliners)
@@ -528,6 +577,11 @@ elif __name__ == "__main__":
     with recorded_output() as out:
         row, years = run_cell()
     # the yearly table first: a cell counts as done once its main CSV exists
+    if ROUNDS_LOG:
+        rounds = pd.DataFrame(ROUNDS_LOG)
+        rounds = rounds.drop(columns=[c for c in rounds if c.startswith("values_")])
+        save_result(CELL, "Training worlds, per round:\n" + rounds.round(4).to_string(index=False) + "\n",
+                    script=f"{args.out}/rounds", table=rounds)
     save_result(CELL, years_text(years, load_config(str(OUT / "configs" / f"{CELL}.yaml"))),
                 script=f"{args.out}/years", table=years)
     save_result(CELL, out.text(), script=args.out, table=pd.DataFrame([row]))

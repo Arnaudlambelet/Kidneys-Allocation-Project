@@ -51,6 +51,17 @@ def level0_fluid_values(params):
     }
 
 
+def level0_profile(summary):
+    """Which AJQ Example 1 profile a simulated level-0 cell plays, from what happened to risky kidneys
+    (measures of metrics.summarize, mean over evaluation worlds):
+      eq2:        most risky kidneys are discarded (everybody refuses them);
+      eq1:        risky kidneys are used and go to the unhealthy (healthy get under 5% of them);
+      accept_all: risky kidneys are used and the healthy get at least 5% of them."""
+    if summary["discard_risky"] > 0.5:
+        return "eq2"
+    return "eq1" if summary["risky_to_healthy"] < 0.05 else "accept_all"
+
+
 def stopping_position(patients_per_bin, bin_width, eta, delta, expiry_rounds=np.inf):
     """Segura's optimal stopping position on the risky route, on our discrete waiting grid.
 

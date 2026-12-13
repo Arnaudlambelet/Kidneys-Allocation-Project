@@ -1,0 +1,1400 @@
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent threshold --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent bandit --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent value_network --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --out report_A --train-seed 19000

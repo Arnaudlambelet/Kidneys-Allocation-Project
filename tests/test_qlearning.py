@@ -129,6 +129,13 @@ def test_learned_rule_is_read_through_decide():
     assert rule["value_unhealthy_0.5"] == 0.5 and rule["value_unhealthy_2"] == 0.7
     fixed = learned_rule(safe_only(1, p), p, 1, "unhealthy", [0.0])     # no value table: NaN
     assert fixed["frontier_risky_unhealthy_0"] == -1 and np.isnan(fixed["value_unhealthy_0"])
+    # the value network has W(obs), a function: read at the same waits, one finite value per wait
+    p.policy = "value_network"
+    network = make_policies(p)[1]
+    network.set_mode("eval")
+    rule = learned_rule(network, p, 1, "unhealthy", [0.0, 0.5, 1.0])
+    print(f"  value network (untrained): values {[rule[f'value_unhealthy_{w:g}'] for w in (0, 0.5, 1)]}")
+    assert all(np.isfinite(rule[f"value_unhealthy_{w:g}"]) for w in (0, 0.5, 1))
 
 
 def test_explorers_from_arrival():

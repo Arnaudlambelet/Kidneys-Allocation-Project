@@ -1,0 +1,30 @@
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent threshold --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism pi --agent threshold --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --agent threshold --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent qlearning --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism pi --agent qlearning --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --agent qlearning --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent qlearning --qlearning-target best_response --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism pi --agent qlearning --qlearning-target best_response --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --agent qlearning --qlearning-target best_response --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent threshold --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent threshold --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --agent threshold --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent qlearning --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent qlearning --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --agent qlearning --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent qlearning --qlearning-target best_response --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent qlearning --qlearning-target best_response --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --agent qlearning --qlearning-target best_response --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000

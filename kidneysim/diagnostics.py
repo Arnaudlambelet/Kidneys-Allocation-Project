@@ -233,10 +233,16 @@ def learned_rule(policy, params, j, name, waits):
            round(fresh["wait"][risky][refuses[0]] - 0.025, 3) if len(refuses) else np.inf}
     table = getattr(policy, "V", None)
     table = getattr(policy, "W", None) if table is None else table
-    for w, d in zip(waits, frontier):
+    if callable(table):                  # value network: W(obs), read at the same waits (risky rows)
+        grid = probe_grid(params, j, waits=waits + 0.025)
+        values = np.asarray(table(grid), float)[grid["risky"]]
+    elif table is not None:              # a table on 0.05-year wait bins
+        values = [table[min(int((w + 0.025) / policy.bin_width), len(table) - 1)] for w in waits]
+    else:
+        values = np.full(len(waits), np.nan)
+    for w, d, v in zip(waits, frontier, values):
         row[f"frontier_risky_{name}_{w:g}"] = int(d)
-        row[f"value_{name}_{w:g}"] = (np.nan if table is None else
-                                      float(table[min(int((w + 0.025) / policy.bin_width), len(table) - 1)]))
+        row[f"value_{name}_{w:g}"] = float(v)
     return row
 
 

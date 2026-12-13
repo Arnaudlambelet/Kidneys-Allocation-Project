@@ -145,3 +145,12 @@ def test_eta_zero_is_exactly_the_old_rule():
         for a, b in zip(sn, so):
             assert a.keys() == b.keys()
             assert all(a[k] == b[k] or (np.isnan(a[k]) and np.isnan(b[k])) for k in a)
+
+
+def test_level0_profile_reads_the_profile_from_what_happens_to_risky_kidneys():
+    """eq2 when risky kidneys are discarded, eq1 when they go to the unhealthy, accept_all otherwise."""
+    from kidneysim.theory import level0_profile
+    assert level0_profile({"discard_risky": 1.0, "risky_to_healthy": float("nan")}) == "eq2"
+    assert level0_profile({"discard_risky": 0.02, "risky_to_healthy": 0.0}) == "eq1"
+    assert level0_profile({"discard_risky": 0.0, "risky_to_healthy": 0.5}) == "accept_all"
+    print("level0_profile: eq2 / eq1 / accept_all as expected")
