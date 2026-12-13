@@ -1,0 +1,43 @@
+command: python experiments/scenarios.py --eps 0.069 --eta-paper 1 --sr 1.119 --risky-share 0.472 --unhealthy-share 0.769 --out planner --mechanism predictor --agent bandit
+date: 2026-12-13 17:18:48
+commit: 13fba29
+uncommitted changes: yes
+
+Predictor, scored on the next round's offers:
+ round  patient_type  risky      n  share_yes   auc  accuracy  brier
+     2             0  False   6299      1.000   NaN     1.000  0.000
+     2             0   True   6308      0.851 0.556     0.851  0.139
+     2             1  False  19930      1.000   NaN     1.000  0.000
+     2             1   True  19988      0.897 0.641     0.897  0.096
+     3             0  False   6653      1.000   NaN     1.000  0.000
+     3             0   True   7874      0.611 0.526     0.611  0.300
+     3             1  False  19897      1.000   NaN     1.000  0.000
+     3             1   True  23146      0.784 0.583     0.784  0.183
+     4             0  False   8056      1.000   NaN     1.000  0.000
+     4             0   True  14228      0.239 0.565     0.358  0.307
+     4             1  False  19139      1.000   NaN     1.000  0.000
+     4             1   True  34608      0.545 0.587     0.545  0.314
+     5             0  False  10386      1.000   NaN     1.000  0.000
+     5             0   True  86051      0.013 0.276     0.576  0.387
+     5             1  False  18754      1.000   NaN     1.000  0.000
+     5             1   True 237551      0.077 0.382     0.096  0.694
+     6             0  False   9677      1.000   NaN     1.000  0.000
+     6             0   True  57569      0.001 0.672     0.256  0.719
+     6             1  False  19931      1.000   NaN     1.000  0.000
+     6             1   True 820368      0.004 0.491     0.028  0.971
+     7             0  False   9423      1.000   NaN     1.000  0.000
+     7             0   True 279465      0.000 0.920     1.000  0.000
+     7             1  False  20262      1.000   NaN     1.000  0.000
+     7             1   True 613043      0.002 0.949     0.998  0.002
+     8             0  False   9324      1.000   NaN     1.000  0.000
+     8             0   True 276197      0.000   NaN     1.000  0.000
+     8             1  False  20366      1.000   NaN     1.000  0.000
+     8             1   True 619292      0.001 0.946     0.999  0.001
+     9             0  False   9249      1.000   NaN     1.000  0.000
+     9             0   True 276281      0.000   NaN     1.000  0.000
+     9             1  False  20286      1.000   NaN     1.000  0.000
+     9             1   True 618338      0.000 0.948     1.000  0.000
+    10             0  False   9322      1.000   NaN     1.000  0.000
+    10             0   True 283945      0.000   NaN     1.000  0.000
+    10             1  False  20177      1.000   NaN     1.000  0.000
+    10             1   True 619788      0.000 0.922     1.000  0.000

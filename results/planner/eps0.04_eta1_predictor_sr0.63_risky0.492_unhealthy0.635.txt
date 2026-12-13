@@ -1,0 +1,19 @@
+command: python experiments/scenarios.py --eps 0.04 --eta-paper 1 --sr 0.63 --risky-share 0.492 --unhealthy-share 0.635 --out planner --mechanism predictor --agent threshold
+date: 2026-12-13 17:21:51
+commit: 13fba29
+uncommitted changes: yes
+
+cell eps0.04_eta1_predictor_sr0.63_risky0.492_unhealthy0.635: s + r 0.63, r / (s + r) 0.492, unhealthy share 0.635
+mechanism predictor, batch size 1, 0.5 h per round, expiry after 20 rounds (CIT 20 h), eta 0.00200 per round, 500 patients/year
+threshold, start accept, training seed 1000, explorers 0, 2 worlds per round: did not converge within 30 rounds
+saved results/planner/predictor/eps0.04_eta1_predictor_sr0.63_risky0.492_unhealthy0.635.txt and its .csv
+predictor on the next round's offers, last round: type 0 safe AUC nan accuracy 1.000 Brier 0.000; type 0 risky AUC nan accuracy 1.000 Brier 0.000; type 1 safe AUC nan accuracy 1.000 Brier 0.000; type 1 risky AUC 0.978 accuracy 0.816 Brier 0.141
+regime bistable (risky discarded per world: 0.59, 0.38, 0.31, 0.32, 0.59)
+CIT of transplanted kidneys: mean 10.2 h, median 10.0 h, 90th percentile 10.0 h
+T_safe 2.772  T_risky 1.271  risky discarded 43.6%  all discarded 21.3%  kappa of risky 0.998  welfare healthy 0.661, unhealthy 0.279
+healthy rule: refuses a fresh risky kidney from wait 0; most declined risky kidney accepted (rounds) at waits 0: -1, 0.25: -1, 0.5: -1, 0.75: -1, 1: -1, 1.25: -1, 1.5: -1, 1.75: -1, 2: -1, 2.25: -1, 2.5: -1, 2.75: -1, 3: -1
+unhealthy rule: refuses a fresh risky kidney from wait 1.35; most declined risky kidney accepted (rounds) at waits 0: 20, 0.25: 20, 0.5: 20, 0.75: 20, 1: 20, 1.25: 9, 1.5: -1, 1.75: -1, 2: -1, 2.25: -1, 2.5: -1, 2.75: -1, 3: -1
+type        small group, pooled BR   CIT boundary at waits [0.0, 0.4, 0.8, 1.2, 1.6] (h; - = refuses a fresh one)
+healthy           -0.0075 +- 0.0615   whole type +0.0000 +- 0.0000   pooled agreement nan%   safe [20, 20, 20, 20, 16]  risky [-, -, -, -, -]
+unhealthy         +0.0085 +- 0.0368   whole type +0.0471 +- 0.0217   pooled agreement 39.2%   safe [20, 20, 20, 20, 20]  risky [20, 20, 20, 18, -]
+wall time 322 s

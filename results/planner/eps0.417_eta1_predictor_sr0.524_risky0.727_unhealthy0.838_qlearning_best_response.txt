@@ -1,0 +1,19 @@
+command: python experiments/scenarios.py --eps 0.417 --eta-paper 1 --sr 0.524 --risky-share 0.727 --unhealthy-share 0.838 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response
+date: 2026-12-13 17:28:59
+commit: 13fba29
+uncommitted changes: yes
+
+cell eps0.417_eta1_predictor_sr0.524_risky0.727_unhealthy0.838_qlearning_best_response: s + r 0.524, r / (s + r) 0.727, unhealthy share 0.838
+mechanism predictor, batch size 1, 0.5 h per round, expiry after 208 rounds (CIT 114 h), eta 0.00200 per round, 500 patients/year
+qlearning, start accept, training seed 1000, explorers 0, 2 worlds per round: did not converge within 30 rounds  (biased targets under this mechanism)
+saved results/planner/predictor/eps0.417_eta1_predictor_sr0.524_risky0.727_unhealthy0.838_qlearning_best_response.txt and its .csv
+predictor on the next round's offers, last round: type 0 safe AUC nan accuracy 1.000 Brier 0.000; type 0 risky AUC nan accuracy 1.000 Brier 0.000; type 1 safe AUC nan accuracy 1.000 Brier 0.000; type 1 risky AUC 0.598 accuracy 0.351 Brier 0.388
+regime congested (risky discarded per world: 1.00, 1.00, 1.00, 1.00, 1.00)
+CIT of transplanted kidneys: mean 10.0 h, median 10.0 h, 90th percentile 10.0 h
+T_safe 5.091  T_risky nan  risky discarded 100.0%  all discarded 72.4%  kappa of risky nan  welfare healthy 0.465, unhealthy 0.081
+healthy rule: refuses a fresh risky kidney from wait 0; most declined risky kidney accepted (rounds) at waits 0: -1, 0.25: -1, 0.5: -1, 0.75: -1, 1: -1, 1.25: -1, 1.5: -1, 1.75: -1, 2: -1, 2.25: -1, 2.5: -1, 2.75: -1, 3: -1
+unhealthy rule: refuses a fresh risky kidney from wait 0; most declined risky kidney accepted (rounds) at waits 0: -1, 0.25: -1, 0.5: -1, 0.75: -1, 1: -1, 1.25: -1, 1.5: -1, 1.75: -1, 2: -1, 2.25: -1, 2.5: -1, 2.75: -1, 3: -1
+type        small group, pooled BR   CIT boundary at waits [0.0, 0.4, 0.8, 1.2, 1.6] (h; - = refuses a fresh one)
+healthy           +0.0003 +- 0.0232   whole type +0.0000 +- 0.0000   pooled agreement nan%   safe [47.5, 47.5, 47, 46, 47]  risky [-, -, -, -, -]
+unhealthy         +0.2235 +- 0.0331   whole type +0.2262 +- 0.0062   pooled agreement 83.6%   safe [114, 114, 114, 112, 104]  risky [-, -, -, -, -]
+wall time 410 s

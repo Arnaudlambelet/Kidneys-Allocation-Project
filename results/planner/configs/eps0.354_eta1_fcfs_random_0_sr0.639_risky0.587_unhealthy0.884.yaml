@@ -1,0 +1,27 @@
+policy: learned
+patient_types:
+- name: healthy
+  share: 0.11599999999999999
+  delta: 0.15
+  nu: 0.4
+- name: unhealthy
+  share: 0.884
+  delta: 0.5
+  nu: 0.6
+fcfs_share: 0.0
+expiry_rounds: 177
+eta: 0.002
+mechanism: fcfs_then_random
+explorers: 0.0
+decision_noise: 0.0
+random_declines: 0.0
+explorers_from: usual_wait
+explorers_decay: 0.8
+qlearning_target: greedy_path
+bandit_algorithm: hedge
+bandit_learning_rate: 5.0
+kidney_rate_sd: 0.0
+kidney_rate_mode: independent
+kidney_rate_ar: 0.0
+lambda_s: 131.95350000000002
+lambda_r: 187.54649999999998

@@ -1,0 +1,47 @@
+command: python experiments/scenarios.py --eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism predictor --agent threshold
+date: 2026-12-13 17:18:31
+commit: 13fba29
+uncommitted changes: yes
+
+Predictor, scored on the next round's offers:
+ round  patient_type  risky      n  share_yes  auc  accuracy  brier
+     2             0  False   5887        1.0  NaN       1.0    0.0
+     2             0   True  15625        1.0  NaN       1.0    0.0
+     2             1  False   7778        1.0  NaN       1.0    0.0
+     2             1   True  20328        1.0  NaN       1.0    0.0
+     3             0  False  15864        1.0  NaN       1.0    0.0
+     3             0   True 468434        0.0  NaN       0.0    1.0
+     3             1  False      6        1.0  NaN       1.0    0.0
+     3             1   True  12262        1.0  NaN       1.0    0.0
+     4             0  False  15763        1.0  NaN       1.0    0.0
+     4             0   True 154211        0.0  NaN       1.0    0.0
+     4             1  False      7        1.0  NaN       1.0    0.0
+     4             1   True  28282        1.0  NaN       1.0    0.0
+     5             0  False  15695        1.0  NaN       1.0    0.0
+     5             0   True 159721        0.0  NaN       1.0    0.0
+     5             1  False      7        1.0  NaN       1.0    0.0
+     5             1   True  28153        1.0  NaN       1.0    0.0
+     6             0  False  15919        1.0  NaN       1.0    0.0
+     6             0   True 154295        0.0  NaN       1.0    0.0
+     6             1  False      3        1.0  NaN       1.0    0.0
+     6             1   True  28113        1.0  NaN       1.0    0.0
+     7             0  False  15969        1.0  NaN       1.0    0.0
+     7             0   True 154253        0.0  NaN       1.0    0.0
+     7             1  False      5        1.0  NaN       1.0    0.0
+     7             1   True  28476        1.0  NaN       1.0    0.0
+     8             0  False  15970        1.0  NaN       1.0    0.0
+     8             0   True 156047        0.0  NaN       1.0    0.0
+     8             1  False      8        1.0  NaN       1.0    0.0
+     8             1   True  28372        1.0  NaN       1.0    0.0
+     9             0  False  15853        1.0  NaN       1.0    0.0
+     9             0   True 153242        0.0  NaN       1.0    0.0
+     9             1  False     11        1.0  NaN       1.0    0.0
+     9             1   True  28589        1.0  0.5       1.0    0.0
+    10             0  False  15832        1.0  NaN       1.0    0.0
+    10             0   True 162276        0.0  NaN       1.0    0.0
+    10             1  False      5        1.0  NaN       1.0    0.0
+    10             1   True  28196        1.0  NaN       1.0    0.0
+    11             0  False  15853        1.0  NaN       1.0    0.0
+    11             0   True 158209        0.0  NaN       1.0    0.0
+    11             1  False      2        1.0  NaN       1.0    0.0
+    11             1   True  28287        1.0  0.5       1.0    0.0

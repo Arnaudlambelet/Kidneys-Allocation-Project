@@ -1,0 +1,26 @@
+policy: qlearning_selective
+patient_types:
+- name: healthy
+  share: 0.136
+  delta: 0.15
+  nu: 0.4
+- name: unhealthy
+  share: 0.864
+  delta: 0.5
+  nu: 0.6
+expiry_rounds: 78
+eta: 0.002
+mechanism: fcfs
+explorers: 0.0
+decision_noise: 0.0
+random_declines: 0.0
+explorers_from: usual_wait
+explorers_decay: 0.8
+qlearning_target: best_response
+bandit_algorithm: hedge
+bandit_learning_rate: 5.0
+kidney_rate_sd: 0.0
+kidney_rate_mode: independent
+kidney_rate_ar: 0.0
+lambda_s: 65.83500000000001
+lambda_r: 181.665

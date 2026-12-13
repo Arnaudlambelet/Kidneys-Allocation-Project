@@ -1,0 +1,47 @@
+command: python experiments/scenarios.py --eps 0.249 --eta-paper 1 --sr 0.963 --risky-share 0.415 --unhealthy-share 0.85 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response
+date: 2026-12-13 17:23:52
+commit: 13fba29
+uncommitted changes: yes
+
+Predictor, scored on the next round's offers:
+ round  patient_type  risky       n  share_yes   auc  accuracy  brier
+     2             0  False    8079      0.928 0.509     0.928  0.067
+     2             0   True    8803      0.000   NaN     0.004  0.684
+     2             1  False   21990      0.929 0.537     0.929  0.067
+     2             1   True   23686      0.839 0.535     0.839  0.135
+     3             0  False    1580      0.942 0.492     0.122  0.878
+     3             0   True  115033      0.000   NaN     1.000  0.000
+     3             1  False   28077      0.950 0.502     0.946  0.205
+     3             1   True 2344382      0.000   NaN     0.735  0.257
+     4             0  False    6281      0.965 0.541     0.965  0.034
+     4             0   True  499287      0.000   NaN     1.000  0.000
+     4             1  False   22778      0.965 0.514     0.965  0.034
+     4             1   True 1941160      0.000   NaN     1.000  0.000
+     5             0  False    6336      0.972 0.509     0.972  0.027
+     5             0   True  514916      0.000   NaN     1.000  0.000
+     5             1  False   22343      0.975 0.520     0.975  0.025
+     5             1   True 1953913      0.000   NaN     1.000  0.000
+     6             0  False    6167      0.982 0.516     0.982  0.018
+     6             0   True  494072      0.000   NaN     1.000  0.000
+     6             1  False   22578      0.982 0.540     0.982  0.018
+     6             1   True 1929042      0.000   NaN     1.000  0.000
+     7             0  False    6082      0.988 0.502     0.988  0.012
+     7             0   True  493494      0.000   NaN     1.000  0.000
+     7             1  False   22572      0.988 0.526     0.988  0.012
+     7             1   True 1960871      0.000   NaN     1.000  0.000
+     8             0  False    6028      0.994 0.532     0.994  0.006
+     8             0   True  494181      0.000   NaN     1.000  0.000
+     8             1  False   22528      0.991 0.516     0.991  0.009
+     8             1   True 1968011      0.000   NaN     1.000  0.000
+     9             0  False    6008      0.995 0.503     0.995  0.005
+     9             0   True  492694      0.000   NaN     1.000  0.000
+     9             1  False   22325      0.994 0.487     0.994  0.006
+     9             1   True 1960642      0.000   NaN     1.000  0.000
+    10             0  False    6098      0.996 0.540     0.996  0.004
+    10             0   True  510656      0.000   NaN     1.000  0.000
+    10             1  False   22146      0.996 0.523     0.996  0.004
+    10             1   True 1976829      0.000   NaN     1.000  0.000
+    11             0  False    6162      0.998 0.605     0.998  0.002
+    11             0   True  513038      0.000   NaN     1.000  0.000
+    11             1  False   22045      0.998 0.484     0.998  0.002
+    11             1   True 1956618      0.000   NaN     1.000  0.000
