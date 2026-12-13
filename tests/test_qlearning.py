@@ -74,26 +74,61 @@ def test_bootstrap_when_patient_accepted_what_greedy_declines():
 
 
 def test_best_response_target_on_hand_made_round():
-    """Arnaud's update (qlearning_target = best_response): a declined offer's target is max(next offer,
-    W at the next offer), 0 if the patient then left; censored last offers are dropped. 20 patients
-    decline a risky kidney at 0.01 and take a safe one at 0.3, 20 decline and leave: W = 0.5 at bin 0,
+    """Arnaud's Q-learning (qlearning_target = best_response): a declined offer's target is max(next offer,
+    Q at the next offer), 0 if the patient then left; censored last offers are dropped. 20 patients
+    decline a risky kidney at 0.01 and take a safe one at 0.3, 20 decline and leave: Q = 0.5 at bin 0,
     and every unobserved bin takes the nearest observed value."""
+    from kidneysim.policies.qlearning_best_response import QLearning as BestResponseQLearning
     p = load_config("configs/level0.yaml")
+    p.policy = "qlearning"
+    assert isinstance(make_policies(p)[0], QLearning)              # qlearning_target picks the learner
     p.qlearning_target = "best_response"
+    assert isinstance(make_policies(p)[0], BestResponseQLearning)
     t0 = p.warmup + 1
     took_safe = [(0, t0, 0.3, TRANSPLANTED, [(0.01, True, False), (0.3, False, True)])] * 20
     left = [(0, t0, 0.2, EXITED, [(0.01, True, False)])] * 20
     censored = [(0, t0, 20.0, WAITING, [(0.01, True, False)])] * 20
-    pol = QLearning(0, p, step=1.0, min_visits=20)
-    t = pol.transitions(hand_made(p, took_safe + left + censored))
+    batch = hand_made(p, took_safe + left + censored)
+    inst, raw = batch[0]
+    o = raw["offers"]                       # the fields Arnaud's offers reader also needs
+    o["kidney"] = np.arange(len(o["patient"]))
+    o["position"] = np.zeros(len(o["patient"]), int)
+    o["time"] = inst.p_arrival[o["patient"]] + o["wait"]
+    o["patient_type"] = inst.p_type[o["patient"]]
+    raw["kidneys"] = {"recipient": np.where(o["accepted"], o["patient"], -1)}
+    pol = BestResponseQLearning(0, p, step=1.0, min_visits=20)
+    t = pol.transitions(batch)
     print(f"\n  transitions: {len(t['bin'])} (expected 40: the censored are dropped)")
     assert len(t["bin"]) == 40
-    pol.update(hand_made(p, took_safe + left + censored))
-    print(f"  W on bins 0-7: {np.round(pol.W[:8], 4)}  (expected 0.5 everywhere)")
-    assert np.allclose(pol.W, 0.5)
-    assert not pol.accepts_risky().any()          # 0.4 < 0.5 - tie
-    # the greedy-path default is unchanged by the option
-    assert QLearning(0, load_config("configs/level0.yaml")).tie == 0.0
+    pol.update(batch)
+    print(f"  Q on bins 0-7: {np.round(pol.V[:8], 4)}  (expected 0.5 everywhere)")
+    assert np.allclose(pol.V, 0.5)
+    assert pol.threshold() == 0.0                 # 0.4 < 0.5 - tie: refuses risky kidneys from wait 0
+    with pytest.raises(ValueError):               # it explores by itself
+        p.random_declines = 0.1
+        make_policies(p)
+
+
+def test_learned_rule_is_read_through_decide():
+    """The logged rule: a threshold learner at level 1 whose V is 0.5 before 1 year and 0.7 after
+    accepts risky kidneys (nu = 0.6) while 0.6 * kappa(d) >= 0.5, then refuses even fresh ones."""
+    from kidneysim.diagnostics import learned_rule
+    from kidneysim.policies.fixed import safe_only
+    p = load_config("configs/level1.yaml")
+    pol = LearnedThreshold(1, p)
+    pol.set_mode("eval")
+    pol.V[:] = 0.5
+    pol.V[20:] = 0.7                                   # bins from 1.0 year
+    rule = learned_rule(pol, p, 1, "unhealthy", [0.0, 0.5, 1.0, 2.0])
+    d_star = int(np.floor(np.log(0.6 / 0.5) / p.eta))   # most declines with 0.6 kappa(d) >= 0.5
+    d_star = min(d_star, p.expiry_rounds)
+    print(f"\n  rule: {rule}\n  expected frontier {d_star} before 1 year, -1 after; refuses from 1.0")
+    assert rule["frontier_risky_unhealthy_0"] == rule["frontier_risky_unhealthy_0.5"] == d_star
+    assert rule["frontier_risky_unhealthy_1"] == rule["frontier_risky_unhealthy_2"] == -1
+    assert rule["refuses_fresh_risky_from_unhealthy"] == 1.0
+    assert rule["value_unhealthy_0.5"] == 0.5 and rule["value_unhealthy_2"] == 0.7
+    fixed = learned_rule(safe_only(1, p), p, 1, "unhealthy", [0.0])     # no value table: NaN
+    assert fixed["frontier_risky_unhealthy_0"] == -1 and np.isnan(fixed["value_unhealthy_0"])
 
 
 def test_explorers_from_arrival():

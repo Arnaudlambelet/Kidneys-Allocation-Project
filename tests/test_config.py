@@ -1,4 +1,7 @@
-from kidneysim.config import load_config
+import numpy as np
+import pytest
+import yaml
+from kidneysim.config import load_config, rescale
 
 
 def test_base_loads():
@@ -13,12 +16,47 @@ def test_level0_changes_types_and_keeps_defaults():
     assert p.expiry_rounds == 230
 
 
+# ---------------------------------------------------------------- kidney supply per patient
+
+def test_supply_per_patient_gives_the_old_rates():
+    # s = r = 0.4 kidneys per patient at 500 patients/year: 200 safe and 200 risky per year
+    p = load_config()
+    print(f"\n  s = r = 0.4, 500 patients/year -> lambda_s {p.lambda_s}, lambda_r {p.lambda_r}")
+    assert p.lambda_s == 200 and p.lambda_r == 200
+
+
+def test_supply_per_patient_follows_lambda_p(tmp_path):
+    p = load_config(write(tmp_path, "thick.yaml", {"lambda_p": 2000, "risky_per_patient": 0.1}))
+    print(f"\n  2000 patients/year, s = 0.4, r = 0.1 -> lambda_s {p.lambda_s}, lambda_r {p.lambda_r}")
+    assert p.lambda_s == 800 and p.lambda_r == 200
+
+
+def test_supply_per_year_still_accepted_and_identical(tmp_path):
+    """The old form (lambda_s = lambda_r = 200 per year) gives exactly the default outputs."""
+    from kidneysim.mechanisms import make_mechanism
+    from kidneysim.policies import make_policies
+    from kidneysim.training import train, evaluate
+    per_year = write(tmp_path, "per_year.yaml", {"lambda_s": 200, "lambda_r": 200,
+                                                 "policy": "learned", "patient_types": LEVEL1_TYPES})
+    per_patient = write(tmp_path, "per_patient.yaml", {"policy": "learned", "patient_types": LEVEL1_TYPES})
+    runs = []
+    for path in [per_year, per_patient]:
+        p = rescale(load_config(path), 200)
+        mech, pols = make_mechanism(p), make_policies(p)
+        train(p, mech, pols, rounds=3, per_round=1, patience=1, min_rounds=1)
+        runs.append(evaluate(p, mech, pols, [0, 1]))
+    same = all(a[k] == b[k] or (np.isnan(a[k]) and np.isnan(b[k])) for a, b in zip(*runs) for k in a)
+    print(f"\n  supply per year vs per patient, 200 patients/year: identical outputs {same}")
+    assert same
+
+
+def test_supply_cannot_be_set_both_ways(tmp_path):
+    with pytest.raises(ValueError):
+        load_config(write(tmp_path, "both.yaml", {"lambda_s": 200, "safe_per_patient": 0.4}))
+
+
 # ---------------------------------------------------------------- expiry and deterioration in hours
 
-import numpy as np
-import pytest
-import yaml
-from kidneysim.config import rescale
 
 LEVEL1_TYPES = [{"name": "healthy", "share": 0.5, "delta": 0.15, "nu": 0.4},
                 {"name": "unhealthy", "share": 0.5, "delta": 0.5, "nu": 0.6}]

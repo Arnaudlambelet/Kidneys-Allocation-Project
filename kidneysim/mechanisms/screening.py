@@ -73,6 +73,8 @@ class Predictor(Screening):
         self.threshold = params.screen_threshold   # predicted acceptor if P(accept) >= threshold
         self.degree, self.lam, self.max_rows = degree, lam, max_rows
         self.models, self.quality = {}, {}         # (delta, risky) -> classifier, held-out scores
+        self.next_round_scores = []                # one row per round, type and kidney type (see update)
+        self.rounds_seen = 0
         self.deltas = [t.delta for t in params.patient_types]    # medical type of each type index
 
     def start_world(self, params, policies):
@@ -97,6 +99,7 @@ class Predictor(Screening):
             keep = available_offers(raw)
             parts.append({f: raw["offers"][f][keep] for f in ["patient_type", "risky", "wait", "d", "accepted"]})
         o = {f: np.concatenate([q[f] for q in parts]) for f in parts[0]}
+        self.score_next_round(o)
         for j in np.unique(o["patient_type"]):
             for risky in (False, True):
                 rows = np.flatnonzero((o["patient_type"] == j) & (o["risky"] == risky))
@@ -109,6 +112,24 @@ class Predictor(Screening):
                 key = (self.deltas[j], risky)
                 self.models[key], self.quality[key] = fit_scored(
                     X, y, self.degree, self.lam, self.rng)
+
+    def score_next_round(self, o):
+        """Score the models fitted after the previous round on this round's offers, which they
+        never saw (held out in time): AUC, accuracy and Brier score per type and kidney type."""
+        self.rounds_seen += 1                      # training round of these offers
+        for j in np.unique(o["patient_type"]):
+            for risky in (False, True):
+                model = self.models.get((self.deltas[j], risky))
+                rows = (o["patient_type"] == j) & (o["risky"] == risky)
+                if model is None or rows.sum() == 0:
+                    continue
+                X = np.column_stack([o["wait"][rows], o["d"][rows] / self.params.lambda_p])
+                y = o["accepted"][rows].astype(float)
+                p = model.predict_proba(X) if hasattr(model, "predict_proba") else model.predict(X)
+                self.next_round_scores.append({
+                    "round": self.rounds_seen, "patient_type": int(j), "risky": risky, "n": int(rows.sum()),
+                    "share_yes": float(y.mean()), "auc": auc(y, p),
+                    "accuracy": float(np.mean((p >= 0.5) == y)), "brier": float(np.mean((p - y) ** 2))})
 
     def state(self):
         return {"quality": dict(self.quality)}

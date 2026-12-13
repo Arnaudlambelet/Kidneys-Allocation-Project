@@ -1,0 +1,5 @@
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --train-seed 1000 --out final_br --no-checks
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --train-seed 3000 --out final_br --no-checks
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --train-seed 5000 --out final_br --no-checks
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --train-seed 7000 --out final_br --no-checks
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent threshold --train-seed 9000 --out final_br --no-checks

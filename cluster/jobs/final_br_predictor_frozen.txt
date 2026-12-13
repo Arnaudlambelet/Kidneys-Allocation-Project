@@ -1,0 +1,10 @@
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br --mechanism-from eps0.1_eta1_predictor
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br --mechanism-from eps0.1_eta1_predictor
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br --mechanism-from eps0.1_eta1_predictor_train3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br --mechanism-from eps0.1_eta1_predictor_train3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br --mechanism-from eps0.1_eta1_predictor_train5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br --mechanism-from eps0.1_eta1_predictor_train5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br --mechanism-from eps0.1_eta1_predictor_train7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br --mechanism-from eps0.1_eta1_predictor_train7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br --mechanism-from eps0.1_eta1_predictor_train9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br --mechanism-from eps0.1_eta1_predictor_train9000

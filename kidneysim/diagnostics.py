@@ -215,6 +215,31 @@ def acceptance_boundary(policy, grid):
     return table.groupby(["wait", "organ"]).d.max().unstack()[["safe", "risky"]]
 
 
+def learned_rule(policy, params, j, name, waits):
+    """The rule of type j as a flat dict, the same for every agent (asked through decide()):
+      frontier_risky_<name>_<w>: the most declined risky kidney it accepts at wait w, in rounds
+                                 (-1: refuses even a fresh one);
+      refuses_fresh_risky_from_<name>: the first wait (0.05-year bins up to 4 years) from which it
+                                 refuses a fresh risky kidney (inf: never);
+      value_<name>_<w>: its value of waiting V(w) for the agents that keep one (threshold, both
+                                 Q-learnings), NaN otherwise."""
+    waits = np.asarray(waits, float)
+    frontier = acceptance_boundary(policy, probe_grid(params, j, waits=waits + 0.025,
+                                                      d=np.arange(0, params.expiry_rounds + 1)))["risky"].values
+    fresh = probe_grid(params, j)
+    risky = fresh["risky"]
+    refuses = np.flatnonzero(~rule_decisions(policy, fresh)[risky])
+    row = {f"refuses_fresh_risky_from_{name}":
+           round(fresh["wait"][risky][refuses[0]] - 0.025, 3) if len(refuses) else np.inf}
+    table = getattr(policy, "V", None)
+    table = getattr(policy, "W", None) if table is None else table
+    for w, d in zip(waits, frontier):
+        row[f"frontier_risky_{name}_{w:g}"] = int(d)
+        row[f"value_{name}_{w:g}"] = (np.nan if table is None else
+                                      float(table[min(int((w + 0.025) / policy.bin_width), len(table) - 1)]))
+    return row
+
+
 def patients_per_bin(batch, params, bin_width=0.05, max_wait=15.0):
     """Mean number of patients (all types) waiting in each wait bin at any moment, measured on
     patients arriving after the warm-up. Those can be at wait t only during the last

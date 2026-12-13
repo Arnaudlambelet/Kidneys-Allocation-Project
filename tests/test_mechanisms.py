@@ -251,3 +251,33 @@ def test_pooled_agreement_is_one_for_the_pooled_best_response():
         print(f"  type {j}: agreement of 'never accept a risky kidney' with the pooled best response {refuse_risky:.3f}")
         if j == 1:        # the unhealthy's best response takes risky kidneys at short waits
             assert refuse_risky < 1.0
+
+
+def test_predictor_scores_each_round_on_the_next_rounds_offers():
+    from kidneysim.surrogate import Constant
+    p = level1()
+    p.mechanism = "predictor"
+    predictor = make_mechanism(p)
+    # by hand: a model that always says "decline", on 1 acceptor and 3 decliners
+    predictor.models[(0.5, True)] = Constant(classify=True).fit(np.zeros((2, 2)), np.zeros(2))
+    o = {"patient_type": np.array([1, 1, 1, 1]), "risky": np.array([True] * 4),
+         "wait": np.array([0.1, 0.5, 1.0, 2.0]), "d": np.zeros(4, int), "accepted": np.array([1, 0, 0, 0])}
+    predictor.score_next_round(o)
+    row = predictor.next_round_scores[-1]
+    print(f"\nhand-made: accuracy {row['accuracy']} (0.75), Brier {row['brier']} (0.25), AUC {row['auc']} (0.5)")
+    assert (row["round"], row["n"], row["accuracy"], row["brier"], row["auc"]) == (1, 4, 0.75, 0.25, 0.5)
+
+    # in worlds: round 1 has no model yet (nothing scored), round 2 is scored by round 1's models
+    predictor = make_mechanism(p)
+    worlds = [(make_instance(p, s), run(p, "predictor", seed=s)) for s in (0, 1)]
+    predictor.update(worlds[:1])
+    assert predictor.next_round_scores == []
+    predictor.update(worlds[1:])
+    rows = predictor.next_round_scores
+    for r in rows:
+        print(f"round {r['round']} type {r['patient_type']} risky {r['risky']}: n {r['n']}, AUC {r['auc']:.3f}, "
+              f"accuracy {r['accuracy']:.3f}, Brier {r['brier']:.3f}")
+    # fixed rules: every pair with a model is scored (a pair with too few offers has none); the
+    # decisions are deterministic, so the models are perfect (AUC undefined: one class)
+    assert len(rows) >= 2 and {r["round"] for r in rows} == {2}
+    assert all(0 <= r["brier"] <= 1 and 0 <= r["accuracy"] <= 1 for r in rows)

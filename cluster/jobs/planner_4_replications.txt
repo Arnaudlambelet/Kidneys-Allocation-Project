@@ -1,0 +1,210 @@
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism batch --batch-size 6 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism batch --batch-size 6 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism batch --batch-size 6 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism fcfs_first --fcfs-first 17 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism fcfs_first --fcfs-first 17 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.153 --eta-paper 1 --sr 1.159 --risky-share 0.12 --unhealthy-share 0.269 --out planner --mechanism fcfs_first --fcfs-first 17 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism batch --batch-size 25 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism batch --batch-size 25 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism batch --batch-size 25 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism fcfs_first --fcfs-first 29 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism fcfs_first --fcfs-first 29 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.304 --eta-paper 1 --sr 0.613 --risky-share 0.387 --unhealthy-share 0.322 --out planner --mechanism fcfs_first --fcfs-first 29 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism batch --batch-size 5 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism batch --batch-size 5 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism batch --batch-size 5 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism fcfs_first --fcfs-first 27 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism fcfs_first --fcfs-first 27 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.076 --eta-paper 1 --sr 0.502 --risky-share 0.816 --unhealthy-share 0.298 --out planner --mechanism fcfs_first --fcfs-first 27 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism batch --batch-size 20 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism batch --batch-size 20 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism batch --batch-size 20 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism fcfs_first --fcfs-first 11 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism fcfs_first --fcfs-first 11 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.025 --eta-paper 1 --sr 1.146 --risky-share 0.723 --unhealthy-share 0.57 --out planner --mechanism fcfs_first --fcfs-first 11 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism batch --batch-size 15 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism batch --batch-size 15 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism batch --batch-size 15 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism fcfs_first --fcfs-first 25 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism fcfs_first --fcfs-first 25 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.098 --eta-paper 1 --sr 0.642 --risky-share 0.572 --unhealthy-share 0.227 --out planner --mechanism fcfs_first --fcfs-first 25 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism batch --batch-size 1 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism batch --batch-size 1 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism batch --batch-size 1 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism fcfs_first --fcfs-first 0 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism fcfs_first --fcfs-first 0 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.063 --eta-paper 1 --sr 0.436 --risky-share 0.528 --unhealthy-share 0.167 --out planner --mechanism fcfs_first --fcfs-first 0 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism batch --batch-size 13 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism batch --batch-size 13 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism batch --batch-size 13 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism fcfs_first --fcfs-first 12 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism fcfs_first --fcfs-first 12 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.157 --eta-paper 1 --sr 0.495 --risky-share 0.734 --unhealthy-share 0.864 --out planner --mechanism fcfs_first --fcfs-first 12 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism batch --batch-size 21 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism batch --batch-size 21 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism batch --batch-size 21 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism fcfs_first --fcfs-first 6 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism fcfs_first --fcfs-first 6 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.037 --eta-paper 1 --sr 0.897 --risky-share 0.211 --unhealthy-share 0.423 --out planner --mechanism fcfs_first --fcfs-first 6 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism batch --batch-size 18 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism batch --batch-size 18 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism batch --batch-size 18 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism fcfs_first --fcfs-first 12 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism fcfs_first --fcfs-first 12 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.17 --eta-paper 1 --sr 0.834 --risky-share 0.326 --unhealthy-share 0.691 --out planner --mechanism fcfs_first --fcfs-first 12 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism fcfs --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism batch --batch-size 9 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism batch --batch-size 9 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism batch --batch-size 9 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism oracle --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism predictor --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism pi --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism fcfs_random_0 --agent qlearning --qlearning-target best_response --start refuse
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism fcfs_first --fcfs-first 25 --agent qlearning --qlearning-target best_response --train-seed 3000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism fcfs_first --fcfs-first 25 --agent qlearning --qlearning-target best_response --train-seed 5000
+--eps 0.402 --eta-paper 1 --sr 0.733 --risky-share 0.553 --unhealthy-share 0.697 --out planner --mechanism fcfs_first --fcfs-first 25 --agent qlearning --qlearning-target best_response --start refuse

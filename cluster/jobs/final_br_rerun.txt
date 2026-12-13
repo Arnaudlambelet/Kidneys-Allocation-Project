@@ -1,0 +1,140 @@
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 1000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 3000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 5000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 7000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.1 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism oracle --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism predictor --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism pi --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start accept --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism batch10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism oracle --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism predictor --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism pi --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_random_0 --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br
+--eps 0.46 --eta-paper 1 --mechanism fcfs_first --fcfs-first 10 --start refuse --agent qlearning --qlearning-target best_response --train-seed 9000 --out final_br

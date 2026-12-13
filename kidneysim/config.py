@@ -36,7 +36,6 @@ class Params:
     explorers_from: str = "usual_wait"   # explorers stop following the rule at the usual acceptance
                                          # wait ("usual_wait") or from their arrival ("arrival", Arnaud's)
     qlearning_target: str = "greedy_path"   # qlearning: "greedy_path" (Q(lambda=1)) or "best_response"
-    qlearning_tie: float = 0.005   # best_response only: ties within this go to accepting (Arnaud's)
     decision_noise: float = 0.0    # sigma: accept iff value + N(0, sigma^2) >= value of waiting
     random_declines: float = 0.0   # qlearning, training: P(decline an offer at random) in the first round
     random_declines_decay: float = 0.7   # that probability is multiplied by this after every round
@@ -61,6 +60,8 @@ class Params:
 
 def load_config(path=None, base="configs/base.yaml"):
     """Load base.yaml, then overwrite it with the values in `path`.
+    Kidney supply is given per arriving patient (safe_per_patient = s, risky_per_patient = r, AJQ's
+    notation) or per year (lambda_s, lambda_r); the rates per year are derived here.
     Expiry and deterioration can be given in rounds (expiry_rounds, eta) or in hours of cold
     ischemia (cit_max, quality_loss_per_hour), converted here with the hours per round of the
     mechanism; a file giving both for the same quantity is refused."""
@@ -71,6 +72,12 @@ def load_config(path=None, base="configs/base.yaml"):
         with open(path) as f:
             level = yaml.safe_load(f)
         values.update(level)    # a level file only lists what it changes
+    for per_patient, per_year in [("safe_per_patient", "lambda_s"), ("risky_per_patient", "lambda_r")]:
+        if per_patient in level and per_year in level:
+            raise ValueError(f"{path} sets both {per_year} and {per_patient}: give one of them")
+        fraction = values.pop(per_patient)
+        if per_year not in level:     # per patient: the rate follows lambda_p
+            values[per_year] = fraction * values["lambda_p"]
     for hours, rounds in [("cit_max", "expiry_rounds"), ("quality_loss_per_hour", "eta")]:
         if level.get(hours) is not None and rounds in level:
             raise ValueError(f"{path} sets both {rounds} and {hours}: give one of them")

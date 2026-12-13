@@ -59,6 +59,7 @@ exists is skipped (resumable). --summary merges the cells matching --cells into 
 .csv, and the mean over training seeds into <summary-name>_by_setting.txt and .csv.
 """
 import argparse
+import pickle
 import glob
 import sys
 import time
@@ -75,11 +76,15 @@ from kidneysim.output import recorded_output, save_result
 from kidneysim.metrics import aggregate
 from kidneysim.training import evaluate
 from kidneysim.diagnostics import (environment_batch, small_group_deviation, probe_grid,
-                                   acceptance_boundary, deviation_test, path_weights, decision_agreement)
+                                   acceptance_boundary, deviation_test, path_weights, decision_agreement,
+                                   learned_rule)
 from kidneysim.policies.bellman import best_response, offer_data
+from kidneysim.mechanisms.base import Mechanism
+from kidneysim.policies.base import Policy
 
 # name -> (registry name, parameters, hours per round of this mechanism or None for the default c)
 MECHANISMS = {"fcfs": ("fcfs", {}, None), "batch10": ("batch", {"batch_size": 10}, None),
+              "batch": ("batch", {}, None),          # batch size from --batch-size
               "batch10_2h": ("batch", {"batch_size": 10}, 2.0), "oracle": ("oracle", {}, None),
               "predictor": ("predictor", {}, None), "pi": ("pi", {}, None), "pi_literal": ("pi_literal", {}, None),
               "fcfs_random_0": ("fcfs_then_random", {"fcfs_share": 0.0}, None),
@@ -88,6 +93,7 @@ MECHANISMS = {"fcfs": ("fcfs", {}, None), "batch10": ("batch", {"batch_size": 10
 AGENTS = {"threshold": ("learned", "learned_selective"), "qlearning": ("qlearning", "qlearning_selective"),
           "bandit": ("bandit", "bandit_selective"), "value_network": ("value_network", "value_network_selective")}
 WAITS = [0.0, 0.4, 0.8, 1.2, 1.6]     # waits (years) where the acceptance boundary is printed
+RULE_WAITS = np.round(np.arange(0.0, 3.01, 0.25), 2)   # waits (years) where the learned rule is logged
 ENV_SEEDS = [2000, 2001, 2002, 2003]
 EVAL_SEEDS = list(range(5))
 
@@ -98,6 +104,14 @@ expiry.add_argument("--eps", type=float, default=None, help="AJQ's epsilon: expi
 parser.add_argument("--eta-paper", type=float, default=1.0, help="quality lost per mass 1 of declines")
 parser.add_argument("--mechanism", choices=list(MECHANISMS) + ["fcfs_first"], default="fcfs")
 parser.add_argument("--fcfs-first", type=int, default=10, help="fcfs_first: patients in FCFS order")
+parser.add_argument("--batch-size", type=int, default=10, help="batch: patients offered a kidney at once")
+parser.add_argument("--frozen-from", default=None,
+                    help="no learning: the policies saved by the cell with the same arguments under this mechanism "
+                         "label (e.g. fcfs, fcfs_first_10, batch10), evaluated under --mechanism")
+parser.add_argument("--mechanism-from", default=None,
+                    help="a learning mechanism (the predictor) saved by this cell of results/<out>/mechanisms "
+                         "(file name without .pkl), frozen: it no longer learns, the patients do")
+parser.add_argument("--no-checks", action="store_true", help="skip the small-group and whole-type checks")
 parser.add_argument("--random-batch-size", type=int, default=1,
                     help="fcfs_first / fcfs_random_*: patients asked per round in the random part (L)")
 parser.add_argument("--start", choices=["accept", "refuse"], default="accept")
@@ -159,14 +173,23 @@ TRAINING_DEFAULTS = {"train_seed": 1000, "explorers": 0.05 if args.agent == "ban
 TRAINING_SHORT = {"train_seed": "train", "explorers": "expl", "per_round": "perround", "max_rounds": "rounds",
                   "bandit_learning_rate": "lr", "bandit_algorithm": "", "decision_noise": "noise",
                   "random_declines": "rdecl", "explorers_from": "", "explorers_decay": "edecay", "qlearning_target": ""}
-LABEL = ((f"fcfs_first_{args.fcfs_first}" if args.mechanism == "fcfs_first" else args.mechanism)
+LABEL = ((f"fcfs_first_{args.fcfs_first}" if args.mechanism == "fcfs_first" else
+          f"batch{args.batch_size}" if args.mechanism == "batch" else args.mechanism)
          + (f"_L{args.random_batch_size}" if args.random_batch_size != 1 else ""))
 EXPIRY = f"cit{args.cit_max:g}" if args.eps is None else f"eps{args.eps:g}"
-CELL = (f"{EXPIRY}_eta{args.eta_paper:g}_{LABEL}" + ("_refuse" if args.start == "refuse" else "")
-        + "".join(f"_{SHORT[k]}{v:g}" for k, v in CHANGED.items())
-        + ("" if args.agent == "threshold" else f"_{args.agent}")
-        + "".join(f"_{TRAINING_SHORT[k]}{v:g}" if isinstance(v, (int, float)) else f"_{v}"
-                  for k, v in TRAINING.items() if v != TRAINING_DEFAULTS[k]))
+
+
+def cell_name(label):
+    """Name of the cell with this run's arguments under the mechanism label `label`."""
+    return (f"{EXPIRY}_eta{args.eta_paper:g}_{label}" + ("_refuse" if args.start == "refuse" else "")
+            + "".join(f"_{SHORT[k]}{v:g}" for k, v in CHANGED.items())
+            + ("" if args.agent == "threshold" else f"_{args.agent}")
+            + "".join(f"_{TRAINING_SHORT[k]}{v:g}" if isinstance(v, (int, float)) else f"_{v}"
+                      for k, v in TRAINING.items() if v != TRAINING_DEFAULTS[k]))
+
+
+CELL = (cell_name(LABEL) + (f"_frozen_{args.frozen_from}" if args.frozen_from else "")
+        + (f"_mechanism_from_{args.mechanism_from}" if args.mechanism_from else ""))
 SUPPLY = {"kidney_rate_sd": args.kidney_rate_sd, "kidney_rate_mode": args.kidney_rate_mode,
           "kidney_rate_ar": args.kidney_rate_ar}
 SUPPLY_DEFAULTS = {"kidney_rate_sd": 0.0, "kidney_rate_mode": "independent", "kidney_rate_ar": 0.0}
@@ -187,6 +210,8 @@ def make_params():
     name, settings, hours_per_round = (("fcfs_then_random", {}, None) if args.mechanism == "fcfs_first"
                                        else MECHANISMS[args.mechanism])
     level.update(settings)
+    if args.mechanism == "batch":
+        level["batch_size"] = args.batch_size
     if args.random_batch_size != 1:
         level["random_batch_size"] = args.random_batch_size
     lambda_p = SETTING["scale"]
@@ -242,22 +267,90 @@ def boundary_hours(policy, p, j):
     return hours(table["safe"].values), hours(table["risky"].values)
 
 
+class Frozen(Policy):
+    """A trained policy that no longer learns (naive planner): it decides as in evaluation, its update
+    does nothing and it never changes; anything else (Pi's declarations, the rule's tables) is read
+    from the trained policy."""
+
+    def __init__(self, policy):
+        self.policy = policy
+        self.policy.set_mode("eval")
+
+    def __getattr__(self, name):
+        return getattr(self.__dict__["policy"], name)
+
+    def decide(self, obs, rng):
+        return self.policy.decide(obs, rng)
+
+    def set_mode(self, mode):
+        pass
+
+    def update(self, batch):
+        pass
+
+    def state(self):
+        return {}
+
+    def changed(self, old_state):
+        return False
+
+
 def run_cell():
     started = time.time()
     p = make_params()
-    mech, pols = make_mechanism(p), make_policies(p)
+    mech = make_mechanism(p)
+    if args.mechanism_from:
+        # the mechanism trained in another cell, frozen: same models, no more learning, no exploration
+        with open(OUT / "mechanisms" / f"{args.mechanism_from}.pkl", "rb") as f:
+            mech = pickle.load(f)
+        mech.params = p
+        mech.mode = "eval"
+        mech.update = lambda batch: None
+        mech.set_mode = lambda mode: None
+        mech.next_round_scores = []                  # scores of its own training (saved by that cell)
+        print(f"mechanism frozen from {args.mechanism_from}")
+    if args.frozen_from:
+        source = OUT / "policies" / f"{cell_name(args.frozen_from)}.pkl"
+        with open(source, "rb") as f:
+            pols = [Frozen(pol) for pol in pickle.load(f)]
+        print(f"frozen policies from {source.name} (trained under {args.frozen_from}), evaluated under {LABEL}")
+    else:
+        pols = make_policies(p)
     print(f"cell {CELL}: s + r {SETTING['sr']:g}, r / (s + r) {SETTING['risky_share']:g}, unhealthy share "
           f"{SETTING['unhealthy_share']:g}")
     print(f"mechanism {p.mechanism}" + (f" (first {mech.q} patients in FCFS order)" if p.mechanism == "fcfs_then_random"
                                         else "") + f", batch size {mech.batch_size}, {p.cit_per_round:g} h per round, "
           f"expiry after {p.expiry_rounds} rounds (CIT {p.cit_base + p.cit_per_round * p.expiry_rounds:g} h), "
           f"eta {p.eta:.5f} per round, {p.lambda_p:g} patients/year")
-    history = train(p, mech, pols, rounds=args.rounds, per_round=args.per_round, seed=args.train_seed)
+    if args.frozen_from and type(mech).update is Mechanism.update:
+        history = []                     # nothing learns: no training rounds
+        mech.set_mode("eval")
+    else:                                # (frozen policies: only a learning mechanism, the predictor, trains)
+        history = train(p, mech, pols, rounds=args.rounds, per_round=args.per_round, seed=args.train_seed)
     converged = len(history) < args.rounds
+    if not args.frozen_from:
+        path = OUT / "policies" / f"{CELL}.pkl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "wb") as f:
+            pickle.dump(pols, f)
+    if type(mech).update is not Mechanism.update and not args.mechanism_from:
+        path = OUT / "mechanisms" / f"{CELL}.pkl"      # a learning mechanism: kept for --mechanism-from
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "wb") as f:
+            pickle.dump(mech, f)
     biased = args.agent != "threshold" and (mech.offers_depend_on_decisions or mech.excludes_risky_decliners)
     print(f"{args.agent}, start {args.start}, training seed {args.train_seed}, explorers {EXPLORERS:g}, "
           f"{args.per_round} worlds per round: {'stopped after' if converged else 'did not converge within'} "
           f"{len(history)} rounds" + ("  (biased targets under this mechanism)" if biased else ""))
+    if getattr(mech, "next_round_scores", None):
+        # the predictor's models scored on the next training round's offers (held out in time)
+        scores = pd.DataFrame(mech.next_round_scores)
+        save_result(CELL, "Predictor, scored on the next round's offers:\n" + scores.round(3).to_string(index=False)
+                    + "\n", script=f"{args.out}/predictor", table=scores)
+        last = scores[scores["round"] == scores["round"].max()]
+        print("predictor on the next round's offers, last round: " + "; ".join(
+            f"type {r.patient_type} {'risky' if r.risky else 'safe'} AUC {r.auc:.3f} accuracy {r.accuracy:.3f} "
+            f"Brier {r.brier:.3f}" for r in last.itertuples()))
     years = []
     summaries = evaluate(p, mech, pols, EVAL_SEEDS, yearly=years)
     o = aggregate(summaries)["mean"].to_dict()
@@ -271,7 +364,8 @@ def run_cell():
           f"{100 * o['discard_risky']:.1f}%  all discarded {100 * o['discard_all']:.1f}%  kappa of risky "
           f"{o['kappa_risky']:.3f}  welfare healthy {o['welfare_healthy']:.3f}, unhealthy {o['welfare_unhealthy']:.3f}")
 
-    row = {"cell": CELL, "cit_max": args.cit_max, "eps": args.eps, "eta_paper": args.eta_paper, "mechanism": LABEL,
+    row = {"cell": CELL, "frozen_from": args.frozen_from or "", "batch_size": mech.batch_size,
+           "fcfs_first": mech.q if p.mechanism == "fcfs_then_random" else np.nan, "cit_max": args.cit_max, "eps": args.eps, "eta_paper": args.eta_paper, "mechanism": LABEL,
            "agent": args.agent, "start": args.start, **SETTING, **SUPPLY, **TRAINING, "biased_targets": biased,
            "hours_per_round": p.cit_per_round, "expiry_rounds": p.expiry_rounds, "eta_per_round": p.eta,
            "rounds": len(history), "converged": converged, "regime": regime,
@@ -280,6 +374,16 @@ def run_cell():
                                                              "share_transplanted_", "risky_to_", "rounds_",
                                                              "n_expired", "n_exhausted", "n_discarded",
                                                              "recipient_rank_", "share_lottery"))})
+    for j, t in enumerate(p.patient_types):
+        rule = learned_rule(pols[j], p, j, t.name, RULE_WAITS)
+        row.update(rule)
+        print(f"{t.name} rule: refuses a fresh risky kidney from wait {rule[f'refuses_fresh_risky_from_{t.name}']:g}; "
+              "most declined risky kidney accepted (rounds) at waits " + ", ".join(
+                  f"{w:g}: {rule[f'frontier_risky_{t.name}_{w:g}']:.0f}" for w in RULE_WAITS))
+    if args.no_checks:
+        row["seconds"] = round(time.time() - started)
+        print(f"checks skipped; wall time {row['seconds']} s")
+        return row, pd.concat(years, ignore_index=True)
     # the offers log grows with the scale: one environment world above 500 patients/year
     batch = environment_batch(p, mech, pols, ENV_SEEDS if p.lambda_p <= 500 else ENV_SEEDS[:1])
     print(f"{'type':<10}{'small group, pooled BR':>24}   CIT boundary at waits {WAITS} (h; - = refuses a fresh one)")

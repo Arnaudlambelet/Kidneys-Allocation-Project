@@ -10,8 +10,9 @@ warmup: 25             # [ours] first years simulated but not measured (the list
                        #        >= about 3 / delta_min)
 
 lambda_p: 500          # [ours] patients arriving per year (sets the scale; AJQ is the large-scale limit)
-lambda_s: 200          # [AJQ] safe kidneys per year:  s = lambda_s / lambda_p = 0.4
-lambda_r: 200          # [AJQ] risky kidneys per year: r = lambda_r / lambda_p = 0.4
+safe_per_patient: 0.4  # [AJQ] s: safe kidneys per arriving patient (lambda_s = s * lambda_p = 200 per year)
+risky_per_patient: 0.4 # [AJQ] r: risky kidneys per arriving patient (lambda_r = r * lambda_p = 200 per year)
+                       #      A level file may give lambda_s / lambda_r (per year) instead, never both ways.
 
 expiry_rounds: 230     # [AJQ] a kidney is discarded after this many rounds of offers:
                        #       epsilon = 0.46 (mass of patients) x lambda_p = 230
@@ -51,9 +52,9 @@ explorers_decay: 0.8   # [ours] the share of explorers is multiplied by this aft
 explorers_from: usual_wait   # [ours] usual_wait: explorers follow the rule until their type's usual acceptance
                        #        wait (above); arrival: they accept only fresh safe kidneys from arrival [Arnaud]
 qlearning_target: greedy_path   # [ours] qlearning's target: greedy_path = the current greedy rule along the
-                       #        patient's offers, Q(lambda = 1); best_response = Arnaud's max target, fitted
-                       #        Q-iteration, double Q (see policies/qlearning.py)
-qlearning_tie: 0.005   # [Arnaud] best_response only: accept iff value >= W - tie (ties go to accepting)
+                       #        patient's offers, Q(lambda = 1); best_response = Arnaud's Q-learning, unchanged
+                       #        (policies/qlearning_best_response.py: max target, double Q, ties to accepting,
+                       #        its own exploration; explorers and random_declines must stay 0 with it)
 decision_noise: 0.0    # [ours] sigma: a learner accepts iff value + N(0, sigma^2) >= its value of waiting,
                        #        in training and evaluation (threshold, qlearning, value_network; 0 = the rule)
 random_declines: 0.0   # [Arnaud] qlearning, training only: every patient declines an offer at random with this
