@@ -39,9 +39,10 @@ from ..setting import kappa
 class ThresholdBandit(Policy):
     needs_offers = True
 
-    def __init__(self, type_index, params, start="accept_all", settle=10.0, min_samples=20):
+    def __init__(self, type_index, params, start="accept_all", settle=None, min_samples=20):
         self.j = type_index
-        self.warmup, self.horizon, self.settle = params.warmup, params.horizon, settle
+        self.warmup, self.horizon = params.warmup, params.horizon
+        self.settle = params.settle if settle is None else settle     # rewards from settled patients only
         self.nu, self.eta = params.patient_types[type_index].nu, params.eta
         self.arms = np.sort(np.array(params.bandit_arms, float))   # thresholds X, increasing
         self.algorithm = params.bandit_algorithm

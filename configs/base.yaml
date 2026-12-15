@@ -8,6 +8,9 @@ seed: 0                # [ours]
 horizon: 50            # [ours] years simulated
 warmup: 25             # [ours] first years simulated but not measured (the list starts empty;
                        #        >= about 3 / delta_min)
+settle: 10             # [ours] welfare and share transplanted count patients arriving between warmup and
+                       #        horizon - settle (fate known). Selected by arrival date, not by known outcome,
+                       #        which would bias by mechanism. 10 > 1.5 x the longest mean stay (1 / 0.15)
 
 lambda_p: 500          # [ours] patients arriving per year (sets the scale; AJQ is the large-scale limit)
 safe_per_patient: 0.4  # [AJQ] s: safe kidneys per arriving patient (lambda_s = s * lambda_p = 200 per year)

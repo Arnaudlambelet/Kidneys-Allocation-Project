@@ -1,4 +1,5 @@
 """metrics.py on small hand-built tables, where every answer is known by hand."""
+import dataclasses
 import warnings
 import numpy as np
 import pandas as pd
@@ -113,9 +114,12 @@ def test_share_transplanted_and_welfare_on_settled_patients():
 
 def test_settle_is_a_parameter():
     tables, p = hand_made()
+    assert p.settle == 10                              # from base.yaml
     m = summarize(tables, p, settle=12)                # settled = arrived in (5, 8): p1, p2, p3
     assert m["n_settled_unhealthy"] == 1
     assert m["share_transplanted_unhealthy"] == pytest.approx(1.0)
+    # the same through the config, as a level file or an experiment would set it
+    pd.testing.assert_series_equal(pd.Series(summarize(tables, dataclasses.replace(p, settle=12))), pd.Series(m))
 
 
 def test_mean_ci_uses_student_t_and_skips_nan():

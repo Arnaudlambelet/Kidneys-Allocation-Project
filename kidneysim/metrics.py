@@ -87,8 +87,9 @@ def recipient_rank(patients, kidney_time, recipient_arrival, chunk=256):
     return rank
 
 
-def summarize(tables, params, settle=10.0):
-    """All measures of one run, from the tables of output.make_tables()."""
+def summarize(tables, params, settle=None):
+    """All measures of one run, from the tables of output.make_tables(). settle: default params.settle."""
+    settle = params.settle if settle is None else settle
     pat, kid = tables["patients"], tables["kidneys"]
     if "health_type" not in pat:          # tables made by hand (tests): types are health types
         pat = pat.assign(health_type=pat.patient_type)
@@ -165,11 +166,12 @@ def summarize(tables, params, settle=10.0):
     return out
 
 
-def by_year(tables, params, inst=None, settle=10.0):
+def by_year(tables, params, inst=None, settle=None):
     """One row per calendar year y (kidneys and patients arriving in [y, y + 1)): the supply factors
     (from inst, 1 if constant), kidneys arriving, the share discarded, the wait of safe kidneys
     transplanted, the list size at the start of the year, and the welfare of the patients arriving that
-    year (NaN once their fate is not settled, i.e. after horizon - settle)."""
+    year (NaN once their fate is not settled, i.e. after horizon - settle; default params.settle)."""
+    settle = params.settle if settle is None else settle
     pat, kid = tables["patients"], tables["kidneys"]
     n_years = int(np.ceil(params.horizon))
     kid_year = np.floor(kid.arrival.values).astype(int)
