@@ -1,5 +1,5 @@
 """Planner and surrogate: best mechanism per market (120 contexts), surrogate fits and their verification.
-    python experiments/planner.py --report | --verify-jobs"""
+    python experiments/planner.py --report | --verify-jobs  [--out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3]"""
 import argparse
 import glob
 import sys
@@ -12,7 +12,6 @@ from kidneysim.sweep import latin_hypercube
 from kidneysim.surrogate import Ridge, Logistic, choose_by_cv, rmse, r2, error_rate
 from kidneysim.output import recorded_output, save_result
 
-OUT = Path("results/planner")
 N_POINTS, SEED = 120, 2026
 LAMBDA_P = 500                       # patients per year (expiry rounds = eps * LAMBDA_P)
 BOUNDS = {"unhealthy": (0.1, 0.9), "risky": (0.1, 0.9), "sr": (0.4, 1.2),
@@ -28,7 +27,11 @@ MIN_ROWS = 15                        # rows needed before a surrogate is fitted
 parser = argparse.ArgumentParser()
 parser.add_argument("--report", action="store_true")
 parser.add_argument("--verify-jobs", action="store_true")
+parser.add_argument("--out", default="planner", help="results/<out>/: the cells read, the report and jobs written")
+parser.add_argument("--kidney-rate-sd", type=float, default=0.0, help="yearly supply variability of the cells")
+parser.add_argument("--patient-share-sd", type=float, default=0.0, help="yearly patient-mix variability of the cells")
 args = parser.parse_args()
+OUT = Path("results") / args.out
 
 
 def contexts():
@@ -49,7 +52,9 @@ def expiry(eps):
 
 def context_args(c):
     return (f"--eps {c.eps:g} --eta-paper 1 --sr {c.sr:g} --risky-share {c.risky:g} "
-            f"--unhealthy-share {c.unhealthy:g} --out planner")
+            f"--unhealthy-share {c.unhealthy:g} --out {args.out}"
+            + (f" --kidney-rate-sd {args.kidney_rate_sd:g}" if args.kidney_rate_sd > 0 else "")
+            + (f" --patient-share-sd {args.patient_share_sd:g}" if args.patient_share_sd > 0 else ""))
 
 
 def mechanism_args(name, m=None, k=None):
@@ -86,7 +91,7 @@ def design_args(c):
 
 def load_cells():
     """Every saved cell of the study, with its context point, agent, mechanism family and design."""
-    files = [f for f in glob.glob(str(OUT / "*.csv")) if not Path(f).stem.startswith(("contexts", "report"))]
+    files = [f for f in glob.glob(str(OUT / "*.csv")) if not Path(f).stem.startswith(("contexts", "report", "verify"))]
     if not files:
         return pd.DataFrame()
     t = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
@@ -123,7 +128,8 @@ def normalize_names(t):
 
 def main_rows(t, agent):
     """One row per (point, design): seed 1000, start accept, not frozen; with the gains over FCFS."""
-    a = t[(t.agent == agent) & (t.train_seed == 1000) & (t.start == "accept") & (t.frozen_from == "")].copy()
+    a = t[(t.agent == agent) & (t.train_seed == 1000) & (t.start == "accept") & (t.frozen_from == "")
+          & t.point.notna()].copy()                    # verification markets are not grid points
     fcfs = a[a.family == "fcfs"].set_index("point")
     for y in ["welfare_all", "welfare_unhealthy", "welfare_healthy", "discard_risky"]:
         a[f"gain_{y}"] = a[y] - a["point"].map(fcfs[y])

@@ -68,6 +68,7 @@ def load(folder):
         if column in t:
             t[column] = (t[column].fillna("").astype(str).str.replace(r"^fcfs_first_", "lottery_", regex=True)
                          .replace({"fcfs_random_0": "random_order"}))
+    t["frozen_mechanism"] = t["cell"].astype(str).str.contains("_mechanism_from_")    # block H cells
     t["congested"] = (t["discard_risky"] > 0.5).astype(float)
     sig = [(t[f"group_pooled_{x}"] - t[f"group_pooled_{x}_ci95"] > 0) for x in TYPES if f"group_pooled_{x}" in t]
     t["small_group_gains"] = np.logical_or.reduce(sig).astype(float) if sig else np.nan
@@ -162,7 +163,7 @@ def figure_core(s):
 
 
 WAIT_CIT = ["wait_healthy_safe", "wait_healthy_risky", "wait_unhealthy_safe", "wait_unhealthy_risky",
-            "share_transplanted_healthy", "share_transplanted_unhealthy", "cit_transplanted_mean",
+            "share_transplanted_healthy", "share_transplanted_unhealthy", "cit_safe_mean", "cit_risky_mean", "cit_transplanted_mean",
             "cit_transplanted_q90", "kappa_risky"]
 
 
@@ -196,18 +197,72 @@ def waits_and_cit(t):
     plt.close(fig)
 
 
+def bellman_benchmark(t):
+    """Distance of each learner to Bellman's best reply: gain of a 3% group switching to it (mean, seeds where
+    it is significant), gain of the whole type, agreement with it on the patients' paths."""
+    out = []
+    for (mech, agent, eps, start), g in t.groupby(["mechanism", "agent", "eps", "start"]):
+        row = {"mechanism": mech, "agent": agent, "eps": eps, "start": start, "seeds": len(g)}
+        for x in TYPES:
+            row[f"group_{x}"] = g[f"group_pooled_{x}"].mean()
+            row[f"group_{x}_significant_seeds"] = int((g[f"group_pooled_{x}"] - g[f"group_pooled_{x}_ci95"] > 0).sum())
+            row[f"whole_type_{x}"] = g[f"whole_type_pooled_{x}"].mean()
+            row[f"agreement_{x}"] = g[f"agree_pooled_on_path_{x}"].mean()
+        out.append(row)
+    return pd.DataFrame(out)
+
+
+def block_h(frozen, learning):
+    """Frozen predictor (block H) against the predictor that keeps learning (block A), best-response Q, start
+    accept, same training seeds; AUC of the learning predictor on the next round's risky offers to the unhealthy."""
+    MD.extend(["## Block H: frozen ML predictor", ""])
+    rows = []
+    for eps, f in frozen.groupby("eps"):
+        a = learning[(learning.eps == eps) & (learning.mechanism == "predictor") & (learning.agent == "best_response_q")
+                     & (learning.start == "accept")]
+        for name, g in [("predictor learning every round", a), ("predictor frozen (trained with tabular Q)", f)]:
+            rows.append({"eps": eps, "predictor": name, "seeds": len(g), "congested_seeds": int(g["congested"].sum()),
+                         "welfare_all": g["welfare_all"].mean(), "discard_risky": g["discard_risky"].mean()})
+    save(pd.DataFrame(rows), "frozen_predictor", "ML predictor learning every round or frozen, best-response Q")
+    aucs = []
+    for cell in learning[learning.mechanism == "predictor"]["cell"]:
+        path = RESULTS / "report_A" / "predictor" / f"{cell}.csv"
+        if path.exists():
+            sc = pd.read_csv(path)
+            u = sc[(sc["patient_type"] == 1) & sc["risky"]].sort_values("round")
+            defined = u.dropna(subset=["auc"])           # no AUC once nobody (or everybody) accepts
+            row = learning[learning.cell == cell].iloc[0]
+            aucs.append({"agent": row.agent, "eps": row.eps, "start": row.start,
+                         "auc_last_defined": defined["auc"].iloc[-1] if len(defined) else np.nan,
+                         "round_of_last_auc": defined["round"].iloc[-1] if len(defined) else np.nan,
+                         "last_round": u["round"].iloc[-1], "accept_share_last_round": u["share_yes"].iloc[-1]})
+    if aucs:
+        save(pd.DataFrame(aucs).groupby(["agent", "eps", "start"]).agg(
+                 seeds=("last_round", "size"), auc_last_defined=("auc_last_defined", "mean"),
+                 seeds_with_auc=("auc_last_defined", "count"), round_of_last_auc=("round_of_last_auc", "mean"),
+                 last_round=("last_round", "mean"), accept_share_last_round=("accept_share_last_round", "mean")).reset_index(),
+             "predictor_auc", "ML predictor on the next round's risky offers to the unhealthy: last defined AUC (none once "
+             "nobody accepts) and acceptance share in the last training round (mean over seeds)")
+
+
 def block_a():
     t = load("report_A")
     if t.empty:
         MD.append("Block A: no cells yet.\n")
         return t
+    frozen = t[t.frozen_mechanism]
+    t = t[~t.frozen_mechanism]
     MD.extend(["## Block A: every agent under every mechanism", ""])
     s = summary_table(t, ["mechanism", "agent", "eps", "start"])
     save(s, "core_summary", "Core grid: mean and 95% CI over training seeds")
     save(wilcoxon_vs_fcfs(t), "core_wilcoxon", "Welfare gain over FCFS, paired over seeds (Wilcoxon)")
-    save(agent_dependence(t), "agent_dependence", "Agent dependence: spread of welfare over the 5 agents")
+    save(agent_dependence(t), "agent_dependence", "Agent dependence: spread of welfare over the 4 agents")
+    save(bellman_benchmark(t), "bellman_benchmark", "Learners against Bellman's best reply: small group, whole type, "
+         "agreement (mean over seeds; significant: mean - 95% CI > 0)")
     figure_core(s)
     waits_and_cit(t)
+    if not frozen.empty:
+        block_h(frozen, t)
     return t
 
 
@@ -284,12 +339,60 @@ def block_c():
 
 # ---------------------------------------------------------------- block D
 
+def market_gain_spread(t):
+    """Per market and mechanism: gain over FCFS with best-response Q, and spread (best - worst) of the 4 learners'
+    welfare; the table and one figure (top: gain, bottom: spread; one column per mechanism)."""
+    m = t.groupby(["agent", "risky_share", "unhealthy_share", "mechanism"])["welfare_all"].mean().reset_index()
+    key = ["risky_share", "unhealthy_share"]
+    br = m[m.agent == "best_response_q"].set_index(key + ["mechanism"])["welfare_all"]
+    fcfs = br.xs("fcfs", level="mechanism")
+    rows = []
+    for (r, u, mech), g in m.groupby(key + ["mechanism"]):
+        rows.append({"risky_share": r, "unhealthy_share": u, "mechanism": mech, "agents": len(g),
+                     "gain_best_response_q": br.get((r, u, mech), np.nan) - fcfs.get((r, u), np.nan),
+                     "spread": g["welfare_all"].max() - g["welfare_all"].min()})
+    table = pd.DataFrame(rows)
+    save(table.groupby("mechanism").agg(gain_mean=("gain_best_response_q", "mean"), gain_max=("gain_best_response_q", "max"),
+                                        gain_min=("gain_best_response_q", "min"), spread_mean=("spread", "mean"),
+                                        spread_max=("spread", "max")).reindex(MECHANISMS).dropna(how="all").reset_index(),
+         "market_gain_spread", "Market maps (25 markets): gain over FCFS with best-response Q and spread over the 4 learners")
+    table.to_csv(OUT / "market_gain_spread_per_market.csv", index=False)
+    mechs = [x for x in MECHANISMS if x != "fcfs" and x in set(table.mechanism)]
+    fig, axes = plt.subplots(2, len(mechs), figsize=(3 * len(mechs), 6), squeeze=False)
+    for j, mech in enumerate(mechs):
+        g = table[table.mechanism == mech]
+        for i, (col, cmap, title) in enumerate([("gain_best_response_q", "Blues", "gain over FCFS, best-response Q"),
+                                                ("spread", "Oranges", "spread over the 4 learners")]):
+            grid = g.pivot(index="unhealthy_share", columns="risky_share", values=col)
+            ax = axes[i][j]
+            ax.imshow(grid.values, origin="lower", cmap=cmap, vmin=0, vmax=0.4)
+            for a, u in enumerate(grid.index):
+                for b, r in enumerate(grid.columns):
+                    ax.text(b, a, f"{grid.iloc[a, b]:.2f}", ha="center", va="center", fontsize=6)
+            if (0.5 in grid.columns) and (0.5 in grid.index):        # the base market
+                ax.add_patch(plt.Rectangle((list(grid.columns).index(0.5) - 0.5, list(grid.index).index(0.5) - 0.5),
+                                           1, 1, fill=False, lw=1.5))
+            ax.set_xticks(range(len(grid.columns)))
+            ax.set_xticklabels([f"{x:g}" for x in grid.columns], fontsize=7)
+            ax.set_yticks(range(len(grid.index)))
+            ax.set_yticklabels([f"{x:g}" for x in grid.index], fontsize=7)
+            ax.set_title(f"{NAMES[mech]}: {title}", fontsize=7)
+            if i == 1:
+                ax.set_xlabel("share of risky kidneys", fontsize=7)
+            if j == 0:
+                ax.set_ylabel("share of unhealthy patients", fontsize=7)
+    fig.tight_layout()
+    fig.savefig(OUT / "market_gain_spread.png", dpi=150)
+    plt.close(fig)
+
+
 def block_d():
     t = load("report_D")
     if t.empty:
         MD.append("Block D: no cells yet.\n")
         return
     MD.extend(["## Block D: market maps", ""])
+    market_gain_spread(t)
     m = t.groupby(["agent", "risky_share", "unhealthy_share", "mechanism"])["welfare_all"].mean().reset_index()
     best = m.loc[m.groupby(["agent", "risky_share", "unhealthy_share"])["welfare_all"].idxmax()]
     wide = best.pivot_table(index=["risky_share", "unhealthy_share"], columns="agent", values="mechanism",
