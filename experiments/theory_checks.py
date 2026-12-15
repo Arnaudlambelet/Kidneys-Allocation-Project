@@ -1,20 +1,5 @@
-"""Simulation against theory, with fixed rules or learned ones.
-
-    python experiments/theory_checks.py --level 0           # AJQ, fixed strategies, ~8 min
-    python experiments/theory_checks.py --level 0 --quick   # 2 scales x 3 seeds, ~1 min
-    python experiments/theory_checks.py --level 1           # Segura's rule, ~2 min
-
-Level 0: does the simulator converge to AJQ's fluid limit as the scale grows? Three fixed-strategy
-scenarios on AJQ Example 1 (two types, FCFS): everyone accepts everything; unhealthy accept risky
-kidneys, healthy only safe ones (equilibrium 1); everyone accepts only safe kidneys (equilibrium 2).
-One table, simulation (mean +- half-width of the 95% CI over seeds) next to theory; also saved as
-results/theory_checks/level0_table.md (for the report) and level0_table.csv (every value).
-Level 1: Segura's Proposition 2 in the world with risky kidneys only (level1_risky_only.yaml),
-for the threshold learner and qlearning: (a) sicker patients accept more declined kidneys; (b) nu
-does not change the boundary; (c) where patients accept, next to theory.stopping_position.
-The exact case of (c) (constant offer rate) is a test: tests/test_level1_validation.py.
-The printed output is saved in results/theory_checks/ (output.save_result).
-"""
+"""Simulator against theory: AJQ's waits with fixed rules (level 0), Segura's stopping rule (level 1).
+    python experiments/theory_checks.py --level 0 [--quick] | --level 1"""
 import argparse
 import sys
 import time
@@ -138,7 +123,7 @@ def level1():
               "(b) nu 0.4 vs 0.8, delta 0.5": [(0.5, 0.4), (0.5, 0.8)]}
     for title, (a, b) in worlds.items():
         print(f"\n  {title}")
-        for policy in ["learned", "qlearning"]:
+        for policy in ["qlearning"]:                     # tabular Q
             p = load_config("configs/level1_risky_only.yaml")
             p.policy = policy
             (p.patient_types[1].delta, p.patient_types[1].nu), (p.patient_types[2].delta,

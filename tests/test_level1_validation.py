@@ -1,8 +1,4 @@
-"""Level 1 validated (step 10): deterioration, explorers, pooled Bellman, Segura's stopping rule.
-
-Fast tests use hand-made data. Tests marked slow train patients (run them with
-python -m pytest -m slow; skip them with -m "not slow").
-"""
+"""Level 1 validation: exploration, pooled Bellman and Segura's stopping rule."""
 from types import SimpleNamespace
 import numpy as np
 import pytest
@@ -11,7 +7,7 @@ from kidneysim.engine import TRANSPLANTED, EXITED
 from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
 from kidneysim.policies.qlearning import QLearning
-from kidneysim.policies.threshold import LearnedThreshold
+from kidneysim.policies.wait_table import WaitTable
 from kidneysim.policies.bellman import offer_data, backward, best_response, BellmanPolicy
 from kidneysim.training import train, evaluate
 from kidneysim.diagnostics import (environment_batch, small_group_deviation, probe_grid,
@@ -39,7 +35,7 @@ def test_qlearning_stops_only_when_W_settles_with_deterioration():
     assert not pol0.changed(old0)
 
 
-@pytest.mark.parametrize("learner", [LearnedThreshold, QLearning])
+@pytest.mark.parametrize("learner", [WaitTable, QLearning])
 def test_explorers_decline_only_late(learner):
     p = load_config("configs/level1.yaml")
     p.explorers = 0.05
@@ -70,7 +66,7 @@ def test_explorers_decline_only_late(learner):
 def test_explorers_start_at_the_usual_acceptance_wait_and_fade():
     p = load_config("configs/level1.yaml")
     p.explorers, p.explorers_decay = 0.05, 0.8
-    pol = LearnedThreshold(1, p, step=1.0)
+    pol = WaitTable(1, p, step=1.0)
     assert pol.explore_from == np.inf                       # no data yet: nobody explores
     t0 = p.warmup + 1
     # unhealthy transplanted after 0.2, 0.6 and 1.0 years; the others are ignored
@@ -209,12 +205,12 @@ def boundaries(policy, p, j, waits=(0.1, 0.2, 0.4, 0.6)):
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("policy", ["learned", "qlearning"])
+@pytest.mark.parametrize("policy", ["wait_table", "qlearning"])
 def test_sicker_patients_accept_more_declined_kidneys(policy):
     """Segura Prop. 2(b): at equal nu, delta 1.0 accepts kidneys declined more often than 0.3."""
     p, pols, batch = risky_only(policy, (0.3, 0.6), (1.0, 0.6))
     print()
-    for name, rule in [("learned", lambda j: pols[j]),
+    for name, rule in [("wait_table", lambda j: pols[j]),
                        ("pooled Bellman", lambda j: best_response(batch, j, p, pooled=True))]:
         healthier, sicker = boundaries(rule(1), p, 1), boundaries(rule(2), p, 2)
         print(f"  {policy}, {name}: d-boundary at waits 0.1/0.2/0.4/0.6: delta 0.3 {healthier}, "
@@ -223,12 +219,12 @@ def test_sicker_patients_accept_more_declined_kidneys(policy):
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("policy", ["learned", "qlearning"])
+@pytest.mark.parametrize("policy", ["wait_table", "qlearning"])
 def test_nu_does_not_change_when_patients_accept(policy):
     """Segura Prop. 2(a): at equal delta, nu 0.4 and 0.8 accept the same kidneys."""
     p, pols, batch = risky_only(policy, (0.5, 0.4), (0.5, 0.8))
     print()
-    for name, rule in [("learned", lambda j: pols[j]),
+    for name, rule in [("wait_table", lambda j: pols[j]),
                        ("pooled Bellman", lambda j: best_response(batch, j, p, pooled=True))]:
         low, high = boundaries(rule(1), p, 1), boundaries(rule(2), p, 2)
         print(f"  {policy}, {name}: d-boundary at waits 0.1/0.2/0.4/0.6: nu 0.4 {low}, nu 0.8 {high}"
@@ -244,7 +240,7 @@ def level1():
     with 5% explorers: {(policy, explorers): (params, mechanism, policies)}."""
     out = {}
     for explorers in [0.0, 0.05]:
-        for policy in ["learned", "qlearning"]:
+        for policy in ["wait_table", "qlearning"]:
             p = rescale(load_config("configs/level1.yaml"), 500)
             p.policy, p.explorers = policy, explorers
             mech, pols = make_mechanism(p), make_policies(p)
@@ -259,7 +255,7 @@ def test_without_explorers_learning_misses_the_safe_route(level1):
     risky kidneys. A small group waiting for a fresh safe kidney gains a lot, but the Bellman
     best response from the type's own offers cannot see it (no unhealthy patient waits that
     long); pooling the offers of every type finds it."""
-    p, mech, pols = level1[("learned", 0.0)]
+    p, mech, pols = level1[("wait_table", 0.0)]
     _, _, qpols = level1[("qlearning", 0.0)]
     batch = environment_batch(p, mech, pols, ENV_SEEDS)
     same = small_group_deviation(p, mech, pols, 1, pols[1], EVAL_SEEDS)
@@ -284,7 +280,7 @@ def test_late_explorers_keep_the_list_uncongested_but_miss_the_safe_route(level1
     waiting for a fresh safe kidney still gains about +0.15. Learning it would move the list to
     the fragile profile of experiments/profiles.py, worse for both types (a social dilemma)."""
     print()
-    for policy in ["learned", "qlearning"]:
+    for policy in ["wait_table", "qlearning"]:
         p, mech, pols = level1[(policy, 0.05)]
         _, _, blind = level1[(policy, 0.0)]
         discards = [run["discard_risky"] for run in evaluate(p, mech, pols, list(range(10)))]

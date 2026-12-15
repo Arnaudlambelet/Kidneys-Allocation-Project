@@ -78,7 +78,7 @@ def test_apply_inputs_converts_ajq_units():
 def test_run_config_small():
     """One tiny configuration end to end: outcomes are in range, decisions are 0/1."""
     sweep = {"base_config": "configs/level0.yaml", "scale": 200, "horizon": 30, "warmup": 15,
-             "policy": "learned", "train_rounds": 3, "per_round": 1, "eval_seeds": 1}
+             "policy": "wait_table", "train_rounds": 3, "per_round": 1, "eval_seeds": 1}
     row = run_config(sweep, {"eps": 0.46, "s": 0.4, "r": 0.4})
     print(f"\n    eps 0.46, s = r = 0.4 at 200/year: welfare {row['welfare_all']:.3f}, "
           f"discard {100 * row['discard']:.1f}%, healthy accept risky {row['accepts_risky_healthy']:.0f}")

@@ -5,7 +5,7 @@
     python experiments/nu_per_patient.py --level 1
 
 nu ~ Uniform(nu - spread, nu + spread) per patient (configs/level<k>_nu_spread.yaml; --spread overrides
-the healthy and unhealthy spreads). Agents: threshold (LearnedThreshold) and qlearning (one value of
+the healthy and unhealthy spreads). Agents: threshold (WaitTable) and qlearning (one value of
 waiting V(wait) per type, an average over nu; they DO use each patient's own nu on the accept side:
 accept iff nu_i kappa(d) >= V(wait)) vs value_network_shared (one network for both types,
 W(wait, delta, nu): the value of waiting itself depends on the patient's nu). Both starts.
@@ -51,7 +51,7 @@ from kidneysim.diagnostics import certify, accept_intervals, probe_grid, accepta
 from kidneysim.policies.bellman import best_response
 
 torch.set_num_threads(1)
-AGENTS = {"threshold": ("learned", "learned_selective"), "qlearning": ("qlearning", "qlearning_selective"),
+AGENTS = {"threshold": ("wait_table", "wait_table_selective"), "qlearning": ("qlearning", "qlearning_selective"),
           "value_network_shared": ("value_network_shared", "value_network_shared_selective")}
 THIRDS = ["low", "mid", "high"]
 

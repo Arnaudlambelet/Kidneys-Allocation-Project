@@ -1,0 +1,17 @@
+agent,m_star,points
+bandit,0.0,37
+bandit,10.0,10
+bandit,25.0,3
+bandit,50.0,7
+best_response_q,0.0,43
+best_response_q,10.0,2
+best_response_q,25.0,2
+best_response_q,50.0,7
+tabular_q,0.0,32
+tabular_q,10.0,5
+tabular_q,25.0,6
+tabular_q,50.0,10
+value_network,0.0,32
+value_network,10.0,9
+value_network,25.0,4
+value_network,50.0,6

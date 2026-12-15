@@ -23,7 +23,7 @@ SETTINGS = {"identical": dict(abo_rule="identical"),
             "compatible": dict(abo_rule="compatible"),
             "compatible + crossmatch": dict(abo_rule="compatible", crossmatch=True),
             "crossmatch only": dict(crossmatch=True)}
-# registry name, its parameters (fcfs_first_10 = fcfs_then_random with the first 10 in FCFS order)
+# registry name, its parameters (lottery 10 = fcfs_then_random with the first 10 in FCFS order)
 MECHANISMS = [("fcfs", {}), ("batch", {"batch_size": 10}), ("oracle", {}), ("predictor", {}), ("pi", {}),
               ("fcfs_then_random", {"fcfs_share": 0.0}), ("fcfs_then_random", {"fcfs_share": 10 / 46})]
 
@@ -39,7 +39,7 @@ def small_level1(**changes):
 
 def test_off_reproduces_the_outputs_before_compatibility_existed():
     """Numbers recorded with the code before compatibility (commit 9afe23d): level 1, two training
-    rounds of the threshold learner, then one world, under every mechanism. Exactly equal."""
+    rounds of the WaitTable learner, then one world, under every mechanism. Exactly equal."""
     recorded = {"fcfs": (964.3599839319336, 22740.016380741574, 395, 19479, 1115),
                 "batch": (1181.1476383894683, 21958.734053525317, 26, 35377, 9678),
                 "pi": (1187.5381080993202, 21971.73240588809, 27, 2397, 1483),
@@ -183,7 +183,7 @@ def test_crossmatch_draws_are_fixed_per_pair_and_uniform():
     p = configure(small_level1(), crossmatch=True)
     inst = make_instance(p, 2)
     offered = []
-    for mech, policy in [("fcfs", "learned_selective"), ("pi", "safe_only")]:
+    for mech, policy in [("fcfs", "wait_table_selective"), ("pi", "safe_only")]:
         q = configure(small_level1(mechanism=mech, policy=policy), crossmatch=True)
         raw = simulate(q, inst, make_mechanism(q), make_policies(q), np.random.default_rng(2))
         offered.append(set(zip(raw["offers"]["kidney"], raw["offers"]["patient"])))

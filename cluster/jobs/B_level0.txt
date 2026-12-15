@@ -1,0 +1,80 @@
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent tabular_q --out report_B
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent value_network --out report_B
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent bandit --out report_B
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent best_response_q --out report_B
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent tabular_q --out report_B
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent value_network --out report_B
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent bandit --out report_B
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent best_response_q --out report_B
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent tabular_q --out report_B --train-seed 3000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent value_network --out report_B --train-seed 3000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent bandit --out report_B --train-seed 3000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent best_response_q --out report_B --train-seed 3000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent tabular_q --out report_B --train-seed 3000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent value_network --out report_B --train-seed 3000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent bandit --out report_B --train-seed 3000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent best_response_q --out report_B --train-seed 3000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent tabular_q --out report_B --train-seed 5000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent value_network --out report_B --train-seed 5000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent bandit --out report_B --train-seed 5000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent best_response_q --out report_B --train-seed 5000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent tabular_q --out report_B --train-seed 5000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent value_network --out report_B --train-seed 5000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent bandit --out report_B --train-seed 5000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent best_response_q --out report_B --train-seed 5000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent tabular_q --out report_B --train-seed 7000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent value_network --out report_B --train-seed 7000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent bandit --out report_B --train-seed 7000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent best_response_q --out report_B --train-seed 7000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent tabular_q --out report_B --train-seed 7000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent value_network --out report_B --train-seed 7000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent bandit --out report_B --train-seed 7000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent best_response_q --out report_B --train-seed 7000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent tabular_q --out report_B --train-seed 9000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent value_network --out report_B --train-seed 9000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent bandit --out report_B --train-seed 9000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent best_response_q --out report_B --train-seed 9000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent tabular_q --out report_B --train-seed 9000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent value_network --out report_B --train-seed 9000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent bandit --out report_B --train-seed 9000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent best_response_q --out report_B --train-seed 9000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent tabular_q --out report_B --train-seed 11000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent value_network --out report_B --train-seed 11000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent bandit --out report_B --train-seed 11000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent best_response_q --out report_B --train-seed 11000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent tabular_q --out report_B --train-seed 11000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent value_network --out report_B --train-seed 11000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent bandit --out report_B --train-seed 11000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent best_response_q --out report_B --train-seed 11000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent tabular_q --out report_B --train-seed 13000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent value_network --out report_B --train-seed 13000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent bandit --out report_B --train-seed 13000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent best_response_q --out report_B --train-seed 13000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent tabular_q --out report_B --train-seed 13000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent value_network --out report_B --train-seed 13000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent bandit --out report_B --train-seed 13000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent best_response_q --out report_B --train-seed 13000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent tabular_q --out report_B --train-seed 15000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent value_network --out report_B --train-seed 15000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent bandit --out report_B --train-seed 15000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent best_response_q --out report_B --train-seed 15000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent tabular_q --out report_B --train-seed 15000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent value_network --out report_B --train-seed 15000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent bandit --out report_B --train-seed 15000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent best_response_q --out report_B --train-seed 15000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent tabular_q --out report_B --train-seed 17000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent value_network --out report_B --train-seed 17000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent bandit --out report_B --train-seed 17000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent best_response_q --out report_B --train-seed 17000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent tabular_q --out report_B --train-seed 17000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent value_network --out report_B --train-seed 17000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent bandit --out report_B --train-seed 17000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent best_response_q --out report_B --train-seed 17000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent tabular_q --out report_B --train-seed 19000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent value_network --out report_B --train-seed 19000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent bandit --out report_B --train-seed 19000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start accept --agent best_response_q --out report_B --train-seed 19000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent tabular_q --out report_B --train-seed 19000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent value_network --out report_B --train-seed 19000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent bandit --out report_B --train-seed 19000
+--eps 0.46 --eta-paper 0 --mechanism fcfs --start refuse --agent best_response_q --out report_B --train-seed 19000

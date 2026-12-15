@@ -1,11 +1,4 @@
-"""Run the simulator on many parameter settings, to build the surrogate's data set.
-
-One "configuration" = values for a few inputs (e.g. eps, s, r). For each one we:
-  1. let the patients learn their decisions (train);
-  2. freeze the learned policies and simulate a few new worlds (evaluation);
-  3. record the outcomes AND what the patients learned to do.
-One configuration = one row of the data set.
-"""
+"""Run the simulator over parameter settings (Latin hypercube) to build a surrogate's data set."""
 import copy
 from .config import load_config, rescale
 from .mechanisms import make_mechanism

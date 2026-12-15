@@ -1,4 +1,4 @@
-"""Draw one instance: arrivals, types, nu, deadlines, kidneys. Step 2."""
+"""Draw one instance: arrivals, types, nu, deadlines, kidneys."""
 from dataclasses import dataclass
 from typing import Optional
 import numpy as np

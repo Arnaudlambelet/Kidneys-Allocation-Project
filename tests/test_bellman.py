@@ -1,4 +1,4 @@
-"""Bellman best response, deviation tests and probe grid (step 8). 500 patients/year."""
+"""Bellman best response, deviation tests and probe grid. 500 patients/year."""
 import numpy as np
 import pytest
 from kidneysim.config import load_config, rescale
@@ -6,7 +6,7 @@ from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
 from kidneysim.policies.bellman import offer_data, backward, best_response
 from kidneysim.policies.fixed import accept_all, safe_only
-from kidneysim.policies.threshold import LearnedThreshold
+from kidneysim.policies.wait_table import WaitTable
 from kidneysim.training import train, evaluate
 from kidneysim.metrics import aggregate
 from kidneysim.theory import level0_fluid_values
@@ -55,13 +55,13 @@ def test_backward_on_constant_rates():
 
 
 def test_policy_value_matches_monte_carlo():
-    # under accept_all, the model-based V^pi(t) must equal the Monte Carlo V(t) of LearnedThreshold
+    # under accept_all, the model-based V^pi(t) must equal the Monte Carlo V(t) of WaitTable
     p, mech, pols = setup("configs/level0.yaml", "accept_all")
     batch = environment_batch(p, mech, pols, ENV_SEEDS)
     print()
     for j, name in enumerate(NAMES):
         V_pi = backward(offer_data(batch, j, p), p.patient_types[j].delta, accept="policy")
-        mc = LearnedThreshold(j, p, step=1.0)
+        mc = WaitTable(j, p, step=1.0)
         mc.update(batch)
         table, gap = compare_values(mc.V, V_pi, waits=(0, 0.2, 0.4, 0.6), upto=0.6)
         print(f"  {name}: Monte Carlo V (a) vs model V^pi (b), mean |diff| on [0, 0.6) = {gap:.4f}")
@@ -141,7 +141,7 @@ def test_agreement_of_fixed_rules():
 
 
 def test_learned_policy_agrees_with_bellman():
-    p, mech, pols = setup("configs/level0.yaml", "learned")
+    p, mech, pols = setup("configs/level0.yaml", "wait_table")
     train(p, mech, pols, rounds=30, per_round=2)
     batch = environment_batch(p, mech, pols, ENV_SEEDS)
     print()

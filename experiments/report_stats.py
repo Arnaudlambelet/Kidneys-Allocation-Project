@@ -1,29 +1,5 @@
-"""Every table and figure of the report, from the cells of the report run (tag report-v1) only.
-
-    python experiments/report_stats.py --commit 39486aa      # results/report/: tables (.csv, .tex), figures, REPORT.md
-
-Each cell's .txt header must name the report-v1 commit and say "uncommitted changes: no"; a cell made by
-any other version is refused (counted and listed in REPORT.md, never used). Blocks (cluster/make_report_jobs.py):
-  C  convergence (results/report_C/rounds/)       B  level 0, AJQ Example 1 (results/report_B)
-  A  core grid (results/report_A)                 D  market maps (results/report_D)
-  F  robustness (results/report_F)                planner (results/planner)
-Statistics:
-  - per mechanism x agent x eps x start: mean and 95% CI over training seeds (Student t) of the welfare of
-    each type and of all patients and of the risky discards; share of seeds congested (risky discarded
-    > 50%); share of seeds where the small group of a type on the pooled best response gains significantly
-    (mean - ci95 > 0 for at least one type);
-  - paired Wilcoxon signed-rank test of welfare (all) against FCFS: same agent, eps, start and training seed,
-    hence the same evaluation worlds;
-  - agent dependence per mechanism: max - min over the 5 agents of mean welfare (all), Kruskal-Wallis
-    test over the agents' seed values;
-  - level 0: the AJQ profile each agent reaches from each start, waits and welfare next to AJQ;
-  - convergence: welfare, discards, mean |dV| per round; change after round 30;
-  - market maps: best mechanism per market for each agent; agreement between agents;
-  - waits of each type by kidney type, CIT, and welfare against them (Spearman over cells);
-  - robustness: change vs the base case (block A, eps 0.1, start accept, the same seeds);
-  - planner: winners per point, naive vs adaptive, surrogates with CV grouped by context point, capacity
-    (s + r) vs excess discards, constrained lottery optimum.
-"""
+"""Every table and figure of the report, from the saved cells of the accepted code versions only.
+    python experiments/report_stats.py --commit <hash> [<hash> ...] --results results"""
 import argparse
 import glob
 import sys
@@ -38,14 +14,18 @@ sys.path.insert(0, ".")
 from kidneysim.surrogate import Ridge, choose_by_cv, rmse, r2
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--commit", required=True, help="short hash of report-v1 (git rev-parse --short report-v1)")
+parser.add_argument("--commit", nargs="+", required=True,
+                    help="short hashes of the code versions accepted (git rev-parse --short <tag>)")
 parser.add_argument("--results", default="results", help="folder holding the report run's results")
 args = parser.parse_args()
 RESULTS = Path(args.results)
 OUT = RESULTS / "report"
 OUT.mkdir(parents=True, exist_ok=True)
-AGENTS = ["threshold", "bandit", "value_network", "qlambda", "best_response"]
-MECHANISMS = ["fcfs", "batch10", "oracle", "predictor", "pi", "fcfs_random_0", "fcfs_first_10"]
+AGENTS = ["tabular_q", "value_network", "bandit", "best_response_q"]
+MECHANISMS = ["fcfs", "batch10", "oracle", "predictor", "pi", "random_order", "lottery_10"]
+NAMES = {"tabular_q": "Tabular Q", "value_network": "Value network", "bandit": "Bandit",
+         "best_response_q": "Best-response Q", "fcfs": "FCFS", "batch10": "Batch 10", "oracle": "Oracle",
+         "predictor": "ML predictor", "pi": "AJQ's Pi", "random_order": "Random order", "lottery_10": "Lottery (m = 10)"}
 TYPES = ["healthy", "unhealthy"]
 REFUSED = []          # (file, reason)
 MD = ["# Report statistics", ""]
@@ -64,24 +44,30 @@ def load(folder):
     """Every cell CSV of a folder made by report-v1 with a clean tree; other versions are refused."""
     rows = []
     for csv in sorted(glob.glob(str(RESULTS / folder / "*.csv"))):
-        if Path(csv).stem.startswith(("contexts", "report", "jobs")):
+        if Path(csv).stem.startswith(("contexts", "report", "jobs", "verify")):
             continue                     # study files, not cells
         txt = Path(csv).with_suffix(".txt")
         if not txt.exists():
             REFUSED.append((csv, "no .txt header"))
             continue
         h = header(txt)
-        if h.get("commit") != args.commit or h.get("uncommitted changes") != "no":
+        if h.get("commit") not in args.commit or h.get("uncommitted changes") != "no":
             REFUSED.append((csv, f"commit {h.get('commit')}, uncommitted {h.get('uncommitted changes')}"))
             continue
         rows.append(pd.read_csv(csv))
     if not rows:
         return pd.DataFrame()
     t = pd.concat(rows, ignore_index=True)
-    # agent label: qlearning is our Q(lambda) unless its target is Arnaud's best response
-    target = t["qlearning_target"] if "qlearning_target" in t else ""
-    t["agent"] = np.where((t["agent"] == "qlearning") & (target == "best_response"), "best_response",
-                          np.where(t["agent"] == "qlearning", "qlambda", t["agent"]))
+    # names of report-v1 cells: agent qlearning (+ target), fcfs_first_<m>, fcfs_random_0; the threshold learner
+    # of report-v1 gives exactly tabular Q's numbers, so it is left out
+    target = t["qlearning_target"] if "qlearning_target" in t else pd.Series("", index=t.index)
+    t["agent"] = np.where(t["agent"] == "qlearning",
+                          np.where(target == "best_response", "best_response_q", "tabular_q"), t["agent"])
+    t = t[t["agent"] != "threshold"].copy()
+    for column in ("mechanism", "frozen_from"):
+        if column in t:
+            t[column] = (t[column].fillna("").astype(str).str.replace(r"^fcfs_first_", "lottery_", regex=True)
+                         .replace({"fcfs_random_0": "random_order"}))
     t["congested"] = (t["discard_risky"] > 0.5).astype(float)
     sig = [(t[f"group_pooled_{x}"] - t[f"group_pooled_{x}_ci95"] > 0) for x in TYPES if f"group_pooled_{x}" in t]
     t["small_group_gains"] = np.logical_or.reduce(sig).astype(float) if sig else np.nan
@@ -163,10 +149,10 @@ def figure_core(s):
         p = s[(s.eps == eps) & (s.start == start)]
         for i, agent in enumerate(AGENTS):
             a = p[p.agent == agent].set_index("mechanism").reindex(MECHANISMS)
-            x = np.arange(len(MECHANISMS)) + (i - 2) * 0.12
-            ax.errorbar(x, a["welfare_all"], yerr=a["welfare_all_ci95"], fmt="o", ms=4, label=agent)
+            x = np.arange(len(MECHANISMS)) + (i - 1.5) * 0.15
+            ax.errorbar(x, a["welfare_all"], yerr=a["welfare_all_ci95"], fmt="o", ms=4, label=NAMES[agent])
         ax.set_xticks(range(len(MECHANISMS)))
-        ax.set_xticklabels(MECHANISMS, rotation=45, ha="right")
+        ax.set_xticklabels([NAMES[m] for m in MECHANISMS], rotation=45, ha="right")
         ax.set_title(f"eps {eps:g}, start {start}")
     axes[0][0].set_ylabel("welfare, all patients")
     axes[0][-1].legend(fontsize=8)
@@ -257,7 +243,7 @@ def block_c():
     rows = []
     for csv in files:
         h = header(Path(csv).with_suffix(".txt"))
-        if h.get("commit") != args.commit or h.get("uncommitted changes") != "no":
+        if h.get("commit") not in args.commit or h.get("uncommitted changes") != "no":
             REFUSED.append((csv, f"commit {h.get('commit')}"))
             continue
         r = pd.read_csv(csv)
@@ -283,11 +269,11 @@ def block_c():
                     "mean_abs_dV_31_100": after[[c for c in g if c.startswith("mean_abs_dV")]].mean().mean()})
     save(pd.DataFrame(out), "convergence", "Convergence: round 30 vs rounds 31-100 (training worlds)")
     fig, axes = plt.subplots(1, 3, figsize=(14, 4), sharey=True)
-    for ax, mech in zip(axes, ["fcfs", "pi", "fcfs_first_10"]):
+    for ax, mech in zip(axes, ["fcfs", "pi", "lottery_10"]):
         for (agent, seed), g in r[r.mechanism == mech].groupby(["agent", "train_seed"]):
-            ax.plot(g["round"], g["welfare_all"], label=f"{agent} {seed}", lw=1)
+            ax.plot(g["round"], g["welfare_all"], label=f"{NAMES[agent]}, seed {seed}", lw=1)
         ax.axvline(30, color="grey", ls=":")
-        ax.set_title(mech)
+        ax.set_title(NAMES[mech])
         ax.set_xlabel("training round")
     axes[0].set_ylabel("welfare, all (training worlds)")
     axes[-1].legend(fontsize=6)
@@ -369,6 +355,94 @@ def grouped_fit(X, y, points):
     return {"degree": degree, "lambda": lam, "cv_rmse": min(r["val"] for r in table), "r2": r2(y, pred), "n": len(y)}
 
 
+def verification(extra):
+    """Surrogate check at 5 new markets: the design it recommends against FCFS, simulated with 3 training seeds."""
+    path = RESULTS / "planner" / "verify_predictions.csv"
+    if not path.exists() or extra.empty:
+        return
+    pred = pd.read_csv(path).replace({"fcfs_random_0": "random_order"})
+    pred = pred.rename(columns={"pred_fcfs_random_0": "pred_random_order"})
+    extra = extra[(extra.agent == "best_response_q") & (extra.start == "accept") & (extra.frozen_from == "")]
+    rows = []
+    for r in pred.itertuples():
+        here = extra[np.isclose(extra.eps, r.eps) & np.isclose(extra.sr, r.sr) & np.isclose(extra.risky, r.risky)
+                     & np.isclose(extra.unhealthy, r.unhealthy)]
+        best = here[here.family == r.best]
+        if r.best == "lottery":
+            best = best[best.m == r.best_m]
+        if r.best == "batch":
+            best = best[best.k == r.best_k]
+        fcfs = here[here.family == "fcfs"].set_index("train_seed")["welfare_all"]
+        gain = (best.set_index("train_seed")["welfare_all"] - fcfs).dropna()
+        if len(gain):
+            rows.append({"unhealthy": r.unhealthy, "risky": r.risky, "sr": r.sr, "eps": r.eps,
+                         "recommended": best.mechanism.iloc[0], "predicted_gain": getattr(r, f"pred_{r.best}"),
+                         "simulated_gain": gain.mean(), "lowest_seed": gain.min(), "highest_seed": gain.max(),
+                         "seeds": len(gain)})
+    save(pd.DataFrame(rows), "surrogate_verification", "Surrogate verification at new markets (best-response Q): "
+         "predicted and simulated gain over FCFS of the recommended design")
+
+
+def seed_noise(t):
+    """Replicated points (training seeds 1000, 3000, 5000): spread of welfare over seeds, and the winner's curse:
+    welfare of the design that looks best at seed 1000, at that seed and at the two others."""
+    r = t[(t.agent == "best_response_q") & (t.start == "accept") & (t.frozen_from == "")
+          & t.train_seed.isin([1000, 3000, 5000])]
+    wide = r.pivot_table(index=["point", "mechanism"], columns="train_seed", values="welfare_all").dropna()
+    if wide.empty:
+        return
+    family = wide.index.get_level_values("mechanism").str.replace(r"\d+$", "", regex=True).str.rstrip("_")
+    noise = wide.std(axis=1).groupby(family).agg(["mean", "max", "size"]).reset_index()
+    noise.columns = ["mechanism", "sd_over_seeds_mean", "sd_over_seeds_max", "point_designs"]
+    save(noise, "planner_seed_noise", "Planner: standard deviation of welfare (all) over 3 training seeds")
+    chosen = wide.loc[wide.groupby(level="point")[1000].idxmax()]
+    curse = pd.DataFrame([{"points": len(chosen), "welfare_at_selection_seed": chosen[1000].mean(),
+                           "welfare_at_other_seeds": chosen[[3000, 5000]].mean(axis=1).mean(),
+                           "overestimate": (chosen[1000] - chosen[[3000, 5000]].mean(axis=1)).mean()}])
+    save(curse, "planner_winners_curse", "Planner: best design per point chosen at seed 1000, re-evaluated at seeds 3000, 5000")
+
+
+def block_g():
+    """Expiry x deterioration grid: outcomes per mechanism, learner, eps and eta; one figure per learner."""
+    t = load("report_G")
+    if t.empty:
+        MD.append("Block G: no cells yet.\n")
+        return
+    MD.extend(["## Block G: expiry and deterioration", ""])
+    s = t.groupby(["agent", "mechanism", "eta_paper", "eps"]).agg(
+        seeds=("welfare_all", "size"), welfare_healthy=("welfare_healthy", "mean"),
+        welfare_healthy_min=("welfare_healthy", "min"), welfare_healthy_max=("welfare_healthy", "max"),
+        welfare_unhealthy=("welfare_unhealthy", "mean"), welfare_unhealthy_min=("welfare_unhealthy", "min"),
+        welfare_unhealthy_max=("welfare_unhealthy", "max"), welfare_all=("welfare_all", "mean"),
+        discard_risky=("discard_risky", "mean"), congested=("congested", "mean")).reset_index()
+    s.to_csv(OUT / "eps_eta.csv", index=False)
+    MD.extend([f"{len(s)} rows in eps_eta.csv (mean, min and max over training seeds).", ""])
+    etas = sorted(s.eta_paper.unique())
+    for agent in [a for a in AGENTS if a in set(s.agent)]:
+        fig, axes = plt.subplots(3, len(etas), figsize=(3.2 * len(etas), 7.5), sharex=True, sharey="row", squeeze=False)
+        for j, eta in enumerate(etas):
+            for mech in MECHANISMS:
+                g = s[(s.agent == agent) & (s.eta_paper == eta) & (s.mechanism == mech)].sort_values("eps")
+                if g.empty:
+                    continue
+                x = np.arange(len(g))
+                for i, y in enumerate(["welfare_healthy", "welfare_unhealthy"]):
+                    axes[i][j].errorbar(x, g[y], yerr=[g[y] - g[f"{y}_min"], g[f"{y}_max"] - g[y]], marker="o", ms=3,
+                                        lw=1, capsize=2, label=NAMES[mech])
+                axes[2][j].plot(x, 100 * g["discard_risky"], marker="o", ms=3, lw=1, label=NAMES[mech])
+                axes[2][j].set_xticks(x)
+                axes[2][j].set_xticklabels([f"{e:g}" for e in g.eps])
+            axes[0][j].set_title(f"eta = {eta:g}")
+            axes[2][j].set_xlabel("eps (expiry)")
+        for i, name in enumerate(["welfare, healthy", "welfare, unhealthy", "risky kidneys discarded (%)"]):
+            axes[i][0].set_ylabel(name)
+        axes[0][-1].legend(fontsize=6)
+        fig.suptitle(f"{NAMES[agent]}: mean over training seeds, bars from the lowest to the highest seed")
+        fig.tight_layout()
+        fig.savefig(OUT / f"eps_eta_{agent}.png", dpi=150)
+        plt.close(fig)
+
+
 def planner():
     t = load("planner")
     if t.empty:
@@ -380,12 +454,14 @@ def planner():
     t = t.rename(columns={"unhealthy_share": "unhealthy", "risky_share": "risky"})
     t["point"] = key(t).map(dict(zip(key(pts), pts["point"])))
     label = t["mechanism"].astype(str)
-    t["family"] = np.select([label.str.startswith("batch"), label.str.startswith("fcfs_first")], ["batch", "lottery"], label)
-    t["m"] = pd.to_numeric(np.where(t.family == "lottery", label.str.replace("fcfs_first_", ""), np.nan), errors="coerce")
+    t["family"] = np.select([label.str.startswith("batch"), label.str.startswith("lottery")], ["batch", "lottery"], label)
+    t["m"] = pd.to_numeric(np.where(t.family == "lottery", label.str.replace("lottery_", ""), np.nan), errors="coerce")
     t["k"] = pd.to_numeric(np.where(t.family == "batch", label.str.replace("batch", ""), np.nan), errors="coerce")
     t["frozen_from"] = t["frozen_from"].fillna("") if "frozen_from" in t else ""
-    t = t[t.point.notna()]                                  # verification contexts are not grid points
-    main =t[(t.train_seed == 1000) & (t.start == "accept") & (t.frozen_from == "")].copy()
+    verification(t[t.point.isna()])                         # new markets, not grid points
+    t = t[t.point.notna()]
+    seed_noise(t)
+    main = t[(t.train_seed == 1000) & (t.start == "accept") & (t.frozen_from == "")].copy()
     fcfs = main[main.family == "fcfs"].set_index(["agent", "point"])
     for y in ["welfare_all", "welfare_unhealthy", "discard_risky"]:
         main[f"gain_{y}"] = main[y].values - fcfs[y].reindex(pd.MultiIndex.from_frame(main[["agent", "point"]])).values
@@ -459,6 +535,7 @@ block_b()
 block_c()
 block_d()
 block_f(core)
+block_g()
 planner()
 MD.extend(["## Refused cells", "", f"{len(REFUSED)} cell files not made by commit {args.commit} with a clean tree "
            "(not used)." + ("" if not REFUSED else " First ones:"), ""]

@@ -13,7 +13,7 @@ lambda_s: 0
 lambda_r: 100
 expiry_rounds: 600
 eta: 0.015
-policy: learned
+policy: qlearning        # tabular Q
 patient_types:
   - {name: decliners, share: 0.30, delta: 1.0, nu: 0.0, policy: safe_only}
   - {name: A,         share: 0.35, delta: 0.5, nu: 0.4}

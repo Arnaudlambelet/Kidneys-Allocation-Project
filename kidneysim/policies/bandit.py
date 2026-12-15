@@ -1,34 +1,4 @@
-"""Bandit agents (step 10b): one bandit per patient type, whose arms are threshold rules.
-
-Arm X: accept a risky kidney iff wait < X (X = 0 never, X = inf always); safe kidneys are
-always accepted. The same arms at level 1 (deterioration): an accepted offer is worth u * kappa(d),
-and "wait for a fresh safe kidney after wait X" is exactly such an arm. (Ignacia's guide suggests
-arms on d at level 1; not implemented.)
-The type holds a probability over the arms. In train mode every patient plays one arm for
-their whole stay, drawn from their id (decide stores nothing), plus:
-  - a tiny fixed share of each type (bandit_never_share) always plays "never", so that every
-    arm can be replayed each round;
-  - the late explorers of Policy.explorers_decline (they follow their arm until their type's
-    usual acceptance wait, then decline risky kidneys).
-In eval mode the whole type plays the most likely arm.
-
-Feedback after a round (settled patients only: arrived after the warm-up and at least `settle`
-years before the horizon, not censored, as in metrics.py):
-  - replay (full information, used by Hedge): under FCFS the offers a patient gets do not depend
-    on her own declines, so along a patient's offers we can replay any rule at most as selective
-    as the one she played (it accepts everything hers accepts, so it stops at or before her).
-    Arm X is estimated only from patients who played a threshold <= X: arms are assigned at
-    random, so they are a random sample (patients for whom X merely happens to be replayable
-    would be a biased one).
-  - bandit feedback (EXP3): only the utility of the patients who played the arm, importance
-    weighted by the probability of playing it.
-Update: every arm with an estimate moves by learning_rate * (its estimate - the
-probability-weighted mean of the estimates); an arm without an estimate does not move, so it is
-never pushed down just because nobody could evaluate it. Hedge plays the weights; EXP3 mixes a
-uniform share bandit_exploration into them, which fades by explorers_decay per round (EXP3's own
-exploration: it puts some patients on permissive arms, who accept risky kidneys early, which can
-break a congestion, lesson 2; kept constant, it would make the regret grow linearly).
-"""
+"""Bandit learner: arms 'accept a risky kidney iff wait < X', Hedge on replayed utilities (or EXP3)."""
 import numpy as np
 from .base import Policy
 from ..offers import available_offers

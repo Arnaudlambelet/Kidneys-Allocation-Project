@@ -1,0 +1,420 @@
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --decision-noise 0.1 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --kidney-rate-sd 0.2 --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --decision-noise 0.1 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --kidney-rate-sd 0.2 --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism oracle --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism random_order --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --abo-rule identical --crossmatch --permissible --patient-blood donor --out report_F --train-seed 9000

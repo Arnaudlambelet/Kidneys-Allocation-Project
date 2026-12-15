@@ -1,0 +1,9 @@
+agent,start,eq1,eq2
+bandit,accept,10,0
+bandit,refuse,0,10
+best_response_q,accept,4,6
+best_response_q,refuse,4,6
+tabular_q,accept,10,0
+tabular_q,refuse,10,0
+value_network,accept,10,0
+value_network,refuse,10,0

@@ -1,21 +1,4 @@
-"""Screening: offer the kidney first to the patients who would accept it, skip the others.
-
-What deteriorates a kidney is the time spent offering it to patients who decline: each round is
-one more unit of d. Order: the patients predicted to accept a fresh kidney (FCFS order among
-them), then all the others (FCFS order). A right prediction: the kidney is accepted at d = 0.
-A wrong one: one round is lost. If every predicted acceptor declines, the others are asked as
-under FCFS. Priority is kept among those who accept; patients still decide freely. With
-params.batch_size = k > 1 the predicted acceptors are asked k at a time.
-
-Oracle (upper bound): asks each patient's own rule in advance (start_world gives it the policies
-of the simulation). Unrealistic, it says how far screening can go.
-Predictor (realistic): a logistic regression per (medical type, kidney type) on the wait and the
-declines so far. The medical type is the departure rate delta, so a small test group with the same
-delta as a type is predicted with that type's model (surrogate.Logistic, polynomial features), retrained after every round on the
-available offers (who accepted what), evaluated for a fresh kidney. It sees the medical type,
-never nu nor the exit time. In train mode a share params.screening_explore of the kidneys is
-offered plain FCFS, so patients predicted to decline are still observed.
-"""
+"""Screening: predicted acceptors are asked first. Oracle (asks the rules) and ML predictor (logistic regression)."""
 import numpy as np
 from scipy.stats import rankdata
 from .fcfs import FCFS

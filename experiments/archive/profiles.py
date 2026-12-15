@@ -20,7 +20,7 @@ from kidneysim.config import load_config, rescale, PatientType
 from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies.bellman import best_response
 from kidneysim.policies.fixed import safe_only
-from kidneysim.policies.threshold import LearnedThreshold
+from kidneysim.policies.wait_table import WaitTable
 from kidneysim.training import evaluate
 from kidneysim.output import recorded_output, save_result
 from kidneysim.metrics import aggregate
@@ -41,8 +41,8 @@ EVAL_SEEDS = list(range(args.eval_worlds))
 
 def wait_cutoff_rule(j, p, cutoff):
     """Fixed rule for type j: accept any risky kidney while wait < cutoff, then only fresh safe
-    kidneys (a LearnedThreshold whose values are frozen at 0 before the cutoff, 1 after)."""
-    rule = LearnedThreshold(j, p)
+    kidneys (a WaitTable whose values are frozen at 0 before the cutoff, 1 after)."""
+    rule = WaitTable(j, p)
     rule.V = np.where(rule.bins < cutoff, 0.0, 1.0)
     return rule
 

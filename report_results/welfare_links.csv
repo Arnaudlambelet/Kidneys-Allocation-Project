@@ -1,0 +1,13 @@
+welfare,measure,cells,spearman,p
+welfare_healthy,wait_healthy_safe,1120,-0.9953773946057833,0.0
+welfare_healthy,wait_unhealthy_safe,697,-0.35895618172771826,1.2706067742559592e-22
+welfare_healthy,wait_unhealthy_risky,982,0.8980827988067503,0.0
+welfare_healthy,cit_transplanted_mean,1120,0.23451975544873885,1.8514971825602768e-15
+welfare_unhealthy,wait_healthy_safe,1120,0.1690425510034863,1.2560528646725794e-08
+welfare_unhealthy,wait_unhealthy_safe,697,-0.7115941029977775,1.2194462276886402e-108
+welfare_unhealthy,wait_unhealthy_risky,982,-0.8301372407224968,7.111565331403382e-251
+welfare_unhealthy,cit_transplanted_mean,1120,-0.02952175402205957,0.32359421930274335
+welfare_all,wait_healthy_safe,1120,-0.4985455553954237,2.0307420394046962e-71
+welfare_all,wait_unhealthy_safe,697,-0.5539855550563657,2.5850734648796424e-57
+welfare_all,wait_unhealthy_risky,982,0.05488253989258353,0.08562298740342136
+welfare_all,cit_transplanted_mean,1120,-0.4115505058965211,5.117488346682848e-47

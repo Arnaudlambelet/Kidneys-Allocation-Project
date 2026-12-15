@@ -1,4 +1,4 @@
-"""Tests for setting.py. Step 2."""
+"""Tests for setting.py."""
 
 import numpy as np
 from kidneysim.config import load_config

@@ -10,7 +10,7 @@
     python experiments/agents.py --agent threshold qlearning bandit --level 1 --mechanism pi --explorers 0 --eval-worlds 10
     python experiments/agents.py --summary "level1_mechanism-*" "level1_threshold"   # merge their CSV rows
 
-Agents: threshold (LearnedThreshold), qlearning (QLearning), bandit (ThresholdBandit, Hedge),
+Agents: threshold (WaitTable), qlearning (QLearning), bandit (ThresholdBandit, Hedge),
 fixed (AJQ's strategy profiles: everyone accepts everything, equilibrium-1 rules, equilibrium-2
 rules), all. Starts of the learners: accept = "accept every risky kidney", refuse = "refuse every
 risky kidney". Explorers (late, fading; see Policy.explorers_decline): the bandit always plays
@@ -51,7 +51,7 @@ from kidneysim.metrics import summarize, aggregate, compare
 from kidneysim.diagnostics import certify, compare_values, accept_intervals, probe_grid, risky_boundary
 from kidneysim.theory import level0_fluid_values
 
-LEARNERS = {"threshold": ("learned", "learned_selective"), "qlearning": ("qlearning", "qlearning_selective"),
+LEARNERS = {"threshold": ("wait_table", "wait_table_selective"), "qlearning": ("qlearning", "qlearning_selective"),
             "bandit": ("bandit", "bandit_selective")}
 # fixed profiles: (default policy, policy of the unhealthy, key in theory.level0_fluid_values)
 FIXED = {"accept everything": ("accept_all", None, "accept_all"),

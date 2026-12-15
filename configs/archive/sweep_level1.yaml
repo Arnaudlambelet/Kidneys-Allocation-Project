@@ -7,7 +7,7 @@ output: results/sweep_level1.csv
 scale: 500
 horizon: 40
 warmup: 20
-policy: learned
+policy: wait_table
 train_rounds: 30
 per_round: 2
 eval_seeds: 3

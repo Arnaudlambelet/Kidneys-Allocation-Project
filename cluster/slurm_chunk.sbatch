@@ -1,11 +1,5 @@
 #!/bin/bash
-# SLURM job array on Jed (account cs-433), CHUNK cells per task, run one after the other. Submit from the
-# repository root, e.g. for a block of N cells with CHUNK = 4 and at most 150 tasks running at once:
-#   sbatch --array=1-$(( (N + 3) / 4 ))%150 --export=ALL,BLOCK=report_A_core,CHUNK=4 cluster/slurm_chunk.sbatch
-# Jed allows 1801 queued jobs per user (array tasks count one by one), hence the chunks.
-# Memory: Jed gives 7 GB per core; most cells need under 4 GB, some 12-15 GB, so 2 cores and 13.9 GB (the 7000 MB per core limit) per
-# task; failed cells (e.g. exit 137, memory) are listed by cluster/failed_cells.sh and rerun with
-# JOBFILE=results/rerun_<block>.txt and 5 cores, 34 GB (sbatch -c 5 --mem=34G ...).
+# SLURM array (EPFL Jed, account cs-433): CHUNK cells of cluster/jobs/$BLOCK.txt per task. Usage in REPRODUCE.md.
 #SBATCH --job-name=kidneysim
 #SBATCH --account=cs-433
 #SBATCH --qos=academic

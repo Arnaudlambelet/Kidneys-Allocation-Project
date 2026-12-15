@@ -1,0 +1,24 @@
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --rounds 100 --no-early-stop --no-checks --out report_C
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent tabular_q --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent tabular_q --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent tabular_q --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent value_network --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism fcfs --agent best_response_q --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent best_response_q --rounds 100 --no-early-stop --no-checks --out report_C --train-seed 3000

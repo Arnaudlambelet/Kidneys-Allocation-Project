@@ -1,0 +1,20 @@
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.1_eta1_predictor_tabular_q --out report_A
+--eps 0.46 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.46_eta1_predictor_tabular_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.1_eta1_predictor_tabular_q --out report_A --train-seed 3000
+--eps 0.46 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.46_eta1_predictor_tabular_q --out report_A --train-seed 3000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.1_eta1_predictor_tabular_q --out report_A --train-seed 5000
+--eps 0.46 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.46_eta1_predictor_tabular_q --out report_A --train-seed 5000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.1_eta1_predictor_tabular_q --out report_A --train-seed 7000
+--eps 0.46 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.46_eta1_predictor_tabular_q --out report_A --train-seed 7000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.1_eta1_predictor_tabular_q --out report_A --train-seed 9000
+--eps 0.46 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.46_eta1_predictor_tabular_q --out report_A --train-seed 9000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.1_eta1_predictor_tabular_q --out report_A --train-seed 11000
+--eps 0.46 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.46_eta1_predictor_tabular_q --out report_A --train-seed 11000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.1_eta1_predictor_tabular_q --out report_A --train-seed 13000
+--eps 0.46 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.46_eta1_predictor_tabular_q --out report_A --train-seed 13000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.1_eta1_predictor_tabular_q --out report_A --train-seed 15000
+--eps 0.46 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.46_eta1_predictor_tabular_q --out report_A --train-seed 15000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.1_eta1_predictor_tabular_q --out report_A --train-seed 17000
+--eps 0.46 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.46_eta1_predictor_tabular_q --out report_A --train-seed 17000
+--eps 0.1 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.1_eta1_predictor_tabular_q --out report_A --train-seed 19000
+--eps 0.46 --eta-paper 1 --mechanism predictor --agent best_response_q --mechanism-from eps0.46_eta1_predictor_tabular_q --out report_A --train-seed 19000

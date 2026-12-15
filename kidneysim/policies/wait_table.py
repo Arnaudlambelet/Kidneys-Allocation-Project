@@ -1,27 +1,12 @@
-"""Learned threshold: a patient learns what waiting is worth, and accepts a kidney
-only if it is worth more than continuing to wait.
-
-For each waiting time t, the policy keeps V(t) = average final utility of patients
-of its type who were still on the list after waiting t (Monte Carlo estimate).
-A kidney offered after d rounds of declines is worth u * kappa(d), with u = 1 (safe)
-or nu (risky) and kappa(d) = exp(-eta * d) (level 1: deterioration). The rule is
-    accept  iff  u * kappa(d) >= V(wait)
-(the value of declining does not depend on the kidney declined; Segura, Section 4).
-  - level 0 (eta = 0): safe kidneys are always accepted, risky ones iff nu >= V(wait),
-    i.e. a threshold on waiting time: accept a risky kidney if wait < X;
-  - level 1 (eta > 0): a kidney is accepted only if it has not been declined too often,
-    d <= max_rounds(u, wait) = ln(u / V(wait)) / eta. Safe kidneys can now be declined.
-After each round V is re-estimated from what happened, so the policy improves.
-
-Assumes one value of nu per type: threshold() and max_rounds() use that nu.
-"""
+"""WaitTable: table of the value of waiting by wait bin; base class of best-response Q.
+Alone (policy wait_table) it gives exactly tabular Q's results, so the report shows tabular Q only."""
 import numpy as np
 from .base import Policy
 from ..engine import WAITING
 from ..setting import kappa
 
 
-class LearnedThreshold(Policy):
+class WaitTable(Policy):
     def __init__(self, type_index, params, start="accept_all",
                  bin_width=0.05, max_wait=15.0, explore=0.0, step=0.5):
         self.j = type_index

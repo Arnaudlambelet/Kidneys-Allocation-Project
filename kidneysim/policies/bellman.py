@@ -1,19 +1,4 @@
-"""Bellman best response: the optimal accept/decline rule of one patient type when
-everybody else's policy is frozen (the "environment").
-
-From simulated worlds recorded with the offers log we estimate, for each wait bin b:
-  exposure[b]   total time patients of the type spent waiting in bin b
-  offers        every offer they were shown: its wait bin, its value x = u * kappa(d)
-                (u = 1 for a safe kidney, nu for a risky one), and whether it was accepted
-Then backward() goes from long waits to short ones and computes
-  V*(t)  = value of still waiting at t when the patient decides optimally, and
-  V^pi(t) = value of still waiting at t under the policy that produced the data.
-
-Why this is a valid best response for one patient: who is offered a kidney depends
-on the others' decisions, never on this patient's own past declines (at level 0 with
-FCFS the patients ahead stay the same). So the offer rates measured on everybody
-are the offer rates a single deviating patient would face.
-"""
+"""Bellman best reply of one patient type to the frozen world, by backward induction over wait bins."""
 import numpy as np
 from .base import Policy
 from ..setting import kappa
@@ -86,7 +71,7 @@ def offer_data(batch, j, params, bin_width=0.05, max_wait=15.0, pooled=False, el
 
 
 def backward(data, delta, accept="best", min_exposure=1.0):
-    """V[b] = value of still waiting at the start of wait bin b (same bins as LearnedThreshold).
+    """V[b] = value of still waiting at the start of wait bin b (same bins as WaitTable).
     accept="best":   in each bin, the best cutoff: accept the k most valuable offers, for the
                      k that maximises V[b] -> V* (best response)
     accept="policy": offers accepted in the data are accepted -> V^pi (current policy)

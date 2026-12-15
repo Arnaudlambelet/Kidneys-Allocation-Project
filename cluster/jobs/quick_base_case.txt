@@ -1,0 +1,28 @@
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent tabular_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --start accept --agent tabular_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent tabular_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent tabular_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent tabular_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism random_order --start accept --agent tabular_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --start accept --agent tabular_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism random_order --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --start accept --agent value_network --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism random_order --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --start accept --agent bandit --out report_A
+--eps 0.1 --eta-paper 1 --mechanism fcfs --start accept --agent best_response_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism batch --batch-size 10 --start accept --agent best_response_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism oracle --start accept --agent best_response_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism predictor --start accept --agent best_response_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism pi --start accept --agent best_response_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism random_order --start accept --agent best_response_q --out report_A
+--eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --start accept --agent best_response_q --out report_A

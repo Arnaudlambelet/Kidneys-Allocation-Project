@@ -1,11 +1,5 @@
-"""Run one simulation and save the three tables.
-
-    python run.py configs/level0.yaml --seed 0
-    python run.py configs/level0.yaml --seed 0 --offers   # also save every offer
-
-Saves patients.csv, kidneys.csv (offers.csv), summary.csv (every measure of
-kidneysim/metrics.py), config.yaml and git_commit.txt (the code version that made them).
-"""
+"""Run one simulation from a YAML file, check its invariants and save the three tables.
+    python run.py configs/level0_eq1.yaml --seed 0"""
 import argparse
 import shutil
 import subprocess

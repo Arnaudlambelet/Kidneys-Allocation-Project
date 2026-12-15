@@ -37,8 +37,8 @@ def test_supply_per_year_still_accepted_and_identical(tmp_path):
     from kidneysim.policies import make_policies
     from kidneysim.training import train, evaluate
     per_year = write(tmp_path, "per_year.yaml", {"lambda_s": 200, "lambda_r": 200,
-                                                 "policy": "learned", "patient_types": LEVEL1_TYPES})
-    per_patient = write(tmp_path, "per_patient.yaml", {"policy": "learned", "patient_types": LEVEL1_TYPES})
+                                                 "policy": "wait_table", "patient_types": LEVEL1_TYPES})
+    per_patient = write(tmp_path, "per_patient.yaml", {"policy": "wait_table", "patient_types": LEVEL1_TYPES})
     runs = []
     for path in [per_year, per_patient]:
         p = rescale(load_config(path), 200)
@@ -83,7 +83,7 @@ def test_hours_reproduce_level1_exactly(tmp_path):
     from kidneysim.policies import make_policies
     from kidneysim.training import train, evaluate
     hours = write(tmp_path, "level1_hours.yaml", {"cit_max": 125, "quality_loss_per_hour": 0.004,
-                                                  "policy": "learned", "patient_types": LEVEL1_TYPES})
+                                                  "policy": "wait_table", "patient_types": LEVEL1_TYPES})
     runs = []
     for path in ["configs/level1.yaml", hours]:
         p = rescale(load_config(path), 200)

@@ -1,10 +1,4 @@
-"""Theoretical predictions the simulation is checked against.
-
-AJQ = Ashlagi, Jagadeesan & Qian (2025), "Congested waiting lists and organ allocation":
-fluid-limit (very large list) waiting times and welfare under FCFS.
-Segura = "Organ allocation mechanisms and the strategic rejection of donated kidneys":
-with deterioration, where on the list a patient stops declining risky kidneys.
-"""
+"""Theoretical predictions (AJQ's fluid waits, Segura's stopping position) the simulator is checked against."""
 import numpy as np
 from scipy.optimize import brentq
 

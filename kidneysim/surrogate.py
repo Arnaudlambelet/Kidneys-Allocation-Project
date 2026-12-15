@@ -1,13 +1,4 @@
-"""Surrogate models: learn "inputs -> outcome" from the sweep, to predict instantly.
-
-Plain numpy, in the spirit of the course labs:
-  - polynomial features of the (standardized) inputs;
-  - ridge regression for continuous outcomes (welfare, discards, waits);
-  - L2-regularized logistic regression for yes/no outcomes (do patients accept risky kidneys?);
-  - k-fold cross-validation to choose the degree and lambda;
-  - a Pareto filter to list the settings that cannot be improved for one goal without
-    hurting another.
-"""
+"""Surrogate models in plain numpy: polynomial ridge, kernel ridge, logistic, k-fold cross-validation."""
 from itertools import combinations_with_replacement
 import numpy as np
 

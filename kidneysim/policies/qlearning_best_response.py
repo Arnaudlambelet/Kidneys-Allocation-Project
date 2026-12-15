@@ -1,48 +1,4 @@
-"""Q-learning (simulation guide Section 4, option 3). Model-free.
-
-A patient facing an offer chooses accept or decline.
-  - Q(accept) = u * kappa(d): the reward is immediate and known (the patient's utility).
-  - Q(decline) = what waiting is worth from there. Declining leads to the same future
-    whatever kidney was declined (Segura, Sec. 4), so Q(decline) depends only on the wait:
-    one table entry per wait bin (an "afterstate" value). This is the only thing to learn.
-  Rule: accept iff u * kappa(d) >= Q(decline, wait) - tie, as for Bellman but with ties
-  (within `tie` = 0.005, about the estimation noise) going to ACCEPTING. Why: between 0.2
-  and 0.45 years an unhealthy patient's "decline now, take the next risky kidney" is worth
-  0.599 against 0.600 for accepting now. Noise of +0.002 made the table decline; at the
-  next offer it was in the same tie and declined again, and so on: the patient drifted to
-  "decline everything" (worth 0.56). Measured in a fixed world: welfare 0.467 vs 0.495 for
-  Bellman's rule, before this fix.
-
-Learning, between rounds, from each patient's trajectory in the offers table (no model,
-no delta: exits are seen in the data, as a final reward 0). For each offer the patient
-DECLINED at wait t, the next thing that happened to them gives the Q-learning target:
-  - a next offer, worth v', at wait t'  ->  target = max(v', Q(decline, t'))   (best action)
-  - they left the list without a kidney ->  target = 0
-  - still waiting at the horizon (censored) -> no target, the transition is dropped.
-Offers the patient accepted give no decline transition (we never see what would have come
-next). This is off-policy: the target uses the BEST next action, not the one taken, so
-Q learns the optimal value, unlike LearnedThreshold (value of its own rule).
-
-Each round runs fitted Q-iteration on that round's transitions (every target recomputed
-with the current table until it stops moving; within a round this is alpha = 1/visits),
-then moves the table a `step` towards the result, as the other learners do. It is DOUBLE
-Q-learning (two tables, see fitted_q): plain Q-learning's upward bias was measured here.
-
-Gamma = 1: impatience comes only from the risk of leaving (delta), as in the papers.
-Exploration (train mode only), two kinds, both by DECLINING (declining never creates a
-transplant, so it cannot dissolve congestion, unlike accepting at random):
-  - `explore` = 10% of the offers the rule would accept are declined at random, times
-    `decay` after each round (10%, 7%, 4.9%, ...). Without it a table started at "accept
-    everything" never sees a decline, so it never learns; kept up, it distorts the world it
-    learns from (measured at eps = 0.6: safe kidneys came at 1.83 years instead of 1.44);
-  - `explorers` = 5% of the patients (drawn again each round from their id) accept only a
-    fresh safe kidney. Without them, waits that no patient of this type reaches stay
-    unknown: in equilibrium 1 no unhealthy patient waits past 0.7 years, so the table
-    cannot learn that a safe kidney comes at 1.4 years and that declining a risky one at
-    0.5 years pays (AJQ's threshold 0.41; Bellman finds it by pooling types).
-Limit: waits that no patient of this type reaches have no data. They take the value of the
-nearest observed wait; Bellman, which can pool every type's offers, does better there.
-"""
+"""Best-response Q (Arnaud's class): off-policy target max(next offer, W), double Q, exploration by declining."""
 
 # Arnaud's QLearning class, copied unchanged from his reference code (kidneysim/policies/qlearning.py),
 # selected with qlearning_target = best_response. His file imports available_offers and offer_values
@@ -51,12 +7,12 @@ nearest observed wait; Bellman, which can pool every type's offers, does better 
 # per round, 5% explorers redrawn each round who accept only fresh safe kidneys) is set by his
 # constructor defaults, so params.explorers and params.random_declines must stay 0 with it.
 import numpy as np
-from .threshold import LearnedThreshold
+from .wait_table import WaitTable
 from ..engine import EXITED, WAITING
 from ..setting import kappa
 
 
-class QLearning(LearnedThreshold):
+class QLearning(WaitTable):
     needs_offers = True
 
     def __init__(self, type_index, params, start="accept_all", step=0.5, explore=0.1,

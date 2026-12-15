@@ -1,21 +1,4 @@
-"""Is a profile of policies an equilibrium? Tools around the Bellman best response.
-
-environment_batch(...)          simulate worlds with the offers log (what Bellman needs)
-deviation_test(...)             a whole type switches to another policy: paired gain, 95% CI
-model_gain(...)                 one patient switches to the best response: V*(0) - V^pi(0), 95% CI
-small_group_deviation(...)      a small group plays another rule in the simulator: the reference test
-probe_grid / agreement          compare the decisions of any two policies on fixed situations
-path_weights                    how often each situation is actually offered (on-path weights)
-compare_values                  a learned V(t) next to Bellman's V*(t)
-accept_intervals                waits at which a policy accepts a risky kidney, for printing
-acceptance_boundary             most declined kidney a policy still accepts, at each wait (level 1)
-patients_per_bin                mean number of patients waiting in each wait bin (list density)
-risky_boundary                  acceptance_boundary of risky kidneys at a few waits
-certify(...)                    every check above for a profile, per type (used by the experiments)
-
-The offers log is large (about 2 million rows per world at 500 patients/year at level 0),
-so the Bellman diagnostics run at 500 patients/year and keep only the fields they use.
-"""
+"""Equilibrium checks around Bellman's best reply: small group, whole type, agreement with the learned rule."""
 import numpy as np
 import pandas as pd
 from .setting import make_instance

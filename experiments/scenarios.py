@@ -1,69 +1,5 @@
-"""Scenario grid at level 1: expiry (CIT limit or eps) x deterioration x mechanism x agent.
-
-    python experiments/scenarios.py --cit-max 24 --eta-paper 1 --mechanism batch10   # one cell
-    python experiments/scenarios.py --cit-max 36 --mechanism fcfs_first --fcfs-first 10 --start refuse
-    python experiments/scenarios.py --cit-max 36 --mechanism oracle --sr 0.5         # sensitivity
-    python experiments/scenarios.py --eps 0.1 --eta-paper 2 --mechanism pi           # AJQ units, no hours
-    python experiments/scenarios.py --eps 0.1 --mechanism batch10 --agent qlearning --train-seed 3000 --out overnight
-    python experiments/scenarios.py --summary                                         # merge every cell
-    python experiments/scenarios.py --summary --out overnight --cells "eps*_qlearning*" --summary-name block_a
-
-Every cell is written in hours of cold ischemia (step 10d): CIT = t0 + c * d with t0 = 10 h and
-c = 0.5 h per round (base.yaml, both placeholders). A kidney expires once its CIT would exceed
---cit-max: 24 h and 36 h (viability limits cited by Segura), or 125 h = 10 + 0.5 * 230, the CIT
-equivalent of AJQ's epsilon = 0.46 at 500 patients/year with one offer per round. Quality is lost per
-hour: eta_paper / lambda_p per round of 0.5 h, i.e. 2 * eta_paper / lambda_p per hour (eta_paper = 1 is
-level1.yaml's 0.002 per round). Mechanisms: fcfs, batch10 (10 patients per round, a round lasts 0.5 h
-like one offer), batch10_2h (same, but a round lasts 2 h: fewer rounds before expiry and 4 times the
-quality loss per round), oracle, pi, fcfs_random_0 and fcfs_random_0.1 (FCFS for a share f of the
-offer budget, then random order), fcfs_first with --fcfs-first q (the first q patients in FCFS order,
-then random order, whatever the offer budget; cell name fcfs_first_<q>).
-
---eps instead of --cit-max: expiry and deterioration in AJQ / Segura units, no hours involved:
-expiry_rounds = round(eps * lambda_p) rounds and eta = eta_paper / lambda_p per round (a batch round
-counts as one round; CIT is still reported as t0 + c * rounds). Cell name eps<E>_eta<H>_<mechanism>.
-
-Sensitivity (level1.yaml values by default, in the cell name and the saved YAML only when changed):
---sr = s + r kidneys per patient (keeps r / (s + r)), --risky-share = r / (s + r) (keeps s + r),
---unhealthy-share = share of unhealthy patients, --delta-unhealthy, --nu-unhealthy, --nu-spread (nu drawn
-per patient, Uniform(nu - spread, nu + spread), both types), --scale = patients per year (s and r kept;
-with --eps the offer budget eps * lambda_p and eta_paper / lambda_p follow, AJQ's scaling; with --cit-max
-the hours are fixed, and eta per hour follows lambda_p).
-Agent (--agent threshold / qlearning / bandit / value_network; in the name unless threshold) and its
-training (in the name only when not the default): --start accept / refuse (accept or refuse every risky
-kidney), --train-seed (default 1000; the evaluation worlds are always seeds 0-4, so cells are paired),
---explorers (default 0, the bandit 0.05 as in its design), --per-round (worlds per training round, 2),
---rounds (most training rounds, 30), --bandit-learning-rate, --bandit-algorithm, --decision-noise (sigma:
-accept iff value + N(0, sigma^2) >= value of waiting, in training and evaluation, for threshold, qlearning,
-value_network and the best response of the certification; the bandit ignores it; agreement compares the
-noise-free rules), --random-declines (qlearning: Arnaud's exploration, P(decline an offer at random) in
-the first training round, x 0.7 per round; cell suffix _rdecl<p0>), --explorers-from arrival (explorers accept
-only fresh safe kidneys from arrival, Arnaud's; suffix _arrival), --explorers-decay (suffix _edecay<x>),
---qlearning-target best_response (Arnaud's update: max target, fitted Q-iteration, double Q; suffix
-_best_response).
-Yearly kidney supply (--kidney-rate-sd, default 0 = constant rates; --kidney-rate-mode independent / mix;
---kidney-rate-ar): one log-normal factor per calendar year with mean 1, see base.yaml; in the name as
-_supply<sd>[_mix][_ar<ar>]. Every cell also saves its measures per calendar year and evaluation world
-(supply factors, list size, risky and safe discards, T_safe, welfare of the patients arriving that year) in
-results/<out>/years/<cell>.csv.
-Light certification on 5 evaluation worlds: the outcomes, the regime per world, and per type the gain of
-a 3% group playing the pooled Bellman best response (own offers where the order depends on the type; two
-states under Pi; the group is a copy of the type, its nu spread included), the gain when the WHOLE type
-switches to that rule (deviation_test; it also moves the environment), and the on-path agreement of the
-learned rule with that best response on risky offers (diagnostics.decision_agreement). Qlearning, the bandit and the
-value network assume that a patient's offers do not depend on her own declines: under oracle and Pi their
-targets are biased (column biased_targets). The learned acceptance boundary is the CIT (hours) of the
-most declined kidney accepted at a few waits.
-Compatibility (compatibility.py): --abo-rule off / identical / compatible, --crossmatch,
---permissible (identical only: cPRA >= 0.98 may get any compatible kidney); in the name when on
-(_abo-<rule>, _crossmatch, _permissible). The types are then sub-types (health x blood group x cPRA
-bin): learners, the pooled best response (pooled within the same blood group and cPRA bin) and the
-small group per sub-type; the outcomes also by blood group and cPRA bin. --patient-blood donor (calibration
-check, name _pbdonor): patients' blood groups drawn with the donor shares instead of the waiting-list shares.
-Each cell is saved in results/<out>/<cell>.txt and .csv (--out, default scenarios); a cell whose CSV
-exists is skipped (resumable). --summary merges the cells matching --cells into <summary-name>.txt and
-.csv, and the mean over training seeds into <summary-name>_by_setting.txt and .csv.
-"""
+"""One cell: train a learner under a mechanism in one market, evaluate it on 5 worlds, run the equilibrium checks.
+    python experiments/scenarios.py --eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --out report_A"""
 import argparse
 import pickle
 import glob
@@ -90,15 +26,20 @@ from kidneysim.theory import level0_fluid_values, level0_profile
 from kidneysim.policies.base import Policy
 
 # name -> (registry name, parameters, hours per round of this mechanism or None for the default c)
-MECHANISMS = {"fcfs": ("fcfs", {}, None), "batch10": ("batch", {"batch_size": 10}, None),
-              "batch": ("batch", {}, None),          # batch size from --batch-size
-              "batch10_2h": ("batch", {"batch_size": 10}, 2.0), "oracle": ("oracle", {}, None),
-              "predictor": ("predictor", {}, None), "pi": ("pi", {}, None), "pi_literal": ("pi_literal", {}, None),
-              "fcfs_random_0": ("fcfs_then_random", {"fcfs_share": 0.0}, None),
-              "fcfs_random_0.1": ("fcfs_then_random", {"fcfs_share": 0.1}, None)}
-# agent -> (policy from "accept every risky kidney", policy from "refuse every risky kidney")
-AGENTS = {"threshold": ("learned", "learned_selective"), "qlearning": ("qlearning", "qlearning_selective"),
-          "bandit": ("bandit", "bandit_selective"), "value_network": ("value_network", "value_network_selective")}
+# The 7 mechanisms of the report, in its order: name -> (registry name, parameters, hours per round or None for
+# the default c). batch takes its size from --batch-size (label batch<k>); lottery: the first --lottery-m
+# patients in FCFS order, then random order (label lottery_<m>); random_order: random order from the first offer.
+MECHANISMS = {"fcfs": ("fcfs", {}, None), "batch": ("batch", {}, None), "oracle": ("oracle", {}, None),
+              "predictor": ("predictor", {}, None), "pi": ("pi", {}, None),
+              "random_order": ("fcfs_then_random", {"fcfs_share": 0.0}, None),
+              "lottery": ("fcfs_then_random", {}, None)}
+# The 4 learners of the report: agent -> (policy from "accept every risky kidney", policy from "refuse every
+# risky kidney", Q-learning target). tabular_q and best_response_q are kidneysim/policies/qlearning.py and
+# qlearning_best_response.py (Arnaud's class, with its own exploration).
+AGENTS = {"tabular_q": ("qlearning", "qlearning_selective", "greedy_path"),
+          "value_network": ("value_network", "value_network_selective", "greedy_path"),
+          "bandit": ("bandit", "bandit_selective", "greedy_path"),
+          "best_response_q": ("qlearning", "qlearning_selective", "best_response")}
 WAITS = [0.0, 0.4, 0.8, 1.2, 1.6]     # waits (years) where the acceptance boundary is printed
 RULE_WAITS = np.round(np.arange(0.0, 3.01, 0.25), 2)   # waits (years) where the learned rule is logged
 ENV_SEEDS = [2000, 2001, 2002, 2003]
@@ -109,18 +50,18 @@ expiry = parser.add_mutually_exclusive_group()
 expiry.add_argument("--cit-max", type=float, default=None, help="hours (default 125 = epsilon 0.46)")
 expiry.add_argument("--eps", type=float, default=None, help="AJQ's epsilon: expiry after eps * lambda_p rounds")
 parser.add_argument("--eta-paper", type=float, default=1.0, help="quality lost per mass 1 of declines")
-parser.add_argument("--mechanism", choices=list(MECHANISMS) + ["fcfs_first"], default="fcfs")
-parser.add_argument("--fcfs-first", type=int, default=10, help="fcfs_first: patients in FCFS order")
+parser.add_argument("--mechanism", choices=list(MECHANISMS), default="fcfs")
+parser.add_argument("--lottery-m", type=int, default=10, help="lottery: patients asked in FCFS order first")
 parser.add_argument("--batch-size", type=int, default=10, help="batch: patients offered a kidney at once")
 parser.add_argument("--frozen-from", default=None,
                     help="no learning: the policies saved by the cell with the same arguments under this mechanism "
-                         "label (e.g. fcfs, fcfs_first_10, batch10), evaluated under --mechanism")
+                         "label (e.g. fcfs, lottery_10, batch10), evaluated under --mechanism")
 parser.add_argument("--mechanism-from", default=None,
                     help="a learning mechanism (the predictor) saved by this cell of results/<out>/mechanisms "
                          "(file name without .pkl), frozen: it no longer learns, the patients do")
 parser.add_argument("--no-checks", action="store_true", help="skip the small-group and whole-type checks")
 parser.add_argument("--random-batch-size", type=int, default=1,
-                    help="fcfs_first / fcfs_random_*: patients asked per round in the random part (L)")
+                    help="lottery / random_order: patients asked per round in the random part (L)")
 parser.add_argument("--start", choices=["accept", "refuse"], default="accept")
 parser.add_argument("--sr", type=float, default=None, help="s + r, kidneys per patient")
 parser.add_argument("--risky-share", type=float, default=None, help="r / (s + r)")
@@ -132,13 +73,12 @@ parser.add_argument("--scale", type=float, default=None, help="patients per year
 parser.add_argument("--kidney-rate-sd", type=float, default=0.0, help="sd of the log of the yearly supply factor")
 parser.add_argument("--kidney-rate-mode", choices=["independent", "mix"], default="independent")
 parser.add_argument("--kidney-rate-ar", type=float, default=0.0, help="AR(1) correlation between years")
-parser.add_argument("--agent", choices=list(AGENTS), default="threshold")
+parser.add_argument("--agent", choices=list(AGENTS), default="best_response_q")
 parser.add_argument("--train-seed", type=int, default=1000)
 parser.add_argument("--explorers", type=float, default=None)
 parser.add_argument("--decision-noise", type=float, default=0.0, help="sigma, training and evaluation")
 parser.add_argument("--explorers-from", choices=["usual_wait", "arrival"], default="usual_wait")
 parser.add_argument("--explorers-decay", type=float, default=None, help="default base.yaml (0.8)")
-parser.add_argument("--qlearning-target", choices=["greedy_path", "best_response"], default="greedy_path")
 parser.add_argument("--random-declines", type=float, default=0.0,
                     help="qlearning: P(random decline) in round 1, x random_declines_decay (0.7) per round")
 parser.add_argument("--per-round", type=int, default=2)
@@ -158,6 +98,7 @@ parser.add_argument("--summary", action="store_true", help="merge the saved cell
 parser.add_argument("--cells", nargs="+", default=["cit*", "eps*"], help="--summary: cell name patterns")
 parser.add_argument("--summary-name", default="scenarios_summary")
 args = parser.parse_args()
+args.qlearning_target = AGENTS[args.agent][2]
 if args.eps is None and args.cit_max is None:
     args.cit_max = 125.0
 LEVEL1 = load_config("configs/level1.yaml")
@@ -178,17 +119,15 @@ TRAINING = {"train_seed": args.train_seed, "explorers": EXPLORERS, "per_round": 
             "max_rounds": args.rounds, "bandit_learning_rate": args.bandit_learning_rate or LEVEL1.bandit_learning_rate,
             "bandit_algorithm": args.bandit_algorithm, "decision_noise": args.decision_noise,
             "random_declines": args.random_declines, "explorers_from": args.explorers_from,
-            "explorers_decay": args.explorers_decay if args.explorers_decay is not None else LEVEL1.explorers_decay,
-            "qlearning_target": args.qlearning_target}
+            "explorers_decay": args.explorers_decay if args.explorers_decay is not None else LEVEL1.explorers_decay}
 TRAINING_DEFAULTS = {"train_seed": 1000, "explorers": 0.05 if args.agent == "bandit" else 0.0, "per_round": 2,
                      "max_rounds": 30, "bandit_learning_rate": LEVEL1.bandit_learning_rate, "bandit_algorithm": "hedge",
                      "decision_noise": 0.0, "random_declines": 0.0,
-                     "explorers_from": "usual_wait", "explorers_decay": LEVEL1.explorers_decay,
-                     "qlearning_target": "greedy_path"}
+                     "explorers_from": "usual_wait", "explorers_decay": LEVEL1.explorers_decay}
 TRAINING_SHORT = {"train_seed": "train", "explorers": "expl", "per_round": "perround", "max_rounds": "rounds",
                   "bandit_learning_rate": "lr", "bandit_algorithm": "", "decision_noise": "noise",
-                  "random_declines": "rdecl", "explorers_from": "", "explorers_decay": "edecay", "qlearning_target": ""}
-LABEL = ((f"fcfs_first_{args.fcfs_first}" if args.mechanism == "fcfs_first" else
+                  "random_declines": "rdecl", "explorers_from": "", "explorers_decay": "edecay"}
+LABEL = ((f"lottery_{args.lottery_m}" if args.mechanism == "lottery" else
           f"batch{args.batch_size}" if args.mechanism == "batch" else args.mechanism)
          + (f"_L{args.random_batch_size}" if args.random_batch_size != 1 else ""))
 EXPIRY = f"cit{args.cit_max:g}" if args.eps is None else f"eps{args.eps:g}"
@@ -200,7 +139,7 @@ def cell_name(label):
             + "".join(f"_{SHORT[k]}{v:g}" for k, v in CHANGED.items())
             + ("" if args.abo_rule == "off" else f"_abo-{args.abo_rule}") + ("_crossmatch" if args.crossmatch else "")
             + ("_permissible" if args.permissible else "") + ("_pbdonor" if args.patient_blood == "donor" else "")
-            + ("" if args.agent == "threshold" else f"_{args.agent}")
+            + f"_{args.agent}"
             + "".join(f"_{TRAINING_SHORT[k]}{v:g}" if isinstance(v, (int, float)) else f"_{v}"
                       for k, v in TRAINING.items() if v != TRAINING_DEFAULTS[k]))
 
@@ -224,8 +163,7 @@ def make_params():
     with open("configs/level1.yaml") as f:
         level = yaml.safe_load(f)
     level.pop("eta")       # given per hour (--cit-max) or per round (--eps) below
-    name, settings, hours_per_round = (("fcfs_then_random", {}, None) if args.mechanism == "fcfs_first"
-                                       else MECHANISMS[args.mechanism])
+    name, settings, hours_per_round = MECHANISMS[args.mechanism]
     level.update(settings)
     if args.mechanism == "batch":
         level["batch_size"] = args.batch_size
@@ -270,12 +208,12 @@ def make_params():
     path = OUT / "configs" / f"{CELL}.yaml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(yaml.safe_dump(level, sort_keys=False))
-    if args.mechanism == "fcfs_first":
-        # fcfs_then_random puts fcfs_share * expiry_rounds patients first: choose the share giving q
+    if args.mechanism == "lottery":
+        # fcfs_then_random puts fcfs_share * expiry_rounds patients first: choose the share giving m
         expiry = load_config(str(path)).expiry_rounds
-        if args.fcfs_first > expiry:
-            raise ValueError(f"--fcfs-first {args.fcfs_first} exceeds the offer budget ({expiry} rounds)")
-        level["fcfs_share"] = args.fcfs_first / expiry
+        if args.lottery_m > expiry:
+            raise ValueError(f"--lottery-m {args.lottery_m} exceeds the offer budget ({expiry} rounds)")
+        level["fcfs_share"] = args.lottery_m / expiry
         path.write_text(yaml.safe_dump(level, sort_keys=False))
     return load_config(str(path))
 
@@ -388,7 +326,7 @@ def run_cell():
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "wb") as f:
             pickle.dump(mech, f)
-    biased = args.agent != "threshold" and (mech.offers_depend_on_decisions or mech.excludes_risky_decliners)
+    biased = bool(mech.offers_depend_on_decisions or mech.excludes_risky_decliners)
     print(f"{args.agent}, start {args.start}, training seed {args.train_seed}, explorers {EXPLORERS:g}, "
           f"{args.per_round} worlds per round: {'stopped after' if converged else 'did not converge within'} "
           f"{len(history)} rounds" + ("  (biased targets under this mechanism)" if biased else ""))
@@ -415,8 +353,9 @@ def run_cell():
           f"{o['kappa_risky']:.3f}  welfare healthy {o['welfare_healthy']:.3f}, unhealthy {o['welfare_unhealthy']:.3f}")
 
     row = {"cell": CELL, "frozen_from": args.frozen_from or "", "batch_size": mech.batch_size,
-           "fcfs_first": mech.q if p.mechanism == "fcfs_then_random" else np.nan, "cit_max": args.cit_max, "eps": args.eps, "eta_paper": args.eta_paper, "mechanism": LABEL,
-           "agent": args.agent, "start": args.start, **SETTING, **SUPPLY, **TRAINING, "biased_targets": biased,
+           "lottery_m": mech.q if p.mechanism == "fcfs_then_random" else np.nan, "cit_max": args.cit_max, "eps": args.eps, "eta_paper": args.eta_paper, "mechanism": LABEL,
+           "agent": args.agent, "qlearning_target": args.qlearning_target, "start": args.start, **SETTING, **SUPPLY,
+           **TRAINING, "biased_targets": biased,
            "abo_rule": args.abo_rule, "crossmatch": args.crossmatch, "permissible": args.permissible,
            "patient_blood": args.patient_blood,
            "hours_per_round": p.cit_per_round, "expiry_rounds": p.expiry_rounds, "eta_per_round": p.eta,
@@ -508,7 +447,7 @@ def summary():
                    "agree_pooled_on_path_unhealthy"):          # measures added later
         t[column] = t[column] if column in t else np.nan
     t = t.fillna({k: v for k, v in old.items() if k != "explorers"})
-    order = {m: i for i, m in enumerate(list(MECHANISMS) + ["fcfs_first_10", "fcfs_first_25"])}
+    order = {m: i for i, m in enumerate(["fcfs", "batch10", "oracle", "predictor", "pi", "random_order", "lottery_10"])}
     t["eps"] = t["eps"] if "eps" in t else np.nan
     t["expiry_in"] = np.where(t["eps"].isna(), "CIT hours", "eps (AJQ units)")
     groups = SETTING_COLUMNS
@@ -517,8 +456,8 @@ def summary():
                       key=lambda c: c.map(lambda m: order.get(m, len(order))) if c.name == "mechanism" else c)
     t = t.reset_index(drop=True)
     print(f"Scenario grid: {len(t)} cells from {', '.join(args.cells)} in {OUT}. Placeholders: t0 = 10 h, c = 0.5 h "
-          f"per round (2 h for batch10_2h); CIT limit 125 h = epsilon 0.46. 5 evaluation worlds (seeds 0-4) for every "
-          f"cell. fcfs_first_<q>: the first q patients in FCFS order, then random (_L<k>: k patients per round in the random part). rank: mean recipient rank (patients who arrived before the recipient and were still waiting). One block per agent, start, "
+          f"per round; CIT limit 125 h = epsilon 0.46. 5 evaluation worlds (seeds 0-4) for every "
+          f"cell. lottery_<m>: the first m patients in FCFS order, then random (_L<k>: k patients per round in the random part). rank: mean recipient rank (patients who arrived before the recipient and were still waiting). One block per agent, start, "
           f"sensitivity and training setting (level1.yaml: " + ", ".join(f"{k} {v:g}" for k, v in DEFAULTS.items()) + ").")
     print("CIT: transplanted kidneys (mean / median / 90th percentile, hours). small group: gain of a 3% group on the "
           "pooled best response, healthy / unhealthy (95% CI half-width of the unhealthy). boundary: CIT (h) of the most "

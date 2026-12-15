@@ -1,31 +1,4 @@
-"""Value network: QLearning's value of declining, W, learned by a small neural network (PyTorch).
-
-Decision, as in QLearning: accept iff u * kappa(d) >= W(features), u = 1 (safe) or nu (risky).
-W is an afterstate value: the patient's situation after declining, whatever kidney was declined.
-So its features describe the patient, never the offer (no d, no organ): here the wait, delta and
-nu, and with compatibility on the blood group (one-hot) and the cPRA (obs fields put by the
-engine). A new patient feature (a Pi declaration, ...) is one function in FEATURES.
-
-Targets: exactly QLearning's (Watkins's Q(lambda = 1) along each patient's actual offers, one
-sample per wait bin started while waiting; see qlearning.py), with W read from the network
-instead of a table. Update: the network is warm-started and fitted (squared error, so it
-learns the mean target) to damped targets (1 - step) * W_old + step * target, the same fixed
-point and step as the tabular learners. Wait bins with fewer than min_visits samples are not
-used, and the wait is capped at the longest well-observed bin: beyond it W stays flat (lesson 3).
-W is clipped to [0, 1] (deviation from a plain network, which the tables never need: their W is a
-mean of utilities in [0, 1]). Unclipped, the first level-1 run had W = 1.006 for healthy patients
-at long waits: they refused even fresh safe kidneys and the list collapsed (welfare 0).
-
-One network per type (default), or one network shared by several types (pass the same
-ValueModel to each; the registry builds it): then delta and nu tell the types apart, and the
-network can generalise across types. A shared model is fitted once per round, when every
-type using it has handed in its samples. Its W moves more from round to round (one fit serves
-all types), so the registry stops it at a looser tolerance (tol = 0.02 instead of 0.01).
-
-Hyperparameters are constructor defaults for now (config.py is not ours to change in this
-session); they move to YAML once agreed. decide() runs the network in numpy: it is called once
-per kidney and torch's per-call overhead would dominate.
-"""
+"""Value network: tabular Q's targets fitted by a small PyTorch MLP W(wait, delta, nu)."""
 import numpy as np
 import torch
 from .base import Policy

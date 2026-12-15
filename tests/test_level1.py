@@ -1,14 +1,7 @@
-"""Level 1 (step 10): deterioration. Learning patients vs Segura's predictions.
-
-Segura, "Organ Allocation Mechanisms and the Strategic Rejection of Donated Kidneys":
-  - Prop. 2(a): when to accept does not depend on nu;
-  - Prop. 2(b): sicker patients (higher delta) accept earlier, i.e. kidneys that
-    accumulated more declines (more deteriorated);
-  - Lemma 2: safe kidneys are allocated fresh, at the top of the list.
-"""
+"""Level 1 (deterioration): learning patients against Segura's predictions."""
 import numpy as np
 from kidneysim.config import load_config, PatientType
-from kidneysim.policies.threshold import LearnedThreshold
+from kidneysim.policies.wait_table import WaitTable
 from kidneysim.sweep import base_params, apply_inputs
 from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
@@ -19,7 +12,7 @@ from kidneysim.metrics import aggregate
 def test_decision_rule_with_deterioration():
     p = load_config("configs/level1.yaml")
     p.eta = 0.1                                           # per round, large to see it
-    pol = LearnedThreshold(1, p, step=1.0)                # unhealthy, nu = 0.6
+    pol = WaitTable(1, p, step=1.0)                # unhealthy, nu = 0.6
     pol.V[:] = 0.3
     # accept iff u * exp(-0.1 d) >= 0.3: safe up to d = ln(1/0.3)/0.1 = 12.04, risky up to ln(2)/0.1 = 6.93
     obs = {"risky": np.array([False, False, True, True]), "nu": np.full(4, 0.6),
@@ -28,7 +21,7 @@ def test_decision_rule_with_deterioration():
     assert pol.max_rounds(False, 0.5) == 12 and pol.max_rounds(True, 0.5) == 6
     # without deterioration: safe always, risky iff nu >= V (level 0 rule)
     p.eta = 0.0
-    pol0 = LearnedThreshold(1, p)
+    pol0 = WaitTable(1, p)
     pol0.V[:] = 0.3
     obs["d"] = np.array([100, 100, 100, 100])
     assert list(pol0.decide(obs, np.random.default_rng(0))) == [True, True, True, True]
@@ -37,7 +30,7 @@ def test_decision_rule_with_deterioration():
 def learn(types, s, r, eta, eps=2.0, seed_eval=(0, 1)):
     """Small level-1 world (200 patients/year): patients learn, then are evaluated frozen."""
     sweep = {"base_config": "configs/level1.yaml", "scale": 200, "horizon": 30, "warmup": 15,
-             "policy": "learned"}
+             "policy": "wait_table"}
     p = base_params(sweep)
     p.patient_types = types
     p = apply_inputs(p, {"s": s, "r": r, "eta": eta, "eps": eps})
@@ -95,8 +88,8 @@ def test_safe_kidneys_go_fresh_at_the_top():
     assert d_safe == 0 and disc_safe == 0
 
 
-class Step6Threshold(LearnedThreshold):
-    """LearnedThreshold exactly as before level 1 (step 6): safe always, risky iff nu >= V(wait),
+class Step6Threshold(WaitTable):
+    """WaitTable exactly as before level 1: safe always, risky iff nu >= V(wait),
     stop on the threshold only. Kept here to prove that eta = 0 changes nothing."""
 
     def decide(self, obs, rng):
@@ -120,7 +113,7 @@ def test_eta_zero_is_exactly_the_old_rule():
     assert p.eta == 0
 
     # decisions on random situations, with V anywhere in [0, 1] and any d
-    new, old = LearnedThreshold(1, p), Step6Threshold(1, p)
+    new, old = WaitTable(1, p), Step6Threshold(1, p)
     new.V = old.V = rng.random(len(new.V))
     obs = {"risky": rng.random(5000) < 0.5, "nu": np.full(5000, 0.6),
            "d": rng.integers(0, 500, 5000), "wait": rng.uniform(0, 20, 5000)}
@@ -130,7 +123,7 @@ def test_eta_zero_is_exactly_the_old_rule():
     print()
     for start in ["accept_all", "refuse_all"]:
         runs = []
-        for cls in [LearnedThreshold, Step6Threshold]:
+        for cls in [WaitTable, Step6Threshold]:
             pols = [cls(j, p, start=start) for j in range(2)]
             mech = make_mechanism(p)
             history = train(p, mech, pols, rounds=10, per_round=1, patience=2, min_rounds=3)

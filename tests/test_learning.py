@@ -1,4 +1,4 @@
-"""LearnedThreshold and the rounds loop (step 6)."""
+"""WaitTable and the rounds loop."""
 from types import SimpleNamespace
 import numpy as np
 from kidneysim.config import load_config, rescale
@@ -6,7 +6,7 @@ from kidneysim.engine import WAITING, TRANSPLANTED, EXITED
 from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
 from kidneysim.policies.fixed import safe_only
-from kidneysim.policies.threshold import LearnedThreshold
+from kidneysim.policies.wait_table import WaitTable
 from kidneysim.training import train
 
 
@@ -28,7 +28,7 @@ def hand_made_batch(p):
 
 def test_value_of_waiting_on_hand_made_batch():
     p = load_config("configs/level0.yaml")
-    pol = LearnedThreshold(0, p, start="refuse_all", step=1.0)   # step 1: V = the new estimate
+    pol = WaitTable(0, p, start="refuse_all", step=1.0)   # step 1: V = the new estimate
     pol.update(hand_made_batch(p))
     t = pol.bins
     # before 0.52 everyone is still there: half get 1, half get 0
@@ -43,7 +43,7 @@ def test_value_of_waiting_on_hand_made_batch():
 
 def test_too_little_data_keeps_old_values():
     p = load_config("configs/level0.yaml")
-    pol = LearnedThreshold(0, p, start="refuse_all")
+    pol = WaitTable(0, p, start="refuse_all")
     inst, raw = hand_made_batch(p)[0]
     few = slice(0, 5)                                    # 5 patients: no bin has 20
     small = (SimpleNamespace(p_arrival=inst.p_arrival[few], p_type=inst.p_type[few]),
@@ -55,7 +55,7 @@ def test_too_little_data_keeps_old_values():
 def test_changed_reports_new_decisions_only():
     p = load_config("configs/level0.yaml")
     assert not safe_only(0, p).changed({})
-    pol = LearnedThreshold(0, p, start="refuse_all", step=1.0)
+    pol = WaitTable(0, p, start="refuse_all", step=1.0)
     old = pol.state()
     pol.update(hand_made_batch(p))                       # threshold stays 0 ("never")
     assert not pol.changed(old)
@@ -73,7 +73,7 @@ def small_level0(policy):
 
 def test_train_with_fixed_and_learned_types():
     # used to crash: a fixed policy has no threshold to compare
-    p = small_level0("learned")
+    p = small_level0("wait_table")
     p.patient_types[0].policy = "safe_only"
     policies = make_policies(p)
     history = train(p, make_mechanism(p), policies, rounds=3, per_round=1, patience=1, min_rounds=1)
@@ -83,7 +83,7 @@ def test_train_with_fixed_and_learned_types():
 
 def test_learning_reaches_ajq_equilibrium_1_from_both_starts():
     print()
-    for start in ["learned", "learned_selective"]:
+    for start in ["wait_table", "wait_table_selective"]:
         p = small_level0(start)
         policies = make_policies(p)
         history = train(p, make_mechanism(p), policies, rounds=10, per_round=1,
@@ -112,7 +112,7 @@ def test_decision_noise():
            "d": np.zeros(n, int), "wait": np.full(n, 0.3), "position": np.zeros(n, int)}
     for sigma in (0.0, 0.05, 0.1):
         p.decision_noise = sigma
-        pol = LearnedThreshold(1, p)
+        pol = WaitTable(1, p)
         pol.V[:] = 0.55
         pol.set_mode("eval")
         share = pol.decide(obs, np.random.default_rng(0)).mean()
@@ -129,7 +129,7 @@ def test_decision_noise():
     outcomes = []
     for sigma in (None, 0.0, 0.1):
         q = rescale(load_config("configs/level1.yaml"), 200)
-        q.horizon, q.warmup, q.policy = 20.0, 10.0, "learned_selective"
+        q.horizon, q.warmup, q.policy = 20.0, 10.0, "wait_table_selective"
         if sigma is not None:
             q.decision_noise = sigma
         pols = make_policies(q)

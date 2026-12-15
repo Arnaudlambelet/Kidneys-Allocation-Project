@@ -1,14 +1,4 @@
-"""FCFS for the first q patients, then the rest of the list in random order (Ignacia's proposal).
-
-q = fcfs_share * expiry_rounds: a fraction f of the offer budget (epsilon * lambda_p patients),
-so f = 1 is FCFS (the kidney expires before the random part is reached) and f = 0 a random order.
-The random order must be the same for the same kidney and patients whatever the policies
-(common random numbers), so it is not drawn from a random stream: each (kidney, patient) pair
-gets a fixed pseudo-random key from a mixing hash, and the rest of the list is sorted by it.
-random_batch_size = L: the FCFS part is offered one patient per round, the random part L patients per
-round (the first acceptor of a round in that order wins, as in batch.py); L = 1 (default) is unchanged.
-Idea from Arnaud's lottery mechanism (FCFS for m positions, then a random order L at a time).
-"""
+"""FCFS for the first q patients, then random order: the lottery (q = m) and random order (q = 0)."""
 import numpy as np
 from .fcfs import FCFS
 

@@ -3,7 +3,7 @@
     python experiments/predictor.py                    # level 1, FCFS, 500 patients/year (~5 min)
     python experiments/predictor.py --quick            # fewer worlds and rows (~1 min)
 
-1. Patients learn their rule (LearnedThreshold, level 1, FCFS, from --start).
+1. Patients learn their rule (WaitTable, level 1, FCFS, from --start).
 2. Frozen rules play --worlds new worlds with the offers log; offers after the warm-up are sampled
    per world, stratified by (type, organ): at most --rows-per-cell per cell, uniform within it, with
    a weight that restores the log's own distribution (the same rows for every sigma).
@@ -32,7 +32,7 @@ from kidneysim.output import recorded_output, save_result
 from kidneysim.predictor import (FEATURES, offer_dataset, noisy_labels, rule_probability, split_by_world,
                                  scores, make_models, fit_model, permutation_importance)
 
-STARTS = {"accept": "learned", "refuse": "learned_selective"}
+STARTS = {"accept": "wait_table", "refuse": "wait_table_selective"}
 parser = argparse.ArgumentParser()
 parser.add_argument("--sigmas", nargs="+", type=float, default=[0.0, 0.05, 0.1])
 parser.add_argument("--start", choices=list(STARTS), default="accept")

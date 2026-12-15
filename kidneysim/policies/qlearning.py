@@ -1,48 +1,4 @@
-"""Tabular Q-learning, one table per patient type. Step 9.
-
-An offer is (organ, d) to a patient who has waited `wait`. Accepting ends the patient's
-time on the list with a known reward x = u * kappa(d) (u = 1 safe, nu risky), so
-Q(accept) needs no learning. Declining leads to the same situation whatever kidney was
-declined: the patient simply keeps waiting. So Q(decline) depends only on the patient's
-own state after the decision (the "afterstate"), here the wait bin:
-    Q(offer, decline) = W(wait)          decide: accept iff u * kappa(d) >= W(wait)
-Later, mechanism state seen through view() (e.g. a penalty after a decline) would be
-added to the afterstate.
-
-Samples. A patient still waiting at the start of wait bin b is in afterstate b, whether or
-not they just declined something. So every patient (of the type, arrived after the
-warm-up) gives one sample per wait bin they start while waiting. Its target follows the
-greedy rule (current W) along the patient's actual offers from then on:
-  - the first offer the greedy rule accepts                      -> target x of that offer
-  - the patient actually accepted an offer the greedy rule declines -> target W(its wait)
-    (the data stops there: bootstrap, as in Q-learning)
-  - no such offer and the patient left the list                  -> target 0
-  - no such offer and the patient is still waiting at the horizon -> dropped (censored)
-This is Watkins's Q(lambda) with lambda = 1. It is valid because the offers a patient
-receives do not depend on their own past declines (FCFS), and it avoids a problem of
-one-step targets here: offers come every few days, so a one-step target nearly always
-points back into the same wait bin and the values would creep for hundreds of rounds.
-
-Update: each round, every bin with at least min_visits samples moves halfway to the mean
-of its targets (step 0.5). This deviates from alpha = 1/visits on purpose: the environment
-changes while the patients learn, and 1/visits would lock W onto the first rounds.
-Wait bins beyond the last one observed this round move towards its value (lesson 3),
-as in LearnedThreshold.
-
-Exploration. Every waiting patient gives samples for every bin, so W is learned at all
-waits that patients of the type reach. Waits they never reach stay unknown: at level 1 the
-unhealthy accept the first deteriorated risky kidney and never see that a fresh safe kidney
-comes later. Explorers (params.explorers, see Policy.explorers_decline) fix that: a share of
-the patients follow the rule until the usual acceptance wait, then accept only fresh safe
-kidneys, and their offers show the greedy rule what waiting brings. Without exploration, the greedy rule is the behaviour, so the target is the
-patient's final utility and W equals LearnedThreshold's V exactly. Random accepts would
-break the congestion (lesson 2); the option explore > 0 only declines at random.
-Arnaud's exploration: params.random_declines (p0) sets explore and random_declines_decay its decay, so
-every patient declines an offer at random with probability p0 * decay^round. The explorers' and the
-random decliners' trajectories are samples like any other (every patient of the type is used).
-
-qlearning_target = "best_response" selects Arnaud's Q-learning instead (qlearning_best_response.py).
-"""
+"""Tabular Q: learns W(wait), the value of declining, from Monte Carlo targets along each patient's offers."""
 import numpy as np
 from .base import Policy
 from ..offers import available_offers
@@ -160,7 +116,7 @@ class QLearning(Policy):
         """Did the decisions change? At level 0 only accepts_risky() matters. With deterioration
         the most declined kidney still accepted moves with W while accepts_risky() can stay the
         same, so we also say "changed" while W moves by more than `tol` on average over the
-        waits (as LearnedThreshold does with V)."""
+        waits (as WaitTable does with V)."""
         if not np.array_equal(old_state["accepts_risky"], self.accepts_risky()):
             return True
         if self.eta == 0:

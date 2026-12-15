@@ -1,4 +1,4 @@
-"""Q-learning (step 9): hand-made samples, then learning at level 0 checked with step 8's tools.
+"""Q-learning: hand-made samples, then learning at level 0 checked with the Bellman tools.
 500 patients/year (Q-learning reads the offers log)."""
 from types import SimpleNamespace
 import numpy as np
@@ -8,7 +8,7 @@ from kidneysim.engine import WAITING, TRANSPLANTED, EXITED
 from kidneysim.mechanisms import make_mechanism
 from kidneysim.policies import make_policies
 from kidneysim.policies.qlearning import QLearning
-from kidneysim.policies.threshold import LearnedThreshold
+from kidneysim.policies.wait_table import WaitTable
 from kidneysim.policies.bellman import best_response, offer_data
 from kidneysim.training import train, evaluate
 from kidneysim.metrics import compare
@@ -110,12 +110,12 @@ def test_best_response_target_on_hand_made_round():
 
 
 def test_learned_rule_is_read_through_decide():
-    """The logged rule: a threshold learner at level 1 whose V is 0.5 before 1 year and 0.7 after
+    """The logged rule: a WaitTable learner at level 1 whose V is 0.5 before 1 year and 0.7 after
     accepts risky kidneys (nu = 0.6) while 0.6 * kappa(d) >= 0.5, then refuses even fresh ones."""
     from kidneysim.diagnostics import learned_rule
     from kidneysim.policies.fixed import safe_only
     p = load_config("configs/level1.yaml")
-    pol = LearnedThreshold(1, p)
+    pol = WaitTable(1, p)
     pol.set_mode("eval")
     pol.V[:] = 0.5
     pol.V[20:] = 0.7                                   # bins from 1.0 year
@@ -204,7 +204,7 @@ def test_train_records_offers_when_a_policy_needs_them():
     p = rescale(load_config("configs/level0.yaml"), 200)
     p.horizon, p.warmup = 30, 15
     p.policy = "qlearning"
-    p.patient_types[0].policy = "learned"           # mixed types work too
+    p.patient_types[0].policy = "wait_table"           # mixed types work too
     pols = make_policies(p)
     assert pols[1].needs_offers and not pols[0].needs_offers
     history = train(p, make_mechanism(p), pols, rounds=2, per_round=1, patience=1, min_rounds=1)
@@ -213,9 +213,9 @@ def test_train_records_offers_when_a_policy_needs_them():
 
 @pytest.fixture(scope="module")
 def trained():
-    """Q-learning from both starts, and LearnedThreshold, at level 0, 500 patients/year."""
+    """Q-learning from both starts, and WaitTable, at level 0, 500 patients/year."""
     out = {}
-    for start in ["qlearning", "qlearning_selective", "learned"]:
+    for start in ["qlearning", "qlearning_selective", "wait_table"]:
         p = rescale(load_config("configs/level0.yaml"), 500)
         p.policy = start
         mech, pols = make_mechanism(p), make_policies(p)
@@ -259,12 +259,12 @@ def test_passes_step_8_checks(trained):
 
 
 def test_same_outcomes_as_learned_threshold(trained):
-    _, _, learned, _ = trained["learned"]
+    _, _, learned, _ = trained["wait_table"]
     print()
     for start in ["qlearning", "qlearning_selective"]:
         p, mech, pols, _ = trained[start]
         diff = compare(evaluate(p, mech, learned, EVAL_SEEDS), evaluate(p, mech, pols, EVAL_SEEDS))
         for q in ["wait_safe", "wait_risky", "discard_risky", "welfare_healthy", "welfare_unhealthy"]:
             m, ci = diff.loc[q, "mean"], diff.loc[q, "ci95"]
-            print(f"  {start:<20} {q:<18} Q-learning - LearnedThreshold = {m:+.4f} +- {ci:.4f}")
+            print(f"  {start:<20} {q:<18} Q-learning - WaitTable = {m:+.4f} +- {ci:.4f}")
             assert abs(m) <= max(ci, 0.005)

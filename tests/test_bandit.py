@@ -1,4 +1,4 @@
-"""Bandit agents (step 10b): arms, replay, updates, then learning at level 0 (slow)."""
+"""Bandit agents: arms, replay, updates, then learning at level 0 (slow)."""
 from types import SimpleNamespace
 import numpy as np
 import pytest

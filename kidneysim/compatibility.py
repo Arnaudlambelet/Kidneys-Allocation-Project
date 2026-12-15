@@ -1,25 +1,4 @@
-"""Blood-group (ABO) and crossmatch compatibility between kidneys and patients.
-
-Every instance draws a blood group per patient and per kidney and a cPRA per patient (setting.py,
-their own random streams), whether compatibility is used or not. params.abo_rule says which kidneys
-a patient may be offered:
-  off         every patient, every kidney (the model without compatibility)
-  identical   same blood group only (Eurotransplant since 2010, mostly the US); with
-              permissible_for_highly_sensitized, a patient with cPRA >= 0.98 may also receive any
-              biologically compatible kidney
-  compatible  any biologically compatible pair (counterfactual)
-crossmatch: the pair also needs a negative crossmatch: a fixed uniform draw per (kidney, patient)
-must exceed the patient's cPRA (the share of donors she has antibodies against). The draw is a
-hash of the pair and of the world, never a random stream, so it is the same under every policy
-and mechanism and comparisons stay paired.
-
-The engine removes the ineligible patients from the waiting list before the mechanism orders it:
-an incompatible patient is never offered the kidney (no decline, no deterioration, no CIT).
-
-With compatibility on, the patient types of the YAML (health types) are split into sub-types,
-health type x blood group x cPRA bin (< 0.8, >= 0.8), so that each learner, Bellman check and
-small-group test is about patients who face the same offers.
-"""
+"""Blood-group (ABO) and crossmatch compatibility between kidneys and patients (robustness scenario)."""
 import copy
 import dataclasses
 import numpy as np

@@ -1,6 +1,6 @@
 """Patient policies, picked by name from the YAML."""
 from .fixed import accept_all, safe_only
-from .threshold import LearnedThreshold
+from .wait_table import WaitTable
 from .qlearning import QLearning
 from .qlearning_best_response import QLearning as BestResponseQLearning
 from .bandit import ThresholdBandit
@@ -9,8 +9,8 @@ from .value_network import ValueNetwork, shared_value_network
 POLICIES = {
     "accept_all": accept_all,
     "safe_only": safe_only,
-    "learned": lambda j, p: LearnedThreshold(j, p, start="accept_all"),
-    "learned_selective": lambda j, p: LearnedThreshold(j, p, start="refuse_all"),
+    "wait_table": lambda j, p: WaitTable(j, p, start="accept_all"),
+    "wait_table_selective": lambda j, p: WaitTable(j, p, start="refuse_all"),
     "qlearning": lambda j, p: qlearning(j, p, start="accept_all"),
     "qlearning_selective": lambda j, p: qlearning(j, p, start="refuse_all"),
     "bandit": lambda j, p: ThresholdBandit(j, p, start="accept_all"),

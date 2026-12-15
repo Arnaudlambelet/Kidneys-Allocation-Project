@@ -1,28 +1,5 @@
-"""Surrogate and planner study: which mechanism (and which lottery m / batch k) is best in which market,
-when patients re-learn their strategy under every mechanism (adaptive planner) or keep the strategy they
-learned before (naive planner).
-
-    python experiments/planner.py --jobs      # contexts and one job file per wave in results/planner/
-    python experiments/planner.py --report    # surrogates, best mechanism per context, REPORT.md
-    python experiments/planner.py --verify-jobs   # 5 new contexts: the predicted best design and FCFS, 3 seeds
-
-Every job is one cell of experiments/scenarios.py (--out planner), so the study is resumable and every
-cell is saved like the other grids. Design of the study:
-  - contexts: a Latin hypercube of N_POINTS points over the unhealthy share, the risky share
-    r / (s + r), the total supply s + r and epsilon (log scale), with eta_paper = 1 and the level-1
-    deltas fixed (biology, studied in the eps x eta grid); each point also draws the lottery's m
-    (patients in FCFS order before the random part) and the batch size k, used by their own mechanism;
-  - agents: Arnaud's best-response Q-learning (main), then the threshold learner and the bandit;
-    start accept, each agent's default exploration, the same everywhere;
-  - waves, most important first: naive planner (40 points), best response in 3 waves of 40 points
-    (all 7 mechanisms on the same points), replications (10 points, 2 more seeds and start refuse),
-    then threshold and bandit (the first 40 points);
-  - the surrogate models the GAIN over FCFS in the same context (welfare of all, of the unhealthy; the
-    risky discards and the congested regime as levels), one model per mechanism, fitted on one row per
-    context point (training seed 1000, start accept), so cross-validation folds are contexts; a
-    mechanism "wins" a context only if its predicted gain beats the runner-up by more than the
-    cross-validation error.
-"""
+"""Planner and surrogate: best mechanism per market (120 contexts), surrogate fits and their verification.
+    python experiments/planner.py --report | --verify-jobs"""
 import argparse
 import glob
 import sys
@@ -41,16 +18,14 @@ LAMBDA_P = 500                       # patients per year (expiry rounds = eps * 
 BOUNDS = {"unhealthy": (0.1, 0.9), "risky": (0.1, 0.9), "sr": (0.4, 1.2),
           "log_eps": (np.log(0.02), np.log(0.5)), "m": (0, 50), "k": (1, 30)}
 CONTEXT = ["unhealthy", "risky", "sr", "log_eps"]
-MECHANISMS = ["fcfs", "batch", "oracle", "predictor", "pi", "fcfs_random_0", "lottery"]
-AGENTS = {"best_response": "--agent qlearning --qlearning-target best_response",
-          "threshold": "--agent threshold", "bandit": "--agent bandit"}
+MECHANISMS = ["fcfs", "batch", "oracle", "predictor", "pi", "random_order", "lottery"]
+AGENTS = ["best_response_q", "tabular_q", "value_network", "bandit"]
 NAIVE_M, NAIVE_K = [0, 10, 25, 50], [1, 10, 30]
 WAVE = 40                            # context points per wave
 REPLICATED = 10                      # points replicated with more seeds and start refuse
 MIN_ROWS = 15                        # rows needed before a surrogate is fitted
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--jobs", action="store_true")
 parser.add_argument("--report", action="store_true")
 parser.add_argument("--verify-jobs", action="store_true")
 args = parser.parse_args()
@@ -82,7 +57,7 @@ def mechanism_args(name, m=None, k=None):
     if name == "batch":
         return f"--mechanism batch --batch-size {k}", f"batch{k}"
     if name == "lottery":
-        return f"--mechanism fcfs_first --fcfs-first {m}", f"fcfs_first_{m}"
+        return f"--mechanism lottery --lottery-m {m}", f"lottery_{m}"
     return f"--mechanism {name}", name
 
 
@@ -92,57 +67,7 @@ def lottery_m(m, c):
 
 
 def job(c, agent, mech, extra=""):
-    return f"{context_args(c)} {mech} {AGENTS[agent]} {extra}".strip()
-
-
-def make_jobs():
-    OUT.mkdir(parents=True, exist_ok=True)
-    pts = contexts()
-    pts.to_csv(OUT / "contexts.csv", index=False)
-    first = list(pts.itertuples())[:WAVE]
-    waves = {}
-    # 0. naive planner. (a) train under FCFS, the lottery m = 10 and the batch k = 10; (b) freeze those
-    # strategies and evaluate them under the other designs; (c) re-learn at the same designs (adaptive)
-    train, frozen, adaptive = [], [], []
-    for c in first:
-        m10 = lottery_m(10, c)
-        train.append(job(c, "best_response", "--mechanism fcfs"))
-        train.append(job(c, "best_response", mechanism_args("batch", k=10)[0]))
-        if m10 is not None:
-            train.append(job(c, "best_response", mechanism_args("lottery", m=m10)[0]))
-        designs = ([mechanism_args("batch", k=k) for k in NAIVE_K if k != 1]
-                   + [mechanism_args(n) for n in ["oracle", "predictor", "pi"]]
-                   + [mechanism_args("lottery", m=lottery_m(m, c)) for m in NAIVE_M if lottery_m(m, c) is not None])
-        frozen += [job(c, "best_response", a, "--no-checks --frozen-from fcfs") for a, _ in designs]
-        if m10 is not None:
-            frozen += [job(c, "best_response", mechanism_args("lottery", m=lottery_m(m, c))[0],
-                           f"--no-checks --frozen-from fcfs_first_{m10}")
-                       for m in NAIVE_M if m != 10 and lottery_m(m, c) is not None]
-        frozen += [job(c, "best_response", mechanism_args("batch", k=k)[0], "--no-checks --frozen-from batch10")
-                   for k in NAIVE_K if k != 10]
-        adaptive += [job(c, "best_response", mechanism_args("lottery", m=lottery_m(m, c))[0])
-                     for m in NAIVE_M if m != 10 and lottery_m(m, c) is not None]
-        adaptive += [job(c, "best_response", mechanism_args("batch", k=k)[0]) for k in (1, 30)]   # k = 1: FCFS
-    waves["0a_naive_train"], waves["0b_naive_frozen"], waves["0c_naive_adaptive"] = train, frozen, adaptive
-    # 1-3. best response, all 7 mechanisms on the same 40 points per wave
-    for w in range(3):
-        cells = []
-        for c in list(pts.itertuples())[w * WAVE:(w + 1) * WAVE]:
-            cells += [job(c, "best_response", a) for a in design_args(c)]
-        waves[f"{w + 1}_best_response"] = cells
-    # 4. replications: simulation noise and the start
-    cells = []
-    for c in first[:REPLICATED]:
-        for a in design_args(c):
-            cells += [job(c, "best_response", a, f"--train-seed {s}") for s in (3000, 5000)]
-            cells.append(job(c, "best_response", a, "--start refuse"))
-    waves["4_replications"] = cells
-    # 5-6. the other agents on the first 40 points
-    for i, agent in enumerate(["threshold", "bandit"]):
-        waves[f"{6 + i}_{agent}"] = [job(c, agent, a) for c in first for a in design_args(c)]
-    for name, cells in waves.items():
-        (OUT / f"jobs_{name}.txt").write_text("\n".join(cells) + "\n")
-        print(f"jobs_{name}.txt: {len(cells)} cells")
+    return f"{context_args(c)} {mech} --agent {agent} {extra}".strip()
 
 
 def design_args(c):
@@ -170,16 +95,29 @@ def load_cells():
     key = lambda d: d[["unhealthy", "risky", "sr", "eps"]].round(3).astype(str).agg("|".join, axis=1)
     t = t.rename(columns={"unhealthy_share": "unhealthy", "risky_share": "risky"})
     t["point"] = key(t).map(dict(zip(key(pts), pts["point"])))
-    t["agent"] = np.where(t.get("qlearning_target", "") == "best_response", "best_response", t["agent"])
+    t = normalize_names(t)
     label = t["mechanism"].astype(str)
-    t["family"] = np.select([label.str.startswith("batch"), label.str.startswith("fcfs_first")],
+    t["family"] = np.select([label.str.startswith("batch"), label.str.startswith("lottery")],
                             ["batch", "lottery"], label)
-    t["m"] = np.where(t["family"] == "lottery", label.str.replace("fcfs_first_", "").str.split("_").str[0], np.nan)
+    t["m"] = np.where(t["family"] == "lottery", label.str.replace("lottery_", "").str.split("_").str[0], np.nan)
     t["m"] = pd.to_numeric(t["m"], errors="coerce")
     t["k"] = pd.to_numeric(np.where(t["family"] == "batch", label.str.replace("batch", ""), np.nan), errors="coerce")
     t["frozen_from"] = t.get("frozen_from", "").fillna("") if "frozen_from" in t else ""
     t["congested"] = (t["discard_risky"] > 0.5).astype(float)
     t["log_eps"] = np.log(t["eps"])
+    return t
+
+
+def normalize_names(t):
+    """Cells of report-v1 used older names: agent qlearning (+ qlearning_target), fcfs_first_<m>, fcfs_random_0."""
+    t = t.copy()
+    target = t["qlearning_target"] if "qlearning_target" in t else pd.Series("", index=t.index)
+    t["agent"] = np.where(t["agent"] == "qlearning",
+                          np.where(target == "best_response", "best_response_q", "tabular_q"), t["agent"])
+    for column in ("mechanism", "frozen_from"):
+        if column in t:
+            t[column] = (t[column].astype(str).str.replace(r"^fcfs_first_", "lottery_", regex=True)
+                         .replace({"fcfs_random_0": "random_order", "nan": ""}))
     return t
 
 
@@ -287,7 +225,7 @@ def report():
     done = t.groupby(["agent", t.frozen_from.ne("").map({True: "frozen", False: "learned"})]).size()
     md.append(table_md(done.rename("cells").reset_index()) + "\n")
 
-    for agent in ["best_response", "threshold", "bandit"]:
+    for agent in AGENTS:
         rows = main_rows(t, agent)
         if rows.empty:
             continue
@@ -303,8 +241,8 @@ def report():
         best = rows.loc[rows.groupby("point")["welfare_all"].idxmax(), ["point", "family"]]
         md.append("Best mechanism by simulated welfare (all patients), points won: "
                   + ", ".join(f"{f} {n}" for f, n in best.family.value_counts().items()) + ".\n")
-        if agent != "best_response":
-            br = main_rows(t, "best_response")
+        if agent != "best_response_q":
+            br = main_rows(t, "best_response_q")
             br_best = br.loc[br.groupby("point")["welfare_all"].idxmax()].set_index("point")["family"]
             same = best.set_index("point")["family"].reindex(br_best.index).dropna()
             if len(same):
@@ -366,7 +304,7 @@ def report():
 
 
 def replication_noise(t):
-    a = t[(t.agent == "best_response") & (t.frozen_from == "")]
+    a = t[(t.agent == "best_response_q") & (t.frozen_from == "")]
     reps = a[a.train_seed.isin([1000, 3000, 5000]) & (a.start == "accept")]
     counts = reps.groupby(["point", "mechanism"]).train_seed.nunique()
     full = counts[counts == 3].index
@@ -380,7 +318,7 @@ def replication_noise(t):
     out = sd.reset_index()
     if len(common):
         flips = (refuse.loc[common] != accept.loc[common]).groupby(level=1).mean()
-        fam = pd.Series({m: (("batch" if m.startswith("batch") else "lottery" if m.startswith("fcfs_first") else m))
+        fam = pd.Series({m: (("batch" if m.startswith("batch") else "lottery" if m.startswith("lottery") else m))
                          for m in flips.index})
         out["start_changes_regime"] = out["family"].map(flips.groupby(fam).mean())
     return out
@@ -389,7 +327,7 @@ def replication_noise(t):
 def naive_vs_adaptive(t):
     """The naive planner keeps the strategies learned under FCFS (or under the lottery m = 10 / batch k = 10)
     and picks the design that looks best with them; the adaptive planner lets patients re-learn."""
-    a = t[t.agent == "best_response"]
+    a = t[t.agent == "best_response_q"]
     frozen = a[a.frozen_from != ""]
     learned = a[(a.frozen_from == "") & (a.train_seed == 1000) & (a.start == "accept")]
     if frozen.empty:
@@ -442,7 +380,7 @@ def verification_contexts():
 
 def verify_jobs():
     t = load_cells()
-    rows = main_rows(t, "best_response")
+    rows = main_rows(t, "best_response_q")
     models = {f: fit(r, f, "gain_welfare_all")[:2] for f, r in rows.groupby("family")
               if f != "fcfs" and len(r) >= MIN_ROWS}
     c = verification_contexts()
@@ -455,7 +393,7 @@ def verify_jobs():
         k = int(r.best_k) if r.best == "batch" else None
         best_args = mechanism_args(r.best, m=m, k=k)[0] if r.best != "fcfs" else "--mechanism fcfs"
         for a in dict.fromkeys([best_args, "--mechanism fcfs"]):
-            jobs += [job(point, "best_response", a, f"--train-seed {s}") for s in (1000, 3000, 5000)]
+            jobs += [job(point, "best_response_q", a, f"--train-seed {s}") for s in (1000, 3000, 5000)]
     (OUT / "jobs_5_verify.txt").write_text("\n".join(jobs) + "\n")
     print(b[["unhealthy", "risky", "sr", "eps", "best", "margin", "clear"]].to_string())
     print(f"jobs_5_verify.txt: {len(jobs)} cells")
@@ -466,7 +404,7 @@ def verification(t, models):
     if not path.exists():
         return ""
     pred = pd.read_csv(path)
-    a = t[(t.agent == "best_response") & (t.frozen_from == "") & (t.start == "accept")]
+    a = t[(t.agent == "best_response_q") & (t.frozen_from == "") & (t.start == "accept")]
     md = ["### Verification at 5 new contexts (3 training seeds)\n"]
     rows = []
     for r in pred.itertuples():
@@ -490,9 +428,7 @@ def verification(t, models):
     return "\n".join(md) + "\n" + table_md(pd.DataFrame(rows)) + "\n"
 
 
-if args.jobs:
-    make_jobs()
-elif args.verify_jobs:
+if args.verify_jobs:
     verify_jobs()
 elif args.report:
     report()

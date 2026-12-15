@@ -1,7 +1,5 @@
 #!/bin/sh
-# Cells of a block that did not finish: lines of cluster/jobs/<block>.txt whose last exit status in
-# results/cluster_progress.txt is not 0, or that never ran. Writes results/rerun_<block>.txt.
-#   sh cluster/failed_cells.sh report_A_core
+# Cells of cluster/jobs/<block>.txt that failed or never ran -> results/rerun_<block>.txt (sh cluster/failed_cells.sh A_core)
 cd "$(dirname "$0")/.."
 block=$1
 out=results/rerun_$block.txt
