@@ -10,7 +10,7 @@ can be stopped and resumed.
 
 ## 1. Check the installation (about 15 min)
 ```bash
-python -m pytest -m "not slow"          # 135 tests
+python -m pytest -m "not slow"          # 140 tests
 python experiments/smoke_all.py         # 15 end-to-end checks, PASS / FAIL
 ```
 
@@ -38,11 +38,12 @@ logs each cell's exit status and time in `results/cluster_progress.txt`.
 | Expiry x deterioration: eps x eta, 3 seeds | `G_eps_eta` | 2100 | ~4 min | ~180 h |
 | Planner, 120 markets: adaptive designs, replications | `E_planner_train` | 6358 | 3 min (7) | ~450 h |
 | Planner: naive designs (rules frozen at one design) | `E_planner_frozen`, after the previous block | 2419 | 1 min | ~40 h |
+| Yearly variability (supply sd 0.2, patient mix sd 0.3) on the planner's 120 markets, paired with the stable cells | `I_variability` | 3236 | ~3.5 min | ~190 h |
 | Surrogate verification at 5 new markets | `python experiments/planner.py --verify-jobs`, then run `results/planner/jobs_5_verify.txt` | 30 | 3 min | 2 h |
 | All tables and figures | `python experiments/report_stats.py --commit <hash> --results results` | - | - | ~1 min |
 
-"Total" is the sum of the cell times on one core: the full set (about 1100 core-hours) was run on EPFL's
-Jed cluster, a few hours of wall time with several hundred cells in parallel. Cells at eps = 0.46 with
+"Total" is the sum of the cell times on one core: the full set (about 1300 core-hours) runs on EPFL's
+Jed cluster in about one night, with several hundred cells in parallel. Cells at eps = 0.46 with
 batch and best-response Q can need up to 20 GB of memory.
 
 **On a SLURM cluster** (EPFL Jed, account cs-433; adapt the `#SBATCH` lines of `cluster/slurm_chunk.sbatch`):

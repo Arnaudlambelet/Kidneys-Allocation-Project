@@ -26,8 +26,8 @@ simulator from a seed, so all results can be regenerated from this repository al
 
 ## Check that everything works
 ```bash
-python -m pytest -m "not slow"        # 135 tests, ~5 min
-python -m pytest                      # 146 tests with the slow learning tests, ~20 min
+python -m pytest -m "not slow"        # 140 tests, ~5 min
+python -m pytest                      # 151 tests with the slow learning tests, ~20 min
 python experiments/smoke_all.py       # every mechanism, learner and check at a small scale, ~10 min
 ```
 

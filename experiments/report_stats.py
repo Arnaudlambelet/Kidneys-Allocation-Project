@@ -443,6 +443,38 @@ def block_g():
         plt.close(fig)
 
 
+def variability(stable, point_of):
+    """Block I against the stable cells of block E, same markets, designs, agents and seed: welfare of each
+    mechanism used everywhere, markets congested, and the best of the 7 designs per market."""
+    v = load("planner_var")
+    if v.empty:
+        return
+    v = v.rename(columns={"unhealthy_share": "unhealthy", "risky_share": "risky"})
+    v["point"] = point_of(v)
+    v = v[v.point.notna() & (v.train_seed == 1000) & (v.start == "accept") & (v.frozen_from == "")]
+    keys = ["agent", "point", "mechanism"]
+    pair = stable.merge(v[keys + ["welfare_all", "congested"]], on=keys, suffixes=("_stable", "_varying"))
+    label = pair["mechanism"].astype(str)
+    pair["family"] = np.select([label.str.startswith("batch"), label.str.startswith("lottery")], ["batch", "lottery"], label)
+    rows = []
+    for (agent, family), g in pair.groupby(["agent", "family"]):
+        rows.append({"agent": agent, "mechanism": family, "markets": g.point.nunique(),
+                     "welfare_stable": g.welfare_all_stable.mean(), "welfare_varying": g.welfare_all_varying.mean(),
+                     "change": (g.welfare_all_varying - g.welfare_all_stable).mean(),
+                     "congested_stable": int(g.congested_stable.sum()), "congested_varying": int(g.congested_varying.sum())})
+    # best design: markets where every design of block I has its stable twin (6 designs when the lottery is FCFS)
+    paired = pair.groupby(["agent", "point"]).mechanism.nunique()
+    expected = v.groupby(["agent", "point"]).mechanism.nunique().reindex(paired.index)
+    full = pair.set_index(["agent", "point"]).loc[paired[paired == expected].index].reset_index()
+    for agent, g in full.groupby("agent"):
+        best = g.groupby("point")[["welfare_all_stable", "welfare_all_varying"]].max()
+        rows.append({"agent": agent, "mechanism": "best design per market", "markets": len(best),
+                     "welfare_stable": best.welfare_all_stable.mean(), "welfare_varying": best.welfare_all_varying.mean(),
+                     "change": (best.welfare_all_varying - best.welfare_all_stable).mean()})
+    save(pd.DataFrame(rows), "variability", "Yearly variability (supply sd 0.2, patient mix sd 0.3) against the stable "
+         "market, same 120 markets, designs, agents and training seed")
+
+
 def planner():
     t = load("planner")
     if t.empty:
@@ -462,6 +494,7 @@ def planner():
     t = t[t.point.notna()]
     seed_noise(t)
     main = t[(t.train_seed == 1000) & (t.start == "accept") & (t.frozen_from == "")].copy()
+    variability(main, lambda d: key(d).map(dict(zip(key(pts), pts["point"]))))
     fcfs = main[main.family == "fcfs"].set_index(["agent", "point"])
     for y in ["welfare_all", "welfare_unhealthy", "discard_risky"]:
         main[f"gain_{y}"] = main[y].values - fcfs[y].reindex(pd.MultiIndex.from_frame(main[["agent", "point"]])).values

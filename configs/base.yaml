@@ -45,6 +45,8 @@ kidney_rate_sd: 0.0    # [ours] yearly kidney supply: rate of year y = lambda * 
                        #        mean exactly 1 (log mean -sd^2 / 2) and this sd of the log; 0 = constant rates
 kidney_rate_mode: independent  # [ours] independent: safe and risky get separate factors; mix: the total
                        #        lambda_s + lambda_r is fixed and only the risky share varies
+patient_share_sd: 0.0  # [ours] yearly patient mix: share of type j in year y proportional to share_j * G_jy,
+                       #        G_jy log-normal with mean 1 and this sd of the log, renormalised; 0 = constant mix
 kidney_rate_ar: 0.0    # [ours] AR(1) correlation of the yearly factors between consecutive years
 abo_rule: "off"        # [ours] blood-group compatibility (compatibility.py): "off" (every pair), identical
                        #        (same group only: Eurotransplant since 2010, mostly the US) or compatible

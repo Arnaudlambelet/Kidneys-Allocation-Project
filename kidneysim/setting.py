@@ -67,14 +67,28 @@ def supply_factors(params, rng):
     raise ValueError(f"unknown kidney_rate_mode {params.kidney_rate_mode!r}: use 'independent' or 'mix'")
 
 
+def yearly_shares(base, sd, horizon, rng):
+    """Patient mix per calendar year: shares proportional to base_j * exp(sd * z_jy - sd^2 / 2), renormalised."""
+    base = np.asarray(base, float)
+    w = base * np.exp(sd * rng.standard_normal((int(np.ceil(horizon)), len(base))) - sd ** 2 / 2)
+    return w / w.sum(axis=1, keepdims=True)
+
+
+def redraw_by_year(p_arrival, mix, rng):
+    """Each patient's type drawn again with the shares of their arrival year."""
+    year = np.minimum(p_arrival.astype(int), len(mix) - 1)
+    u = rng.random(len(p_arrival))[:, None]
+    return np.minimum((u > np.cumsum(mix[year], axis=1)).sum(axis=1), mix.shape[1] - 1)
+
+
 def make_instance(params, seed):
     """Everything exogenous, drawn before any mechanism runs."""
     # one random stream per component, so changing one does not shift the others. Streams 4-9
     # were added later (nu per patient; yearly kidney supply; blood groups, cPRA, kidney blood groups
     # and the split of a sub-type with a test group): the first children of spawn() do not depend on
-    # how many are spawned, so the other draws are the same as before they existed
-    rng_p, rng_s, rng_r, rng_nu, rng_supply, rng_blood, rng_cpra, rng_kidney, rng_split = [
-        np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(9)]
+    # how many are spawned, so the other draws are the same as before they existed. Stream 10: yearly patient mix
+    rng_p, rng_s, rng_r, rng_nu, rng_supply, rng_blood, rng_cpra, rng_kidney, rng_split, rng_mix = [
+        np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(10)]
     types = params.patient_types
     split = types[0].health is not None      # compatibility on: the types are sub-types
 
@@ -87,10 +101,16 @@ def make_instance(params, seed):
         health = list(dict.fromkeys(t.health for t in types))
         shares = [sum(t.share for t in types if t.health == h) for h in health]
         p_health = rng_p.choice(len(health), size=n, p=shares)
+        if params.patient_share_sd > 0:     # yearly mix of the health types (rng_p draws kept, as with sd 0)
+            p_health = redraw_by_year(p_arrival, yearly_shares(shares, params.patient_share_sd, params.horizon,
+                                                               rng_mix), rng_mix)
         delta = np.array([next(t.delta for t in types if t.health == h) for h in health])[p_health]
     else:
         shares = [t.share for t in types]
         p_type = rng_p.choice(len(types), size=n, p=shares)
+        if params.patient_share_sd > 0:     # yearly patient mix (rng_p draws kept, as with sd 0)
+            p_type = redraw_by_year(p_arrival, yearly_shares(shares, params.patient_share_sd, params.horizon,
+                                                             rng_mix), rng_mix)
         delta = np.array([types[j].delta for j in p_type])
     p_blood = rng_blood.choice(len(BLOOD_GROUPS), size=n, p=[params.patient_blood_groups[g] for g in BLOOD_GROUPS])
     p_cpra = draw_cpra(params.cpra_mixture, n, rng_cpra)

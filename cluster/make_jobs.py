@@ -96,6 +96,13 @@ replications = [planner_cell(c, "best_response_q", d, extra)
                 for extra in ("--train-seed 3000", "--train-seed 5000", "--start refuse")]
 blocks["E_planner_train"] = list(dict.fromkeys(train + replications))
 blocks["E_planner_frozen"] = list(dict.fromkeys(frozen))      # after E_planner_train (needs its saved rules)
+# I. yearly variability on the same 120 markets: kidney supply (sd 0.2) and patient mix (sd 0.3) drawn again each
+# year; the 7 mechanisms, every agent, training seed 1000; paired with the stable cells of block E
+blocks["I_variability"] = list(dict.fromkeys(
+    planner_cell(c, a, d).replace("--out planner", "--out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3")
+    for a in AGENTS for c in points.itertuples()
+    for d in ["--mechanism fcfs", f"--mechanism batch --batch-size {c.k}", "--mechanism oracle", "--mechanism predictor",
+              "--mechanism pi", "--mechanism random_order", lottery(c.m, c) or "--mechanism fcfs"]))
 
 JOBS.mkdir(exist_ok=True)
 for name, lines in blocks.items():
