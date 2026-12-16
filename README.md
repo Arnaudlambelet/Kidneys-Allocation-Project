@@ -17,6 +17,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+On Windows the first two lines are `python -m venv .venv` and `.venv\Scripts\activate`.
 Libraries: numpy, pandas, scipy (simulation, tables, statistics), PyYAML (configuration), matplotlib
 (figures), pytest (tests), PyTorch (the value-network learner only). Versions are pinned in
 `requirements.txt`.
@@ -25,16 +26,18 @@ Libraries: numpy, pandas, scipy (simulation, tables, statistics), PyYAML (config
 simulator from a seed, so all results can be regenerated from this repository alone.
 
 ## Check that everything works
+The fast tests (141, ~5 min), every test with the slow learning tests (152, ~20 min), and every mechanism,
+learner and check at a small scale (~10 min):
 ```bash
-python -m pytest -m "not slow"        # 140 tests, ~5 min
-python -m pytest                      # 151 tests with the slow learning tests, ~20 min
-python experiments/smoke_all.py       # every mechanism, learner and check at a small scale, ~10 min
+python -m pytest -m "not slow"
+python -m pytest
+python experiments/smoke_all.py
 ```
 
 ## One run
+One cell = one learner trained under one mechanism in one market, evaluated on 5 worlds, with the
+equilibrium checks (~4 min, ~9 min for the value network); saved in `results/demo/`:
 ```bash
-# one cell = one learner trained under one mechanism in one market, evaluated on 5 worlds, with the
-# equilibrium checks (~4 min, ~9 min for the value network); saved in results/demo/
 python experiments/scenarios.py --eps 0.1 --eta-paper 1 --mechanism pi --agent best_response_q --out demo
 ```
 Every command that produces a result of the report is listed in [REPRODUCE.md](REPRODUCE.md).
@@ -59,7 +62,7 @@ experiments/
   planner.py      best mechanism per market, surrogate and its verification
   report_stats.py every table and figure of the report from the saved cells
   smoke_all.py    quick end-to-end check
-cluster/          job lists (make_jobs.py) and SLURM scripts for the full grids
+cluster/          job lists (make_jobs.py), run_jobs.py (a list on one machine) and SLURM scripts for the full grids
 report_results/   the tables and figures of the report
 tests/            one file per module
 ```
@@ -92,4 +95,7 @@ computes the best reply used by the equilibrium checks.
 - Each result file starts with the exact command, the date, the git commit and whether the working tree
   had uncommitted changes. `report_stats.py` refuses cells from any other code version.
 - The same seeds give the same worlds under every mechanism and learner (paired comparisons).
-- The numbers of the report were computed on EPFL's Jed cluster; see [REPRODUCE.md](REPRODUCE.md).
+- The numbers of the report were computed on EPFL's Jed cluster at the tag `report-v2` (commit 8e09b0a),
+  which their result files record; see [REPRODUCE.md](REPRODUCE.md). The commits after it change no
+  computation (tables from incomplete results, messages, comments): 8 cells recomputed with the final code
+  are identical.

@@ -91,7 +91,7 @@ def design_args(c):
 
 def load_cells():
     """Every saved cell of the study, with its context point, agent, mechanism family and design."""
-    files = [f for f in glob.glob(str(OUT / "*.csv")) if not Path(f).stem.startswith(("contexts", "report", "verify"))]
+    files = [f for f in sorted(glob.glob(str(OUT / "*.csv"))) if not Path(f).stem.startswith(("contexts", "report", "verify"))]
     if not files:
         return pd.DataFrame()
     t = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
@@ -225,7 +225,7 @@ def report():
           "risky kidneys discarded (mean over the 5 evaluation worlds). Gains are over FCFS in the same context "
           "(same agent, training seed and evaluation worlds).\n"]
     if t.empty:
-        (OUT / "REPORT.md").write_text("\n".join(md) + "\nNo cell yet.\n")
+        (OUT / "REPORT.md").write_text("\n".join(md) + "\nNo cell yet.\n", encoding="utf-8")
         return
     md.append("## Cells done\n")
     done = t.groupby(["agent", t.frozen_from.ne("").map({True: "frozen", False: "learned"})]).size()
@@ -305,7 +305,7 @@ def report():
                           f"{b.best_k.quantile(.25):g}-{b.best_k.quantile(.75):g}.\n")
             md.append(verification(t, models))
         md.append(naive_vs_adaptive(t))
-    (OUT / "REPORT.md").write_text("\n".join(md))
+    (OUT / "REPORT.md").write_text("\n".join(md), encoding="utf-8")
     print("\n".join(md))
 
 
@@ -403,7 +403,7 @@ def verify_jobs():
         best_args = mechanism_args(r.best, m=m, k=k)[0] if r.best != "fcfs" else "--mechanism fcfs"
         for a in dict.fromkeys([best_args, "--mechanism fcfs"]):
             jobs += [job(point, "best_response_q", a, f"--train-seed {s}") for s in (1000, 3000, 5000)]
-    (OUT / "jobs_5_verify.txt").write_text("\n".join(jobs) + "\n")
+    (OUT / "jobs_5_verify.txt").write_text("\n".join(jobs) + "\n", encoding="utf-8")
     print(b[["unhealthy", "risky", "sr", "eps", "best", "margin", "clear"]].to_string())
     print(f"jobs_5_verify.txt: {len(jobs)} cells")
 

@@ -80,11 +80,11 @@ def load_config(path=None, base="configs/base.yaml"):
     Expiry and deterioration can be given in rounds (expiry_rounds, eta) or in hours of cold
     ischemia (cit_max, quality_loss_per_hour), converted here with the hours per round of the
     mechanism; a file giving both for the same quantity is refused."""
-    with open(base) as f:
+    with open(base, encoding="utf-8") as f:
         values = yaml.safe_load(f)
     level = {}
     if path:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             level = yaml.safe_load(f)
         values.update(level)    # a level file only lists what it changes
     for per_patient, per_year in [("safe_per_patient", "lambda_s"), ("risky_per_patient", "lambda_r")]:

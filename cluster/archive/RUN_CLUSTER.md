@@ -7,19 +7,21 @@ files over.
 
 ## 1. Install
 
+The results were produced with Python 3.9.6.
 ```bash
 git clone https://github.com/Arnaudlambelet/Kidneys-Allocation-Project.git
 cd Kidneys-Allocation-Project
 git checkout jibril/integration
-python3.9 -m venv .venv            # results were produced with Python 3.9.6
+python3.9 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
 ## 2. Tests
 
+The fast tests (about 5 minutes), then everything, including the slow tests:
 ```bash
-.venv/bin/python -m pytest -q -m "not slow"   # about 5 minutes
-.venv/bin/python -m pytest -q                 # everything, including the slow tests
+.venv/bin/python -m pytest -q -m "not slow"
+.venv/bin/python -m pytest -q
 ```
 
 ## 3. The study design
@@ -107,8 +109,9 @@ To merge, copy the cluster's results into the Mac's results without overwriting:
 ```bash
 rsync -av --ignore-existing cluster:Kidneys-Allocation-Project/results/planner/  results/planner/
 rsync -av --ignore-existing cluster:Kidneys-Allocation-Project/results/final_br/ results/final_br/
-.venv/bin/python experiments/planner.py --report    # refits the surrogate, rewrites results/planner/REPORT.md
+.venv/bin/python experiments/planner.py --report
 ```
+The last command refits the surrogate and rewrites `results/planner/REPORT.md`.
 
 ## 6. Who runs what
 
@@ -154,12 +157,12 @@ The 5 agents are threshold, bandit, value network, Q(lambda) (`--agent qlearning
 writes the job lists.
 
 On Jed (account cs-433, partition and qos `academic`, 7 GB per core, at most 1801 queued jobs per user),
-4 cells per array task:
+4 cells per array task. The last three lines, run afterwards, list the failed cells (e.g. exit 137, memory) and
+run them again with more memory:
 
 ```bash
 B=report_A_core; N=$(wc -l < cluster/jobs/$B.txt)
 sbatch --array=1-$(( (N + 3) / 4 ))%150 --export=ALL,BLOCK=$B,CHUNK=4 cluster/slurm_chunk.sbatch
-# afterwards: failed cells (e.g. exit 137, memory), rerun with more memory
 sh cluster/failed_cells.sh $B
 N=$(wc -l < results/rerun_$B.txt)
 sbatch -c 5 --mem=34G --array=1-$N --export=ALL,BLOCK=$B,CHUNK=1,JOBFILE=results/rerun_$B.txt cluster/slurm_chunk.sbatch

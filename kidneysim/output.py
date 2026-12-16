@@ -101,6 +101,14 @@ class recorded_output:
         return self.kept.getvalue()
 
 
+def git(*args):
+    """What a git command prints; '' without Git (not installed, or not a repository)."""
+    try:
+        return subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 def save_result(name, text, script=None, table=None):
     """Write an experiment's output to results/<script>/<name>.txt (script = the running file).
     A previous file of that name is first moved to
@@ -111,22 +119,21 @@ def save_result(name, text, script=None, table=None):
     path = Path("results") / script / f"{name}.txt"
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
-        header = dict(line.split(": ", 1) for line in path.read_text().splitlines()[:4] if ": " in line)
+        header = dict(line.split(": ", 1) for line in path.read_text(encoding="utf-8").splitlines()[:4] if ": " in line)
         stamp = header.get("date", "unknown").replace(":", "-").replace(" ", "_")
         archive = Path("results") / "archive"
         archive.mkdir(parents=True, exist_ok=True)
         # names may contain dots; a script with a folder (out/years) gives one flat archive name
         old = f"{script}_{name}_{stamp}_{header.get('commit', 'unknown')}".replace("/", "_")
-        path.rename(archive / (old + ".txt"))
+        path.replace(archive / (old + ".txt"))
         csv = path.parent / f"{name}.csv"
         if csv.exists():
-            csv.rename(archive / (old + ".csv"))
-    git = lambda *args: subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
+            csv.replace(archive / (old + ".csv"))
     header = (f"command: python {' '.join(sys.argv)}\n"
               f"date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
               f"commit: {git('rev-parse', '--short', 'HEAD') or 'unknown'}\n"
               f"uncommitted changes: {'yes' if git('status', '--porcelain') else 'no'}\n\n")
-    path.write_text(header + text)
+    path.write_text(header + text, encoding="utf-8")
     if table is not None:
         table.to_csv(path.parent / f"{name}.csv", index=False)
     print(f"saved {path}" + (" and its .csv" if table is not None else ""))

@@ -110,7 +110,7 @@ def level0():
     folder = Path("results") / "theory_checks"
     folder.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(csv_rows).to_csv(folder / "level0_table.csv", index=False)
-    with open(folder / "level0_table.md", "w") as f:
+    with open(folder / "level0_table.md", "w", encoding="utf-8") as f:
         f.write("| " + " | ".join(header) + " |\n|" + "---|" * len(header) + "\n")
         for r in table:
             f.write("| " + " | ".join(r) + " |\n")

@@ -35,7 +35,7 @@ MD = ["# Report statistics", ""]
 
 def header(txt):
     """The 4 header lines of a result file: command, date, commit, uncommitted changes."""
-    with open(txt) as f:
+    with open(txt, encoding="utf-8") as f:
         lines = [next(f, "") for _ in range(4)]
     return dict(line.strip().split(": ", 1) for line in lines if ": " in line)
 
@@ -530,8 +530,9 @@ def block_g():
                     continue
                 x = np.arange(len(g))
                 for i, y in enumerate(["welfare_healthy", "welfare_unhealthy"]):
-                    axes[i][j].errorbar(x, g[y], yerr=[g[y] - g[f"{y}_min"], g[f"{y}_max"] - g[y]], marker="o", ms=3,
-                                        lw=1, capsize=2, label=NAMES[mech])
+                    below, above = (g[y] - g[f"{y}_min"]).clip(lower=0), (g[f"{y}_max"] - g[y]).clip(lower=0)
+                    axes[i][j].errorbar(x, g[y], yerr=[below, above], marker="o", ms=3, lw=1, capsize=2,
+                                        label=NAMES[mech])               # clip: rounding when all seeds agree
                 axes[2][j].plot(x, 100 * g["discard_risky"], marker="o", ms=3, lw=1, label=NAMES[mech])
                 axes[2][j].set_xticks(x)
                 axes[2][j].set_xticklabels([f"{e:g}" for e in g.eps])
@@ -667,11 +668,11 @@ def planner():
              "lost by the naive choice (mean, worst), naive expected minus actual")
 
 def section(name, block, *inputs):
-    """Run one block of the report; with too few cells for one of its tables it is cut short with a note."""
+    """Run one block of the report; if one of its tables fails (usually too few cells) it stops with a note."""
     try:
         return block(*inputs)
     except (KeyError, ValueError, IndexError) as error:
-        note = f"{name}: stopped, too few cells for one of its tables ({type(error).__name__}: {error})"
+        note = f"{name}: stopped at one of its tables, usually for lack of cells ({type(error).__name__}: {error})"
         print(note)
         MD.append(note + "\n")
         return pd.DataFrame()
@@ -687,6 +688,6 @@ section("Planner", planner)
 MD.extend(["## Refused cells", "", f"{len(REFUSED)} cell files not made by commit {args.commit} with a clean tree "
            "(not used)." + ("" if not REFUSED else " First ones:"), ""]
           + [f"- {f}: {why}" for f, why in REFUSED[:20]])
-(OUT / "REPORT.md").write_text("\n".join(MD) + "\n")
+(OUT / "REPORT.md").write_text("\n".join(MD) + "\n", encoding="utf-8")
 print(f"{OUT}/: {len(list(OUT.glob('*.csv')))} tables, {len(list(OUT.glob('*.png')))} figures; "
       f"{len(REFUSED)} cells refused")

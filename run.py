@@ -37,7 +37,7 @@ def main():
         if key != "offers" or args.offers:
             table.to_csv(folder / f"{key}.csv", index=False)
     shutil.copy(args.config or "configs/base.yaml", folder / "config.yaml")
-    (folder / "git_commit.txt").write_text(git_commit() + "\n")
+    (folder / "git_commit.txt").write_text(git_commit() + "\n", encoding="utf-8")
     m = summarize(tables, params)
     pd.Series(m, name="value").to_csv(folder / "summary.csv", index_label="measure")
 

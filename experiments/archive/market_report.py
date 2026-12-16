@@ -219,7 +219,11 @@ def main(root):
                        for m in MECH if ((m3["sr"] == sr) & (m3["mechanism"] == m)).any()] for sr in sorted(m3["sr"].unique())]
             figures.append((f"M3 {label}", heatmap_figure(panels, value, f"M3 (eps 0.1): {label}", f"m3_{value}", root, **extra)))
 
-    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
+    def git(*a):
+        try:
+            return subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
+        except (OSError, subprocess.SubprocessError):          # Git not installed
+            return ""
     progress = (root / "progress.txt").read_text() if (root / "progress.txt").exists() else ""
     failed = [l for l in progress.splitlines() if l.startswith("FAILED")]
     long_wait = s[s["wait_safe"] > LONG_SAFE_WAIT]

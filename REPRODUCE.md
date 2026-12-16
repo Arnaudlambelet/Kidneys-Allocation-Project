@@ -9,27 +9,30 @@ whether the working tree had uncommitted changes). A cell whose CSV exists is sk
 can be stopped and resumed.
 
 ## 1. Check the installation (about 15 min)
+The 141 fast tests, then 15 end-to-end checks (PASS / FAIL):
 ```bash
-python -m pytest -m "not slow"          # 140 tests
-python experiments/smoke_all.py         # 15 end-to-end checks, PASS / FAIL
+python -m pytest -m "not slow"
+python experiments/smoke_all.py
 ```
 
 ## 2. Quick reproduction on a laptop (about 30 min on 4 recent cores)
 The base case of the report (epsilon = 0.1, start "accept"): 7 mechanisms x 4 learners, one training seed.
+The three commands write the job lists in `cluster/jobs/`, run the 28 cells 4 at a time, and build the tables.
+`<hash>` is the commit of the code, printed by `git rev-parse --short HEAD` (`unknown` for a copy without Git).
 ```bash
-python cluster/make_jobs.py                                   # writes the job lists in cluster/jobs/
-xargs -P 4 -L 1 sh cluster/run_one.sh < cluster/jobs/quick_base_case.txt
-python experiments/report_stats.py --commit $(git rev-parse --short HEAD) --results results
+python cluster/make_jobs.py
+python cluster/run_jobs.py cluster/jobs/quick_base_case.txt --jobs 4
+python experiments/report_stats.py --commit <hash> --results results
 ```
 `results/report/core_summary.csv` then holds the welfare of each mechanism x learner with one seed; the
-report averages 10 seeds (section 3). `run_one.sh` uses `.venv/bin/python` (set `PY=...` otherwise) and
-logs each cell's exit status and time in `results/cluster_progress.txt`. `report_stats.py` works on any subset
+report averages 10 seeds (section 3). `run_jobs.py` works on Windows, macOS and Linux and logs each cell's
+exit status and time in `results/cluster_progress.txt`. `report_stats.py` works on any subset
 of the blocks: a block without cells, or with too few cells for one of its tables, is reported as such.
 
 ## 3. Every result of the report
 | Result in the report | Block (`cluster/jobs/`) | Cells | Cell time (median) | Total |
 |---|---|---|---|---|
-| Simulator against AJQ's theory (fixed rules, 500 / 2000 / 8000 patients per year) | `python experiments/theory_checks.py --level 0` | - | - | ~8 min |
+| Simulator against AJQ's theory (fixed rules, 500 / 2000 / 8000 patients per year) | `python experiments/theory_checks.py --level 0` | - | - | ~20 min |
 | Learners at level 0: both AJQ equilibria | `B_level0` | 80 | 2.3 min | 6 h |
 | Convergence over 100 rounds | `C_convergence` | 24 | 11 min | 6 h |
 | Base case: 4 learners x 7 mechanisms, eps 0.1 and 0.46, both starts, 10 seeds; Bellman checks; waits and CIT | `A_core` | 1120 | 3.8 min (value network 8.5) | 120 h |
@@ -48,40 +51,46 @@ of the blocks: a block without cells, or with too few cells for one of its table
 Jed cluster in about one night, with several hundred cells in parallel. Cells at eps = 0.46 with
 batch and best-response Q can need up to 20 GB of memory.
 
-**On a SLURM cluster** (EPFL Jed, account cs-433; adapt the `#SBATCH` lines of `cluster/slurm_chunk.sbatch`):
+**On a SLURM cluster** (EPFL Jed, account cs-433; adapt the `#SBATCH` lines of `cluster/slurm_chunk.sbatch`).
+`failed_cells.sh` lists the cells that failed (e.g. out of memory) in `results/rerun_<block>.txt`; the last
+command runs them again with more memory. The cluster scripts use `.venv/bin/python` (set `PY=...` otherwise).
 ```bash
 python cluster/make_jobs.py
 B=A_core; N=$(wc -l < cluster/jobs/$B.txt)
 sbatch --array=1-$(( (N + 3) / 4 )) --export=ALL,BLOCK=$B,CHUNK=4 cluster/slurm_chunk.sbatch
-sh cluster/failed_cells.sh $B          # cells that failed (e.g. out of memory) -> results/rerun_A_core.txt
+sh cluster/failed_cells.sh $B
 sbatch --array=1-$(wc -l < results/rerun_$B.txt) -c 5 --mem=34G \
     --export=ALL,BLOCK=$B,CHUNK=1,JOBFILE=results/rerun_$B.txt cluster/slurm_chunk.sbatch
 ```
 
-**On a laptop**, any block: `xargs -P <cores> -L 1 sh cluster/run_one.sh < cluster/jobs/<block>.txt`.
+**On a laptop**, any block: `python cluster/run_jobs.py cluster/jobs/<block>.txt --jobs <cores>`.
 
 ## 4. Code versions behind the numbers
-- Blocks A, B, C, D, F and the planner were computed at the tag `report-v1` (commit 39486aa), whose
-  command-line names were older (`--agent qlearning [--qlearning-target best_response]`,
-  `--mechanism fcfs_random_0`, `--mechanism fcfs_first --fcfs-first 10`); the exact job lists of that run are
-  in `cluster/archive/report-v1_jobs/`. The current names were checked on base-case cells: same numbers
-  to the last digit for tabular Q, the bandit and best-response Q. The value network uses PyTorch: on one
-  machine its results are identical from run to run (and with 1 or 8 threads), but floating-point rounding
-  differs between processors, so a Mac (arm64) and the cluster (x86_64) differ slightly (welfare 0.6283
-  against 0.6278 in the cell checked).
-- `report_stats.py --commit` takes every accepted commit: `--commit 39486aa <hash of the final tag>`.
-- From a copy without Git (e.g. a ZIP), every cell records `commit: unknown`: use `--commit unknown`
-  (and replace `$(git rev-parse --short HEAD)` by `unknown` in section 2).
-- The surrogate verification of the report used predictions made when about half of the batch and lottery cells
-  of block E existed (the others were added for the naive planner). Refitted on all cells, the predicted gains
-  of these two families move by up to 0.06 and the five recommended mechanisms stay the same (a lottery with
-  m = 0 is the random order: identical cells).
+- Every number of the report was computed on Jed at the tag `report-v2` (commit 8e09b0a): 17877 cells and the 60
+  verification cells, about 1500 core-hours. The commits after it change no computation.
+- An earlier run at the tag `report-v1` (commit 39486aa) covered blocks A, B, C, D, F and part of the planner with
+  older command-line names (`--agent qlearning [--qlearning-target best_response]`, `--mechanism fcfs_random_0`,
+  `--mechanism fcfs_first --fcfs-first 10`; job lists in `cluster/archive/report-v1_jobs/`). Its cells give the same
+  tables to the last digit for these blocks. Its planner had tabular Q and the value network on 40 of the 120
+  markets only, so the planner tables of these two learners differ.
+- The value network uses PyTorch: on one machine its results are identical from run to run (and with 1 or 8
+  threads), but floating-point rounding differs between processors, so a Mac (arm64) and the cluster (x86_64)
+  differ slightly (welfare 0.6283 against 0.6278 in the cell checked). The other learners give the same numbers
+  on both to the last digit.
+- `report_stats.py --commit` takes every accepted commit: `--commit 8e09b0a 39486aa`.
+- From a copy without Git (a ZIP, or Git not installed), every cell records `commit: unknown`: use
+  `--commit unknown`.
+- The surrogate's cross-validation folds follow the order of the cell files (sorted by name): with the older
+  file names of `report-v1` the folds differ and the predicted gains of the oracle and the random order move by
+  up to 0.1, which is the surrogate's own uncertainty (cross-validation error 0.07 to 0.10).
 - Same seeds, same worlds: a training seed and the evaluation seeds 0-4 fix every arrival and exit, so all
   mechanisms and learners are compared on identical worlds.
 
 ## 5. Single runs
+One simulation with fixed rules (tables in `results/`), one cell, and the list of every option (market, expiry
+in hours, noise, blood groups...):
 ```bash
-python run.py configs/level0_eq1.yaml --seed 0     # one simulation with fixed rules, tables in results/
+python run.py configs/level0_eq1.yaml --seed 0
 python experiments/scenarios.py --eps 0.1 --eta-paper 1 --mechanism lottery --lottery-m 10 --agent bandit --out demo
-python experiments/scenarios.py --help             # every option (market, expiry in hours, noise, blood groups...)
+python experiments/scenarios.py --help
 ```

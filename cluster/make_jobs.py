@@ -106,5 +106,5 @@ blocks["I_variability"] = list(dict.fromkeys(
 
 JOBS.mkdir(exist_ok=True)
 for name, lines in blocks.items():
-    (JOBS / f"{name}.txt").write_text("\n".join(lines) + "\n")
+    (JOBS / f"{name}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{name}: {len(lines)} cells")

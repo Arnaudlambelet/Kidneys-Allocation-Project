@@ -44,3 +44,17 @@ def test_save_result_writes_a_header_and_archives_the_previous_file(tmp_path, mo
     print(f"\n  latest {second}, archived {[a.name for a in archived]}")
     assert second == first and second.read_text().endswith("second run\n")
     assert len(archived) == 1 and archived[0].read_text().endswith("first run\n")
+
+
+def test_save_result_works_without_git(tmp_path, monkeypatch):
+    import subprocess
+    from kidneysim.output import save_result
+
+    def no_git(*args, **kwargs):                         # what subprocess.run does when Git is not installed
+        raise FileNotFoundError("git")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(subprocess, "run", no_git)
+    lines = save_result("table", "a run\n", script="demo").read_text(encoding="utf-8").splitlines()
+    print(f"\n  {lines[2]} | {lines[3]}")
+    assert lines[2] == "commit: unknown" and lines[3] == "uncommitted changes: no"
+    assert lines[-1] == "a run"

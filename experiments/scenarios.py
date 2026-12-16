@@ -165,7 +165,7 @@ def make_params():
     and sensitivity values. The YAML is saved next to the results, then read by load_config (which
     converts the hours)."""
     base = LEVEL1
-    with open("configs/level1.yaml") as f:
+    with open("configs/level1.yaml", encoding="utf-8") as f:
         level = yaml.safe_load(f)
     level.pop("eta")       # given per hour (--cit-max) or per round (--eps) below
     name, settings, hours_per_round = MECHANISMS[args.mechanism]
@@ -212,14 +212,14 @@ def make_params():
             t["nu_spread"] = float(SETTING["nu_spread"])
     path = OUT / "configs" / f"{CELL}.yaml"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(yaml.safe_dump(level, sort_keys=False))
+    path.write_text(yaml.safe_dump(level, sort_keys=False), encoding="utf-8")
     if args.mechanism == "lottery":
         # fcfs_then_random puts fcfs_share * expiry_rounds patients first: choose the share giving m
         expiry = load_config(str(path)).expiry_rounds
         if args.lottery_m > expiry:
             raise ValueError(f"--lottery-m {args.lottery_m} exceeds the offer budget ({expiry} rounds)")
         level["fcfs_share"] = args.lottery_m / expiry
-        path.write_text(yaml.safe_dump(level, sort_keys=False))
+        path.write_text(yaml.safe_dump(level, sort_keys=False), encoding="utf-8")
     return load_config(str(path))
 
 
