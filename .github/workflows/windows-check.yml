@@ -1,0 +1,69 @@
+name: windows-check
+on:
+  push:
+    branches: [windows-check]
+  workflow_dispatch:
+
+jobs:
+  readme:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12"]
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (README)
+        run: python -m venv .venv
+      - name: Activate and install the requirements
+        run: call .venv\Scripts\activate && python --version && pip install -r requirements.txt
+      - name: Fast tests
+        run: call .venv\Scripts\activate && python -m pytest -m "not slow" -q --capture=fd
+      - name: End-to-end checks
+        run: call .venv\Scripts\activate && python experiments/smoke_all.py
+      - name: Simulator against theory, quick table
+        run: call .venv\Scripts\activate && python experiments/theory_checks.py --level 0 --quick
+      - name: One simulation with fixed rules
+        run: call .venv\Scripts\activate && python run.py configs/level0_eq1.yaml --seed 0
+      - name: Job lists
+        run: call .venv\Scripts\activate && python cluster/make_jobs.py
+      - name: First four cells of the base case
+        shell: bash
+        run: mkdir -p results && head -4 cluster/jobs/quick_base_case.txt > results/four_cells.txt
+      - name: Run the cells
+        run: call .venv\Scripts\activate && python cluster/run_jobs.py results/four_cells.txt --jobs 2
+      - name: Tables
+        shell: bash
+        run: |
+          .venv/Scripts/python experiments/report_stats.py --commit $(git rev-parse --short HEAD) --results results | tee report_stats.log
+          grep -q " 0 cells refused" report_stats.log
+      - name: Same numbers as the cluster run
+        shell: bash
+        run: |
+          cat results/cluster_progress.txt
+          head -4 results/report_A/eps0.1_eta1_fcfs_tabular_q.txt
+          .venv/Scripts/python - <<'PY'
+          import pandas as pd
+          expected = {"eps0.1_eta1_fcfs_tabular_q": 0.5459435278973823,
+                      "eps0.1_eta1_batch10_tabular_q": 0.6280689998827945}
+          worst = 0.0
+          for cell, value in expected.items():
+              got = pd.read_csv(f"results/report_A/{cell}.csv").welfare_all[0]
+              print(f"{cell}: welfare {got!r}, cluster {value!r}, difference {abs(got - value):.1e}")
+              worst = max(worst, abs(got - value))
+          assert worst < 1e-12, worst
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-python-${{ matrix.python }}
+          path: |
+            results
+            report_stats.log
