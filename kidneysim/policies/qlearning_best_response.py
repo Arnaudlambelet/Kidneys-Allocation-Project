@@ -1,11 +1,8 @@
-"""Best-response Q (Arnaud's class): off-policy target max(next offer, W), double Q, exploration by declining."""
+"""Best-response Q: off-policy target max(next offer, W), double Q, exploration by declining."""
 
-# Arnaud's QLearning class, copied unchanged from his reference code (kidneysim/policies/qlearning.py),
-# selected with qlearning_target = best_response. His file imports available_offers and offer_values
-# from his offers.py, whose available_offers differs from ours (ours returns a mask): the two functions
-# are copied unchanged below, the only change to his file. Its exploration (10% random declines x 0.7
-# per round, 5% explorers redrawn each round who accept only fresh safe kidneys) is set by his
-# constructor defaults, so params.explorers and params.random_declines must stay 0 with it.
+# Selected with qlearning_target = best_response. Its exploration (10% random declines x 0.7 per round,
+# 5% explorers redrawn each round who accept only fresh safe kidneys) is set by the constructor
+# defaults, so params.explorers and params.random_declines must stay 0 with it.
 import numpy as np
 from .wait_table import WaitTable
 from ..engine import EXITED, WAITING
@@ -148,7 +145,7 @@ def fill_unseen(q):
     return q[seen[np.minimum(idx, len(seen) - 1)]]
 
 
-# ---- from Arnaud's offers.py, unchanged
+# ---- reading the offers log
 
 def available_offers(raw, params, type_index=None, after=None):
     """Offers that patients of this type (None = every type) could really have taken, after
@@ -177,7 +174,7 @@ def available_offers(raw, params, type_index=None, after=None):
     keep = available & (o["time"] > after)
     if type_index is not None:
         keep &= o["patient_type"] == type_index
-    # position = patients before this one in the kidney's order (NeuralQLearning's list state)
+    # position = patients before this one in the kidney's order
     fields = ("patient", "patient_type", "time", "wait", "d", "risky", "nu", "accepted", "position",
               "kclass", "u")
     return {f: o[f][keep] for f in fields if f in o}

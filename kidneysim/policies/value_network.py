@@ -206,7 +206,7 @@ class ValueNetwork(Policy):
         ok = n >= self.min_visits
         keep = ok[b]
         if ok.any():
-            # beyond the longest well-observed wait, W stays flat (lesson 3)
+            # beyond the longest well-observed wait, W stays flat
             self.wait_cap = self.bins[np.flatnonzero(ok)[-1]]
         X = self.inputs({f: v[keep] for f, v in obs.items()})
         self.model.add(X, target[keep])                # a shared model fits once all types are in

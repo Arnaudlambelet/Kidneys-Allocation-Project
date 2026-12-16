@@ -88,7 +88,7 @@ def backward(data, delta, accept="best", min_exposure=1.0):
     This stays stable when almost everybody is transplanted within one bin (FCFS safe
     kidneys), where a plain Euler step would not.
     Bins with less than min_exposure patient-years reuse the offers of the last
-    well-observed bin (lesson 3: never trust an unobserved bin). V after max_wait is 0.
+    well-observed bin (an unobserved bin is never trusted). V after max_wait is 0.
 
     Note: accept="policy" assumes that an accepted offer is a transplant. That holds with
     one patient per round (FCFS). With batch mechanisms (k > 1) several patients of a round

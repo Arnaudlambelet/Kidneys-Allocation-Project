@@ -41,9 +41,9 @@ class Policy:
         rule until explore_from (the wait at which their type usually gets a kidney), then accept
         nothing but fresh safe kidneys. So they still take risky kidneys early, like everybody,
         and those still waiting go on to observe the waits their type rarely reaches.
-        Explorers only decline, never accept at random (lesson 2), and they decline only late:
+        Explorers only decline, never accept at random, and they decline only late:
         refusing risky kidneys early would congest the list (at level 1, 2.5% of the patients
-        refusing every risky kidney tips it). With explorers_from = "arrival" (Arnaud's) they accept
+        refusing every risky kidney tips it). With explorers_from = "arrival" they accept
         only fresh safe kidneys from their arrival on."""
         if self.mode != "train" or self.explorers == 0 or "patient" not in obs:
             return accept

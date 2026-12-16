@@ -74,7 +74,7 @@ def test_bootstrap_when_patient_accepted_what_greedy_declines():
 
 
 def test_best_response_target_on_hand_made_round():
-    """Arnaud's Q-learning (qlearning_target = best_response): a declined offer's target is max(next offer,
+    """Best-response Q-learning (qlearning_target = best_response): a declined offer's target is max(next offer,
     Q at the next offer), 0 if the patient then left; censored last offers are dropped. 20 patients
     decline a risky kidney at 0.01 and take a safe one at 0.3, 20 decline and leave: Q = 0.5 at bin 0,
     and every unobserved bin takes the nearest observed value."""
@@ -90,7 +90,7 @@ def test_best_response_target_on_hand_made_round():
     censored = [(0, t0, 20.0, WAITING, [(0.01, True, False)])] * 20
     batch = hand_made(p, took_safe + left + censored)
     inst, raw = batch[0]
-    o = raw["offers"]                       # the fields Arnaud's offers reader also needs
+    o = raw["offers"]                       # the fields the offers reader also needs
     o["kidney"] = np.arange(len(o["patient"]))
     o["position"] = np.zeros(len(o["patient"]), int)
     o["time"] = inst.p_arrival[o["patient"]] + o["wait"]
@@ -139,7 +139,7 @@ def test_learned_rule_is_read_through_decide():
 
 
 def test_explorers_from_arrival():
-    """explorers_from = arrival (Arnaud's): explorers decline risky kidneys from wait 0, and stay so
+    """explorers_from = arrival: explorers decline risky kidneys from wait 0, and stay so
     after a round (explore_from is not moved to the usual acceptance wait)."""
     p = load_config("configs/level0.yaml")
     p.explorers, p.explorers_from, p.explorers_decay = 0.5, "arrival", 1.0
@@ -171,7 +171,7 @@ def test_exploration_only_declines():
 
 
 def test_random_declines_from_params():
-    """Arnaud's exploration: params.random_declines in round 1, x random_declines_decay per round, train
+    """Random declines: params.random_declines in round 1, x random_declines_decay per round, train
     mode only; off by default (a world with the default params equals one with explore = 0)."""
     p = load_config("configs/level0.yaml")
     assert p.random_declines == 0.0 and p.random_declines_decay == 0.7

@@ -35,7 +35,7 @@ MECHANISMS = {"fcfs": ("fcfs", {}, None), "batch": ("batch", {}, None), "oracle"
               "lottery": ("fcfs_then_random", {}, None)}
 # The 4 learners of the report: agent -> (policy from "accept every risky kidney", policy from "refuse every
 # risky kidney", Q-learning target). tabular_q and best_response_q are kidneysim/policies/qlearning.py and
-# qlearning_best_response.py (Arnaud's class, with its own exploration).
+# qlearning_best_response.py (which has its own exploration).
 AGENTS = {"tabular_q": ("qlearning", "qlearning_selective", "greedy_path"),
           "value_network": ("value_network", "value_network_selective", "greedy_path"),
           "bandit": ("bandit", "bandit_selective", "greedy_path"),

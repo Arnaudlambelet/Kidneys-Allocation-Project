@@ -14,7 +14,7 @@ python -m pytest -m "not slow"          # 140 tests
 python experiments/smoke_all.py         # 15 end-to-end checks, PASS / FAIL
 ```
 
-## 2. Quick reproduction on a laptop (about 2 h on 4 cores)
+## 2. Quick reproduction on a laptop (about 30 min on 4 recent cores)
 The base case of the report (epsilon = 0.1, start "accept"): 7 mechanisms x 4 learners, one training seed.
 ```bash
 python cluster/make_jobs.py                                   # writes the job lists in cluster/jobs/
@@ -23,7 +23,8 @@ python experiments/report_stats.py --commit $(git rev-parse --short HEAD) --resu
 ```
 `results/report/core_summary.csv` then holds the welfare of each mechanism x learner with one seed; the
 report averages 10 seeds (section 3). `run_one.sh` uses `.venv/bin/python` (set `PY=...` otherwise) and
-logs each cell's exit status and time in `results/cluster_progress.txt`.
+logs each cell's exit status and time in `results/cluster_progress.txt`. `report_stats.py` works on any subset
+of the blocks: a block without cells, or with too few cells for one of its tables, is reported as such.
 
 ## 3. Every result of the report
 | Result in the report | Block (`cluster/jobs/`) | Cells | Cell time (median) | Total |
@@ -69,6 +70,12 @@ sbatch --array=1-$(wc -l < results/rerun_$B.txt) -c 5 --mem=34G \
   differs between processors, so a Mac (arm64) and the cluster (x86_64) differ slightly (welfare 0.6283
   against 0.6278 in the cell checked).
 - `report_stats.py --commit` takes every accepted commit: `--commit 39486aa <hash of the final tag>`.
+- From a copy without Git (e.g. a ZIP), every cell records `commit: unknown`: use `--commit unknown`
+  (and replace `$(git rev-parse --short HEAD)` by `unknown` in section 2).
+- The surrogate verification of the report used predictions made when about half of the batch and lottery cells
+  of block E existed (the others were added for the naive planner). Refitted on all cells, the predicted gains
+  of these two families move by up to 0.06 and the five recommended mechanisms stay the same (a lottery with
+  m = 0 is the random order: identical cells).
 - Same seeds, same worlds: a training seed and the evaluation seeds 0-4 fix every arrival and exit, so all
   mechanisms and learners are compared on identical worlds.
 

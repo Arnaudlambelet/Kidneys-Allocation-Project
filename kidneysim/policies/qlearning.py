@@ -99,7 +99,7 @@ class QLearning(Policy):
         self.round += 1
         if not ok.any():
             return                                     # too little data: keep the old W
-        # waits nobody reached this round: same target as the longest wait seen (lesson 3)
+        # waits nobody reached this round: same target as the longest wait seen
         last = np.flatnonzero(ok)[-1]
         mean[last + 1:] = mean[last]
         ok[last + 1:] = True

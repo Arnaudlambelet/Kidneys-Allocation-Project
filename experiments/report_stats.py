@@ -584,7 +584,7 @@ def planner():
         MD.append("Planner: no cells yet.\n")
         return
     MD.extend(["## Planner and surrogate", ""])
-    pts = pd.read_csv(RESULTS / "planner" / "contexts.csv")
+    pts = pd.read_csv("cluster/jobs/planner_contexts.csv")      # the 120 markets (fixed input of the planner)
     key = lambda d: d[["unhealthy", "risky", "sr", "eps"]].round(3).astype(str).agg("|".join, axis=1)
     t = t.rename(columns={"unhealthy_share": "unhealthy", "risky_share": "risky"})
     t["point"] = key(t).map(dict(zip(key(pts), pts["point"])))
@@ -666,13 +666,24 @@ def planner():
              "naive_vs_adaptive", "Naive vs adaptive planner per agent: same choice (share of points), welfare "
              "lost by the naive choice (mean, worst), naive expected minus actual")
 
-core = block_a()
-block_b()
-block_c()
-block_d()
-block_f(core)
-block_g()
-planner()
+def section(name, block, *inputs):
+    """Run one block of the report; with too few cells for one of its tables it is cut short with a note."""
+    try:
+        return block(*inputs)
+    except (KeyError, ValueError, IndexError) as error:
+        note = f"{name}: stopped, too few cells for one of its tables ({type(error).__name__}: {error})"
+        print(note)
+        MD.append(note + "\n")
+        return pd.DataFrame()
+
+
+core = section("Block A", block_a)
+section("Block B", block_b)
+section("Block C", block_c)
+section("Block D", block_d)
+section("Block F", block_f, core)
+section("Block G", block_g)
+section("Planner", planner)
 MD.extend(["## Refused cells", "", f"{len(REFUSED)} cell files not made by commit {args.commit} with a clean tree "
            "(not used)." + ("" if not REFUSED else " First ones:"), ""]
           + [f"- {f}: {why}" for f, why in REFUSED[:20]])

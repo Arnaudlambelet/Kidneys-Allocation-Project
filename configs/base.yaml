@@ -2,7 +2,7 @@
 # Time is in years. Origin of each value:
 #   [AJQ]         Ashlagi, Jagadeesan & Qian (2025), Example 1 (p. 14)
 #   [ours]        our modelling choice
-#   [placeholder] to be replaced (ask Ignacia, or level 1+ calibration)
+#   [placeholder] illustrative value, not calibrated on data
 
 seed: 0                # [ours]
 horizon: 50            # [ours] years simulated
@@ -20,7 +20,7 @@ risky_per_patient: 0.4 # [AJQ] r: risky kidneys per arriving patient (lambda_r =
 expiry_rounds: 230     # [AJQ] a kidney is discarded after this many rounds of offers:
                        #       epsilon = 0.46 (mass of patients) x lambda_p = 230
 eta: 0.0               # [AJQ] quality lost per round, kappa(d) = exp(-eta * d); AJQ have none.
-                       #       [placeholder] for level 1 (Ignacia's deterioration model)
+                       #       [placeholder] for level 1 (Segura's deterioration model)
 cit_base: 10.0         # [placeholder] cold ischemia hours before the first offer (t0)
 cit_per_round: 0.5     # [placeholder] extra hours per round of offers (c)
 cit_per_round_by_mechanism: {}  # [ours] hours per round for a given mechanism, e.g. {batch: 1.0}
@@ -69,18 +69,18 @@ explorers: 0.0         # [ours] share of each learning type's patients who, duri
                        #        0 = no exploration.
 explorers_decay: 0.8   # [ours] the share of explorers is multiplied by this after every round
 explorers_from: usual_wait   # [ours] usual_wait: explorers follow the rule until their type's usual acceptance
-                       #        wait (above); arrival: they accept only fresh safe kidneys from arrival [Arnaud]
+                       #        wait (above); arrival: they accept only fresh safe kidneys from arrival
 qlearning_target: greedy_path   # [ours] qlearning's target: greedy_path = the current greedy rule along the
-                       #        patient's offers, Q(lambda = 1); best_response = Arnaud's Q-learning, unchanged
+                       #        patient's offers, Q(lambda = 1); best_response = best-response Q-learning
                        #        (policies/qlearning_best_response.py: max target, double Q, ties to accepting,
                        #        its own exploration; explorers and random_declines must stay 0 with it)
 decision_noise: 0.0    # [ours] sigma: a learner accepts iff value + N(0, sigma^2) >= its value of waiting,
                        #        in training and evaluation (threshold, qlearning, value_network; 0 = the rule)
-random_declines: 0.0   # [Arnaud] qlearning, training only: every patient declines an offer at random with this
-                       #        probability in the first round (Arnaud's 0.1), never accepts at random. 0 = off
-random_declines_decay: 0.7   # [Arnaud] the probability is multiplied by this after every round
+random_declines: 0.0   # [ours] qlearning, training only: every patient declines an offer at random with this
+                       #        probability in the first round, never accepts at random. 0 = off
+random_declines_decay: 0.7   # [ours] the probability is multiplied by this after every round
 bandit_arms: [0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, .inf]   # [ours] bandit arms: accept a risky kidney
-                       #        iff wait < X (0 = never, .inf = always), Ignacia's guide 4.1
+                       #        iff wait < X (0 = never, .inf = always)
 bandit_algorithm: hedge  # [ours] hedge (replayed rewards, full information) or exp3 (bandit feedback)
 bandit_learning_rate: 5.0   # [ours] log-weight change per unit of utility gained, per round (20 overshoots:
                        #        from "accept everything" both types jump to refusing and congest)

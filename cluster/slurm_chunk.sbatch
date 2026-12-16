@@ -9,8 +9,7 @@
 #SBATCH --time=08:00:00
 #SBATCH --output=results/slurm/%x_%A_%a.out
 cd "$SLURM_SUBMIT_DIR"
-mkdir -p results/slurm results/planner
-cp cluster/jobs/planner_contexts.csv results/planner/contexts.csv
+mkdir -p results/slurm
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 CHUNK=${CHUNK:-4}
 first=$(( (SLURM_ARRAY_TASK_ID - 1) * CHUNK + 1 ))

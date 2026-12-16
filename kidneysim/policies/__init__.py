@@ -23,13 +23,13 @@ POLICIES = {
 
 
 def qlearning(j, params, start):
-    """Our Q(lambda = 1) (qlearning_target greedy_path) or Arnaud's best-response Q-learning."""
+    """Tabular Q, Q(lambda = 1) (qlearning_target greedy_path), or best-response Q-learning."""
     if params.qlearning_target == "greedy_path":
         return QLearning(j, params, start=start)
     if params.qlearning_target != "best_response":
         raise ValueError(f"unknown qlearning_target {params.qlearning_target!r}")
     if params.explorers > 0 or params.random_declines > 0:
-        raise ValueError("best_response explores by itself (Arnaud's defaults): keep explorers and "
+        raise ValueError("best_response explores by itself (its own defaults): keep explorers and "
                          "random_declines at 0")
     return BestResponseQLearning(j, params, start=start)
 

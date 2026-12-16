@@ -386,9 +386,12 @@ def verification_contexts():
 
 def verify_jobs():
     t = load_cells()
-    rows = main_rows(t, "best_response_q")
+    rows = main_rows(t, "best_response_q") if not t.empty else pd.DataFrame(columns=["family"])
     models = {f: fit(r, f, "gain_welfare_all")[:2] for f, r in rows.groupby("family")
               if f != "fcfs" and len(r) >= MIN_ROWS}
+    if len(models) < 2:
+        raise SystemExit(f"--verify-jobs needs the best-response Q cells of the whole block in {OUT} "
+                         "(the surrogates are fitted on them): too few cells yet")
     c = verification_contexts()
     b = best_design(models, c, "gain_welfare_all")
     b.to_csv(OUT / "verify_predictions.csv", index=False)
@@ -434,6 +437,7 @@ def verification(t, models):
     return "\n".join(md) + "\n" + table_md(pd.DataFrame(rows)) + "\n"
 
 
+OUT.mkdir(parents=True, exist_ok=True)
 if args.verify_jobs:
     verify_jobs()
 elif args.report:
