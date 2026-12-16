@@ -504,6 +504,38 @@
 | welfare_all | wait_unhealthy_risky | 982 | 0.055 | 0.086 |
 | welfare_all | cit_transplanted_mean | 1120 | -0.412 | 0.000 |
 
+## Block H: frozen ML predictor
+
+### ML predictor learning every round or frozen, best-response Q
+
+| eps | predictor | seeds | congested_seeds | welfare_all | discard_risky |
+|---|---|---|---|---|---|
+| 0.100 | predictor learning every round | 10 | 10 | 0.399 | 1.000 |
+| 0.100 | predictor frozen (trained with tabular Q) | 10 | 4 | 0.525 | 0.495 |
+| 0.460 | predictor learning every round | 10 | 0 | 0.637 | 0.000 |
+| 0.460 | predictor frozen (trained with tabular Q) | 10 | 5 | 0.517 | 0.518 |
+
+### ML predictor on the next round's risky offers to the unhealthy: last defined AUC (none once nobody accepts) and acceptance share in the last training round (mean over seeds)
+
+| agent | eps | start | seeds | auc_last_defined | seeds_with_auc | round_of_last_auc | last_round | accept_share_last_round |
+|---|---|---|---|---|---|---|---|---|
+| bandit | 0.100 | accept | 10 | 0.705 | 10 | 20.100 | 20.100 | 0.696 |
+| bandit | 0.100 | refuse | 10 | 0.971 | 10 | 8.000 | 8.000 | 0.000 |
+| bandit | 0.460 | accept | 10 | 0.747 | 10 | 16.800 | 16.800 | 0.644 |
+| bandit | 0.460 | refuse | 10 | 0.969 | 10 | 8.000 | 8.000 | 0.000 |
+| best_response_q | 0.100 | accept | 10 | 0.379 | 10 | 2.400 | 12.800 | 0.000 |
+| best_response_q | 0.100 | refuse | 10 | nan | 0 | nan | 11.100 | 0.000 |
+| best_response_q | 0.460 | accept | 10 | 0.802 | 10 | 29.000 | 29.000 | 0.358 |
+| best_response_q | 0.460 | refuse | 10 | 0.799 | 10 | 29.100 | 29.100 | 0.365 |
+| tabular_q | 0.100 | accept | 10 | 1.000 | 10 | 10.700 | 11.000 | 0.997 |
+| tabular_q | 0.100 | refuse | 10 | 0.950 | 10 | 12.700 | 12.700 | 0.994 |
+| tabular_q | 0.460 | accept | 10 | 1.000 | 10 | 11.000 | 11.000 | 0.464 |
+| tabular_q | 0.460 | refuse | 10 | 1.000 | 10 | 12.500 | 12.500 | 0.436 |
+| value_network | 0.100 | accept | 10 | 0.893 | 10 | 21.900 | 22.400 | 0.811 |
+| value_network | 0.100 | refuse | 10 | 0.940 | 10 | 21.300 | 21.400 | 0.997 |
+| value_network | 0.460 | accept | 10 | 1.000 | 10 | 28.500 | 28.500 | 0.455 |
+| value_network | 0.460 | refuse | 10 | 0.942 | 10 | 18.700 | 18.700 | 0.401 |
+
 ## Block B: level 0 (AJQ Example 1)
 
 ### Level 0: AJQ profile reached (number of seeds)
@@ -702,7 +734,9 @@ The best mechanism is the same for every agent in 24% of the markets.
 | supply sd 0.2 | value_network | predictor | 5 | 0.645 | 0.007 | 0.000 | 0.001 | 0.001 |
 | supply sd 0.2 | value_network | random_order | 5 | 0.631 | 0.002 | 0.002 | 0.027 | 0.013 |
 
-Block G: no cells yet.
+## Block G: expiry and deterioration
+
+700 rows in eps_eta.csv (mean, min and max over training seeds).
 
 ## Planner and surrogate
 
@@ -710,11 +744,9 @@ Block G: no cells yet.
 
 | unhealthy | risky | sr | eps | recommended | predicted_gain | simulated_gain | lowest_seed | highest_seed | seeds |
 |---|---|---|---|---|---|---|---|---|---|
-| 0.576 | 0.729 | 1.100 | 0.050 | lottery_0 | 0.232 | 0.316 | 0.315 | 0.316 | 3 |
-| 0.198 | 0.779 | 1.004 | 0.108 | pi | 0.219 | 0.115 | 0.115 | 0.115 | 3 |
-| 0.671 | 0.150 | 0.406 | 0.383 | lottery_50 | 0.185 | 0.016 | 0.000 | 0.032 | 3 |
-| 0.786 | 0.483 | 0.768 | 0.203 | random_order | 0.125 | 0.220 | 0.220 | 0.221 | 3 |
-| 0.349 | 0.303 | 0.672 | 0.031 | random_order | 0.114 | 0.103 | 0.103 | 0.103 | 3 |
+| 0.576 | 0.729 | 1.100 | 0.050 | lottery_0 | 0.246 | 0.316 | 0.315 | 0.316 | 3 |
+| 0.671 | 0.150 | 0.406 | 0.383 | lottery_50 | 0.139 | 0.016 | 0.000 | 0.032 | 3 |
+| 0.786 | 0.483 | 0.768 | 0.203 | lottery_0 | 0.132 | 0.220 | 0.220 | 0.221 | 3 |
 
 ### Planner: standard deviation of welfare (all) over 3 training seeds
 
@@ -734,6 +766,43 @@ Block G: no cells yet.
 |---|---|---|---|
 | 10 | 0.557 | 0.552 | 0.005 |
 
+### Yearly variability (supply sd 0.2, patient mix sd 0.3) against the stable market, same 120 markets, designs, agents and training seed
+
+| agent | mechanism | markets | welfare_stable | welfare_varying | change | congested_stable | congested_varying |
+|---|---|---|---|---|---|---|---|
+| bandit | batch | 120 | 0.505 | 0.508 | 0.003 | 68.000 | 64.000 |
+| bandit | fcfs | 120 | 0.416 | 0.416 | 0.000 | 117.000 | 117.000 |
+| bandit | lottery | 89 | 0.529 | 0.536 | 0.007 | 36.000 | 32.000 |
+| bandit | oracle | 120 | 0.514 | 0.523 | 0.009 | 57.000 | 52.000 |
+| bandit | pi | 120 | 0.543 | 0.550 | 0.007 | 44.000 | 40.000 |
+| bandit | predictor | 120 | 0.499 | 0.512 | 0.013 | 60.000 | 56.000 |
+| bandit | random_order | 120 | 0.541 | 0.545 | 0.004 | 38.000 | 38.000 |
+| best_response_q | batch | 120 | 0.450 | 0.479 | 0.029 | 100.000 | 81.000 |
+| best_response_q | fcfs | 120 | 0.413 | 0.418 | 0.005 | 117.000 | 117.000 |
+| best_response_q | lottery | 89 | 0.500 | 0.528 | 0.027 | 48.000 | 38.000 |
+| best_response_q | oracle | 120 | 0.505 | 0.517 | 0.013 | 70.000 | 63.000 |
+| best_response_q | pi | 120 | 0.524 | 0.526 | 0.002 | 49.000 | 51.000 |
+| best_response_q | predictor | 120 | 0.434 | 0.442 | 0.008 | 104.000 | 101.000 |
+| best_response_q | random_order | 120 | 0.544 | 0.560 | 0.016 | 38.000 | 31.000 |
+| tabular_q | batch | 120 | 0.533 | 0.539 | 0.006 | 54.000 | 44.000 |
+| tabular_q | fcfs | 120 | 0.470 | 0.497 | 0.027 | 92.000 | 78.000 |
+| tabular_q | lottery | 89 | 0.551 | 0.566 | 0.015 | 27.000 | 22.000 |
+| tabular_q | oracle | 120 | 0.569 | 0.574 | 0.004 | 28.000 | 26.000 |
+| tabular_q | pi | 120 | 0.567 | 0.577 | 0.010 | 29.000 | 27.000 |
+| tabular_q | predictor | 120 | 0.541 | 0.544 | 0.003 | 44.000 | 46.000 |
+| tabular_q | random_order | 120 | 0.561 | 0.565 | 0.004 | 28.000 | 29.000 |
+| value_network | batch | 120 | 0.536 | 0.539 | 0.004 | 54.000 | 45.000 |
+| value_network | fcfs | 120 | 0.470 | 0.495 | 0.025 | 89.000 | 79.000 |
+| value_network | lottery | 89 | 0.556 | 0.562 | 0.007 | 26.000 | 26.000 |
+| value_network | oracle | 120 | 0.569 | 0.577 | 0.009 | 28.000 | 24.000 |
+| value_network | pi | 120 | 0.557 | 0.572 | 0.015 | 34.000 | 26.000 |
+| value_network | predictor | 120 | 0.535 | 0.540 | 0.005 | 53.000 | 48.000 |
+| value_network | random_order | 120 | 0.551 | 0.571 | 0.020 | 35.000 | 25.000 |
+| bandit | best design per market | 120 | 0.559 | 0.563 | 0.004 | nan | nan |
+| best_response_q | best design per market | 120 | 0.567 | 0.579 | 0.012 | nan | nan |
+| tabular_q | best design per market | 120 | 0.587 | 0.591 | 0.004 | nan | nan |
+| value_network | best design per market | 120 | 0.587 | 0.591 | 0.004 | nan | nan |
+
 ### Planner: best mechanism family per context point (simulated welfare, all)
 
 | agent | family | points |
@@ -748,16 +817,16 @@ Block G: no cells yet.
 | best_response_q | oracle | 43 |
 | best_response_q | pi | 18 |
 | best_response_q | predictor | 1 |
-| tabular_q | batch | 45 |
-| tabular_q | lottery | 46 |
-| tabular_q | oracle | 19 |
-| tabular_q | pi | 2 |
-| tabular_q | predictor | 8 |
-| value_network | batch | 51 |
-| value_network | lottery | 38 |
-| value_network | oracle | 22 |
-| value_network | pi | 3 |
-| value_network | predictor | 6 |
+| tabular_q | batch | 6 |
+| tabular_q | lottery | 21 |
+| tabular_q | oracle | 61 |
+| tabular_q | pi | 14 |
+| tabular_q | predictor | 18 |
+| value_network | batch | 12 |
+| value_network | lottery | 14 |
+| value_network | oracle | 59 |
+| value_network | pi | 15 |
+| value_network | predictor | 20 |
 
 ### Surrogates of the gain over FCFS, CV grouped by context point
 
@@ -787,30 +856,30 @@ Block G: no cells yet.
 | best_response_q | predictor | gain_welfare_unhealthy | 2 | 1.000 | 0.146 | 0.103 | 120 |
 | best_response_q | random_order | gain_welfare_all | 2 | 0.100 | 0.067 | 0.597 | 120 |
 | best_response_q | random_order | gain_welfare_unhealthy | 2 | 0.010 | 0.085 | 0.688 | 120 |
-| tabular_q | batch | gain_welfare_all | 1 | 0.100 | 0.083 | 0.116 | 396 |
-| tabular_q | batch | gain_welfare_unhealthy | 1 | 0.100 | 0.125 | 0.148 | 396 |
-| tabular_q | lottery | gain_welfare_all | 1 | 0.100 | 0.092 | 0.125 | 412 |
-| tabular_q | lottery | gain_welfare_unhealthy | 1 | 0.100 | 0.138 | 0.157 | 412 |
-| tabular_q | oracle | gain_welfare_all | 2 | 1.000 | 0.096 | -0.027 | 40 |
-| tabular_q | oracle | gain_welfare_unhealthy | 2 | 0.100 | 0.145 | 0.253 | 40 |
-| tabular_q | pi | gain_welfare_all | 2 | 1.000 | 0.098 | 0.003 | 40 |
-| tabular_q | pi | gain_welfare_unhealthy | 2 | 0.100 | 0.134 | 0.329 | 40 |
-| tabular_q | predictor | gain_welfare_all | 1 | 1.000 | 0.137 | -0.215 | 40 |
-| tabular_q | predictor | gain_welfare_unhealthy | 2 | 1.000 | 0.232 | -0.185 | 40 |
-| tabular_q | random_order | gain_welfare_all | 2 | 1.000 | 0.082 | 0.134 | 40 |
-| tabular_q | random_order | gain_welfare_unhealthy | 2 | 0.100 | 0.122 | 0.291 | 40 |
-| value_network | batch | gain_welfare_all | 2 | 0.100 | 0.079 | 0.214 | 396 |
-| value_network | batch | gain_welfare_unhealthy | 2 | 0.100 | 0.105 | 0.399 | 396 |
-| value_network | lottery | gain_welfare_all | 1 | 1.000 | 0.102 | 0.064 | 412 |
-| value_network | lottery | gain_welfare_unhealthy | 2 | 0.100 | 0.135 | 0.291 | 412 |
-| value_network | oracle | gain_welfare_all | 2 | 1.000 | 0.108 | 0.115 | 40 |
-| value_network | oracle | gain_welfare_unhealthy | 2 | 0.100 | 0.140 | 0.534 | 40 |
-| value_network | pi | gain_welfare_all | 2 | 1.000 | 0.091 | 0.317 | 40 |
-| value_network | pi | gain_welfare_unhealthy | 2 | 0.100 | 0.150 | 0.461 | 40 |
-| value_network | predictor | gain_welfare_all | 2 | 1.000 | 0.123 | 0.133 | 40 |
-| value_network | predictor | gain_welfare_unhealthy | 2 | 0.100 | 0.169 | 0.437 | 40 |
-| value_network | random_order | gain_welfare_all | 1 | 1.000 | 0.101 | 0.061 | 40 |
-| value_network | random_order | gain_welfare_unhealthy | 2 | 0.100 | 0.136 | 0.383 | 40 |
+| tabular_q | batch | gain_welfare_all | 1 | 0.100 | 0.084 | 0.155 | 471 |
+| tabular_q | batch | gain_welfare_unhealthy | 1 | 0.100 | 0.123 | 0.194 | 471 |
+| tabular_q | lottery | gain_welfare_all | 1 | 0.100 | 0.092 | 0.145 | 466 |
+| tabular_q | lottery | gain_welfare_unhealthy | 1 | 0.100 | 0.138 | 0.176 | 466 |
+| tabular_q | oracle | gain_welfare_all | 1 | 0.100 | 0.089 | 0.232 | 120 |
+| tabular_q | oracle | gain_welfare_unhealthy | 2 | 0.100 | 0.145 | 0.324 | 120 |
+| tabular_q | pi | gain_welfare_all | 1 | 0.100 | 0.092 | 0.235 | 120 |
+| tabular_q | pi | gain_welfare_unhealthy | 1 | 0.100 | 0.149 | 0.273 | 120 |
+| tabular_q | predictor | gain_welfare_all | 1 | 1.000 | 0.105 | -0.003 | 120 |
+| tabular_q | predictor | gain_welfare_unhealthy | 1 | 1.000 | 0.179 | 0.038 | 120 |
+| tabular_q | random_order | gain_welfare_all | 1 | 0.100 | 0.092 | 0.140 | 120 |
+| tabular_q | random_order | gain_welfare_unhealthy | 3 | 1.000 | 0.133 | 0.247 | 120 |
+| value_network | batch | gain_welfare_all | 2 | 0.100 | 0.085 | 0.179 | 471 |
+| value_network | batch | gain_welfare_unhealthy | 2 | 0.100 | 0.110 | 0.386 | 471 |
+| value_network | lottery | gain_welfare_all | 1 | 1.000 | 0.100 | 0.078 | 466 |
+| value_network | lottery | gain_welfare_unhealthy | 2 | 0.100 | 0.134 | 0.286 | 466 |
+| value_network | oracle | gain_welfare_all | 3 | 1.000 | 0.093 | 0.194 | 120 |
+| value_network | oracle | gain_welfare_unhealthy | 3 | 1.000 | 0.146 | 0.345 | 120 |
+| value_network | pi | gain_welfare_all | 1 | 0.100 | 0.101 | 0.144 | 120 |
+| value_network | pi | gain_welfare_unhealthy | 3 | 1.000 | 0.151 | 0.371 | 120 |
+| value_network | predictor | gain_welfare_all | 3 | 1.000 | 0.123 | 0.117 | 120 |
+| value_network | predictor | gain_welfare_unhealthy | 3 | 1.000 | 0.168 | 0.325 | 120 |
+| value_network | random_order | gain_welfare_all | 1 | 0.100 | 0.100 | 0.082 | 120 |
+| value_network | random_order | gain_welfare_unhealthy | 3 | 1.000 | 0.130 | 0.378 | 120 |
 
 ### FCFS excess risky discards (vs the best design at the point) by capacity s + r
 
@@ -818,8 +887,8 @@ Block G: no cells yet.
 |---|---|---|---|---|
 | bandit | 0.916 | 0.912 | 0.553 | 0.281 |
 | best_response_q | 0.966 | 0.900 | 0.724 | 0.384 |
-| tabular_q | 0.755 | 0.665 | 0.578 | 0.258 |
-| value_network | 0.604 | 0.673 | 0.625 | 0.293 |
+| tabular_q | 0.756 | 0.717 | 0.578 | 0.287 |
+| value_network | 0.604 | 0.713 | 0.682 | 0.297 |
 
 ### Constrained lottery optimum: largest m (excess discards <= 5%, unhealthy welfare within 0.01 of the best)
 
@@ -858,5 +927,5 @@ Block G: no cells yet.
 
 ## Refused cells
 
-0 cell files not made by commit ['39486aa'] with a clean tree (not used).
+0 cell files not made by commit ['8e09b0a'] with a clean tree (not used).
 

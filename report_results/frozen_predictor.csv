@@ -1,0 +1,5 @@
+eps,predictor,seeds,congested_seeds,welfare_all,discard_risky
+0.1,predictor learning every round,10,10,0.3987898426231614,1.0
+0.1,predictor frozen (trained with tabular Q),10,4,0.5247222890459357,0.4946224302869936
+0.46,predictor learning every round,10,0,0.6366785250084599,0.0
+0.46,predictor frozen (trained with tabular Q),10,5,0.5174621250926241,0.5178465296153063
