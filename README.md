@@ -11,7 +11,8 @@ decline as in Segura's model), let four learning agents play the patients under 
 check with a Bellman best reply whether what they reach is an equilibrium.
 
 ## Install
-Python 3.9.
+Python 3.9 to 3.12 (the results were produced with 3.9.6; check with `python3 --version`). With Python 3.13
+or later the pinned versions of numpy and scipy have no prebuilt package and the installation fails.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate

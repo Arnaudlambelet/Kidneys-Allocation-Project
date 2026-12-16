@@ -25,7 +25,11 @@ python cluster/run_jobs.py cluster/jobs/quick_base_case.txt --jobs 4
 python experiments/report_stats.py --commit <hash> --results results
 ```
 `results/report/core_summary.csv` then holds the welfare of each mechanism x learner with one seed; the
-report averages 10 seeds (section 3). `run_jobs.py` works on Windows, macOS and Linux and logs each cell's
+report averages 10 seeds (section 3). Compare `welfare_all` with the rows eps 0.1, start accept of
+`report_results/core_summary.csv`: 27 of the 28 values are within 0.005 of the 10-seed mean; batch with
+best-response Q, which is congested for some seeds only, gives 0.539 against 0.583.
+`python experiments/theory_checks.py --level 0 --quick` gives the simulator-against-theory table in about 1 min
+(3 seeds, 500 and 2000 patients per year). `run_jobs.py` works on Windows, macOS and Linux and logs each cell's
 exit status and time in `results/cluster_progress.txt`. `report_stats.py` works on any subset
 of the blocks: a block without cells, or with too few cells for one of its tables, is reported as such.
 
@@ -43,8 +47,8 @@ of the blocks: a block without cells, or with too few cells for one of its table
 | Planner, 120 markets: adaptive designs, replications | `E_planner_train` | 6358 | 3 min (7) | ~450 h |
 | Planner: naive designs (rules frozen at one design) | `E_planner_frozen`, after the previous block | 2419 | 1 min | ~40 h |
 | Yearly variability (supply sd 0.2, patient mix sd 0.3) on the planner's 120 markets, paired with the stable cells | `I_variability` | 3236 | ~3.5 min | ~190 h |
-| Surrogate and its verification with yearly variability, once block I is complete | `python experiments/planner.py --report --out planner_var`; `python experiments/planner.py --verify-jobs --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3`, then run `results/planner_var/jobs_5_verify.txt` | 30 | 3.5 min | 2 h |
-| Surrogate verification at 5 new markets, once block E is complete (the surrogate is fitted on its cells) | `python experiments/planner.py --verify-jobs`, then run `results/planner/jobs_5_verify.txt` | 30 | 3 min | 2 h |
+| Surrogate and its verification with yearly variability, once block I is complete | `python experiments/planner.py --report --out planner_var`; `python experiments/planner.py --verify-jobs --out planner_var --kidney-rate-sd 0.2 --patient-share-sd 0.3`, then `python cluster/run_jobs.py results/planner_var/jobs_5_verify.txt --jobs <cores>` | 30 | 3.5 min | 2 h |
+| Surrogate verification at 5 new markets, once block E is complete (the surrogate is fitted on its cells) | `python experiments/planner.py --verify-jobs`, then `python cluster/run_jobs.py results/planner/jobs_5_verify.txt --jobs <cores>` | 30 | 3 min | 2 h |
 | All tables and figures | `python experiments/report_stats.py --commit <hash> --results results` | - | - | ~1 min |
 
 "Total" is the sum of the cell times on one core: the full set (about 1300 core-hours) runs on EPFL's
